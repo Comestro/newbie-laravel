@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\OrderStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -21,7 +22,7 @@ class Coupon extends Model
         'is_active' => 'boolean',
     ];
 
-    public function isValidForAmount(float $subtotal): ?string
+    public function isValidForAmount(float $subtotal, ?User $user = null): ?string
     {
         if (!$this->is_active) {
             return 'This coupon is currently inactive.';
@@ -33,6 +34,14 @@ class Coupon extends Model
 
         if ($this->usage_limit !== null && $this->used_count >= $this->usage_limit) {
             return 'This coupon usage limit has been reached.';
+        }
+
+        if ($user && Order::where('user_id', $user->id)
+            ->where('coupon_code', $this->code)
+            ->where('status', '!=', OrderStatus::CANCELLED->value)
+            ->exists()
+        ) {
+            return 'You have already used this coupon.';
         }
 
         if ($subtotal < (float) $this->min_order_amount) {

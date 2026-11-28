@@ -1,15 +1,50 @@
 import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import AdminLayout from '../../Layouts/AdminLayout';
-import { ShoppingBag, Users, DollarSign, ShieldAlert, ArrowRight, Package } from 'lucide-react';
+import SalesRevenueChart from '../../Components/Admin/SalesRevenueChart';
+import { ShoppingBag, Users, DollarSign, ShieldAlert, ArrowRight, Activity } from 'lucide-react';
 
-export default function Dashboard({ totalOrders = 0, totalCustomer = 0, totalRevenue = 0, unVerifiedRetailer = 0, recentOrders = [] }) {
+export default function Dashboard({
+    totalOrders = 0,
+    totalCustomer = 0,
+    totalRevenue = 0,
+    unVerifiedRetailer = 0,
+    recentOrders = [],
+    charts = {},
+    statusCounts = {},
+}) {
     const stats = [
         { label: 'Total Orders', value: totalOrders, icon: ShoppingBag, color: 'text-blue-600 bg-blue-50' },
-        { label: 'Total Customers', value: totalCustomer, icon: Users, color: 'text-purple-600 bg-purple-50' },
-        { label: 'Total Revenue', value: `₹${totalRevenue}`, icon: DollarSign, color: 'text-emerald-600 bg-emerald-50' },
-        { label: 'Pending KYC', value: unVerifiedRetailer, icon: ShieldAlert, color: 'text-amber-600 bg-amber-50', href: '/admin/review-retailer' },
+        { label: 'Total Users', value: totalCustomer, icon: Users, color: 'text-purple-600 bg-purple-50' },
+        {
+            label: 'Total Revenue',
+            value: `₹${Number(totalRevenue || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`,
+            icon: DollarSign,
+            color: 'text-emerald-600 bg-emerald-50',
+        },
+        {
+            label: 'Pending KYC',
+            value: unVerifiedRetailer,
+            icon: ShieldAlert,
+            color: 'text-amber-600 bg-amber-50',
+            href: '/admin/review-retailer',
+        },
     ];
+
+    const breakdownItems = [
+        { label: 'Pending', count: statusCounts.PENDING || 0, bar: 'bg-amber-500', pill: 'text-amber-700 bg-amber-50' },
+        {
+            label: 'Confirmed & Processing',
+            count: (statusCounts.CONFIRMED || 0) + (statusCounts.PROCESSING || 0) + (statusCounts.SHIPPED || 0),
+            bar: 'bg-blue-500',
+            pill: 'text-blue-700 bg-blue-50',
+        },
+        { label: 'Delivered', count: statusCounts.DELIVERED || 0, bar: 'bg-emerald-500', pill: 'text-emerald-700 bg-emerald-50' },
+        { label: 'Cancelled', count: statusCounts.CANCELLED || 0, bar: 'bg-rose-400', pill: 'text-rose-700 bg-rose-50' },
+    ];
+
+    const nonCancelledCount = Math.max(0, totalOrders - (statusCounts.CANCELLED || 0));
+    const avgOrderValue = nonCancelledCount > 0 ? Number(totalRevenue || 0) / nonCancelledCount : 0;
 
     return (
         <AdminLayout title="Admin Dashboard" subtitle="Store performance and pending tasks overview">
@@ -37,6 +72,56 @@ export default function Dashboard({ totalOrders = 0, totalCustomer = 0, totalRev
                             </CardWrapper>
                         );
                     })}
+                </div>
+
+                {/* Sales & Revenue Analytics + Order Breakdown */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+                    <div className="lg:col-span-2">
+                        <SalesRevenueChart charts={charts} />
+                    </div>
+
+                    <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-xs flex flex-col justify-between space-y-5">
+                        <div>
+                            <div className="flex items-center gap-2 mb-4">
+                                <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+                                    <Activity className="w-4 h-4" />
+                                </div>
+                                <div>
+                                    <h3 className="text-sm font-bold text-slate-900">Order Breakdown</h3>
+                                    <p className="text-[11px] text-slate-400">Distribution across {totalOrders} orders</p>
+                                </div>
+                            </div>
+
+                            <div className="space-y-3.5">
+                                {breakdownItems.map((item) => {
+                                    const pct = totalOrders > 0 ? Math.round((item.count / totalOrders) * 100) : 0;
+                                    return (
+                                        <div key={item.label} className="space-y-1.5">
+                                            <div className="flex items-center justify-between text-xs">
+                                                <span className="font-semibold text-slate-700">{item.label}</span>
+                                                <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${item.pill}`}>
+                                                    {item.count} ({pct}%)
+                                                </span>
+                                            </div>
+                                            <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                                                <div
+                                                    className={`h-full rounded-full ${item.bar} transition-all duration-300`}
+                                                    style={{ width: `${pct}%` }}
+                                                />
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <div className="p-3.5 rounded-xl bg-purple-50/70 border border-purple-100 flex items-center justify-between">
+                            <span className="text-xs font-semibold text-purple-900">Avg. Order Value</span>
+                            <span className="text-base font-extrabold text-purple-700">
+                                ₹{avgOrderValue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                            </span>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Recent Orders */}

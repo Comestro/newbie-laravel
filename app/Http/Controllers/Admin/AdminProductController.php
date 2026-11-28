@@ -473,6 +473,39 @@ class AdminProductController extends Controller
         return back()->with('success', "Product status changed to {$newStatus}.");
     }
 
+    public function addQty(Request $request, Product $product): RedirectResponse
+    {
+        $validated = $request->validate([
+            'quantities' => 'required|array',
+            'quantities.*' => 'nullable|integer|min:0|max:100000',
+        ]);
+
+        $totalAdded = 0;
+
+        DB::transaction(function () use ($validated, $product, &$totalAdded) {
+            foreach ($validated['quantities'] as $variantId => $qty) {
+                $add = (int) ($qty ?? 0);
+                if ($add <= 0) {
+                    continue;
+                }
+
+                $updated = ProductVariant::where('id', $variantId)
+                    ->where('product_id', $product->id)
+                    ->increment('stock', $add);
+
+                if ($updated) {
+                    $totalAdded += $add;
+                }
+            }
+        });
+
+        if ($totalAdded === 0) {
+            return back()->with('error', 'Please enter at least 1 quantity to add.');
+        }
+
+        return back()->with('success', "Added {$totalAdded} units to {$product->name} stock.");
+    }
+
     public function destroy(Product $product, ImageKitService $imageKitService): RedirectResponse
     {
         DB::transaction(function () use ($product, $imageKitService) {

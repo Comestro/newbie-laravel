@@ -135,6 +135,22 @@ class CouponTest extends TestCase
         $this->assertEquals(30.00, (float) $order->coupon_discount);
         $this->assertEquals(185.00, (float) $order->total_amount);
         $this->assertEquals(1, $coupon->fresh()->used_count);
+
+        // 4. Same user cannot reuse FLAT30
+        $this->actingAs($this->customer)
+            ->withSession(['cart' => $cart])
+            ->postJson(route('checkout.coupon'), ['code' => 'FLAT30'])
+            ->assertStatus(422)
+            ->assertJson(['message' => 'You have already used this coupon.']);
+
+        $this->actingAs($this->customer)
+            ->withSession(['cart' => $cart])
+            ->post(route('checkout.place-order'), [
+                'address_id' => $address->id,
+                'payment_method' => 'COD',
+                'coupon_code' => 'FLAT30',
+            ])
+            ->assertSessionHas('error', 'You have already used this coupon.');
     }
 }
 

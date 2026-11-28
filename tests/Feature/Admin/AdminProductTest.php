@@ -851,5 +851,51 @@ class AdminProductTest extends TestCase
                 ->where('product.details.1.key', 'FSSAI License')
             );
     }
+
+    public function test_admin_can_add_stock_quantity_to_product_variants(): void
+    {
+        $product = Product::create([
+            'category_id' => $this->category->id,
+            'name' => 'Test Paneer',
+            'slug' => 'test-paneer',
+            'brand' => 'Medha',
+            'status' => 'active',
+        ]);
+
+        $v1 = ProductVariant::create([
+            'product_id' => $product->id,
+            'variant_name' => '200g',
+            'unit_size' => '200g',
+            'mrp' => 100,
+            'retail_price' => 95,
+            'bulk_price' => 85,
+            'stock' => 10,
+            'sku' => 'PAN-200',
+        ]);
+
+        $v2 = ProductVariant::create([
+            'product_id' => $product->id,
+            'variant_name' => '500g',
+            'unit_size' => '500g',
+            'mrp' => 230,
+            'retail_price' => 220,
+            'bulk_price' => 200,
+            'stock' => 25,
+            'sku' => 'PAN-500',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.products.add-qty', $product->id), [
+                'quantities' => [
+                    $v1->id => 15,
+                    $v2->id => 5,
+                ],
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertEquals(25, $v1->fresh()->stock);
+        $this->assertEquals(30, $v2->fresh()->stock);
+    }
 }
 

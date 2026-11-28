@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import SearchBar from '../../../Components/SearchBar';
 import StatusToggle from '../../../Components/StatusToggle';
 import ConfirmModal from '../../../Components/ConfirmModal';
-import { Plus, Edit, Trash2, Package, Layers, AlertCircle } from 'lucide-react';
+import { Plus, Edit, Trash2, Package, Layers, AlertCircle, X } from 'lucide-react';
 
 export default function Index({ products, categories = [], filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
@@ -17,6 +18,55 @@ export default function Index({ products, categories = [], filters = {} }) {
         name: '',
         loading: false,
     });
+
+    const [qtyModal, setQtyModal] = useState({
+        isOpen: false,
+        product: null,
+        quantities: {},
+        loading: false,
+    });
+
+    const openQtyModal = (prod) => {
+        const initial = {};
+        (prod.variants || []).forEach((v) => {
+            initial[v.id] = '';
+        });
+        setQtyModal({
+            isOpen: true,
+            product: prod,
+            quantities: initial,
+            loading: false,
+        });
+    };
+
+    const handleAddQtySubmit = (e) => {
+        e.preventDefault();
+        if (!qtyModal.product) return;
+
+        const payload = {};
+        Object.entries(qtyModal.quantities).forEach(([variantId, val]) => {
+            const num = parseInt(val, 10);
+            payload[variantId] = Number.isNaN(num) || num < 0 ? 0 : num;
+        });
+
+        setQtyModal((prev) => ({ ...prev, loading: true }));
+        router.post(
+            route('admin.products.add-qty', qtyModal.product.id),
+            { quantities: payload },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setQtyModal({ isOpen: false, product: null, quantities: {}, loading: false });
+                },
+                onError: () => {
+                    setQtyModal((prev) => ({ ...prev, loading: false }));
+                },
+                onFinish: () => {
+                    setQtyModal((prev) => (prev.isOpen ? { ...prev, loading: false } : prev));
+                },
+            }
+        );
+    };
 
     const applyProductFilter = (overrides = {}) => {
         const nextSearch = overrides.search !== undefined ? overrides.search : search;
@@ -248,7 +298,16 @@ export default function Index({ products, categories = [], filters = {} }) {
                                                     </div>
                                                 </td>
                                                 <td className="py-3 px-4 text-right">
-                                                    <div className="flex items-center justify-end gap-1">
+                                                    <div className="flex items-center justify-end gap-1.5">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openQtyModal(prod)}
+                                                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold transition cursor-pointer"
+                                                            title="Add Stock Qty"
+                                                        >
+                                                            <Plus className="w-3 h-3" />
+                                                            <span>Add Qty</span>
+                                                        </button>
                                                         <Link
                                                             href={route('admin.products.edit', prod.id)}
                                                             className="p-1.5 text-slate-400 hover:text-purple-600 rounded-lg hover:bg-slate-100 transition"
@@ -317,6 +376,107 @@ export default function Index({ products, categories = [], filters = {} }) {
                 onConfirm={handleConfirmDelete}
                 onClose={() => setDeleteModal({ isOpen: false, id: null, name: '', loading: false })}
             />
+
+            {qtyModal.isOpen && qtyModal.product && createPortal(
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[1px]"
+                    onClick={() => !qtyModal.loading && setQtyModal({ isOpen: false, product: null, quantities: {}, loading: false })}
+                >
+                    <div
+                        className="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="px-5 py-4 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between gap-3">
+                            <div>
+                                <h3 className="text-sm font-bold text-slate-900">Add Stock Quantity</h3>
+                                <p className="text-xs text-slate-500 mt-0.5">
+                                    {qtyModal.product.name} {qtyModal.product.brand ? `• ${qtyModal.product.brand}` : ''}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setQtyModal({ isOpen: false, product: null, quantities: {}, loading: false })}
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition cursor-pointer"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleAddQtySubmit}>
+                            <div className="p-5 max-h-[60vh] overflow-y-auto space-y-3">
+                                {(!qtyModal.product.variants || qtyModal.product.variants.length === 0) ? (
+                                    <p className="text-xs text-slate-400 text-center py-6">No variants found for this product.</p>
+                                ) : (
+                                    qtyModal.product.variants.map((variant) => {
+                                        const currentStock = Number(variant.stock || 0);
+                                        const addVal = parseInt(qtyModal.quantities[variant.id] || '0', 10) || 0;
+                                        return (
+                                            <div
+                                                key={variant.id}
+                                                className="p-3.5 rounded-xl border border-slate-100 bg-slate-50/60 flex items-center justify-between gap-4 text-xs"
+                                            >
+                                                <div className="min-w-0">
+                                                    <p className="font-bold text-slate-900 truncate">
+                                                        {variant.unit_size || variant.variant_name}
+                                                    </p>
+                                                    <p className="text-[11px] text-slate-500 mt-0.5">
+                                                        Current: <span className="font-bold text-slate-800">{currentStock}</span>
+                                                        {addVal > 0 && (
+                                                            <span className="ml-2 text-emerald-600 font-bold">
+                                                                &rarr; {currentStock + addVal}
+                                                            </span>
+                                                        )}
+                                                    </p>
+                                                </div>
+
+                                                <div className="flex items-center gap-2 shrink-0">
+                                                    <span className="text-[11px] font-bold text-slate-400">+</span>
+                                                    <input
+                                                        type="number"
+                                                        min="0"
+                                                        max="100000"
+                                                        placeholder="0"
+                                                        value={qtyModal.quantities[variant.id] ?? ''}
+                                                        onChange={(e) =>
+                                                            setQtyModal((prev) => ({
+                                                                ...prev,
+                                                                quantities: {
+                                                                    ...prev.quantities,
+                                                                    [variant.id]: e.target.value,
+                                                                },
+                                                            }))
+                                                        }
+                                                        className="w-24 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-900 text-center focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none"
+                                                    />
+                                                </div>
+                                            </div>
+                                        );
+                                    })
+                                )}
+                            </div>
+
+                            <div className="px-5 py-3.5 bg-slate-50/60 border-t border-slate-100 flex items-center justify-end gap-2">
+                                <button
+                                    type="button"
+                                    disabled={qtyModal.loading}
+                                    onClick={() => setQtyModal({ isOpen: false, product: null, quantities: {}, loading: false })}
+                                    className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={qtyModal.loading}
+                                    className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold transition cursor-pointer"
+                                >
+                                    {qtyModal.loading ? 'Updating...' : 'Save Quantity'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>,
+                document.body
+            )}
         </AdminLayout>
     );
 }

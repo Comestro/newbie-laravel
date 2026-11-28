@@ -44,7 +44,7 @@ class OrderController extends Controller
         }
 
         $itemsTotal = (float) collect($cart)->sum(fn($i) => $i['price'] * $i['quantity']);
-        if ($error = $coupon->isValidForAmount($itemsTotal)) {
+        if ($error = $coupon->isValidForAmount($itemsTotal, Auth::user())) {
             return response()->json(['message' => $error], 422);
         }
 
@@ -313,7 +313,7 @@ class OrderController extends Controller
             if (!$coupon) {
                 throw new \RuntimeException('Invalid coupon code.');
             }
-            if ($error = $coupon->isValidForAmount($itemsTotal)) {
+            if ($error = $coupon->isValidForAmount($itemsTotal, Auth::user())) {
                 throw new \RuntimeException($error);
             }
 
