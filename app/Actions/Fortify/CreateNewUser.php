@@ -5,9 +5,12 @@ namespace App\Actions\Fortify;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Enums\UserRole;
+use App\Mail\WelcomeMail;
 use App\Models\RetailerProfile;
 use App\Models\User;
 use App\Notifications\NewUserRegisteredNotification;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
@@ -50,6 +53,12 @@ class CreateNewUser implements CreatesNewUsers
         }
 
         NewUserRegisteredNotification::notifyAdmins($user, $shopName);
+
+        try {
+            Mail::to($user->email)->queue(new WelcomeMail($user));
+        } catch (\Throwable $e) {
+            Log::warning('Failed to queue welcome email: ' . $e->getMessage());
+        }
 
         return $user;
     }
