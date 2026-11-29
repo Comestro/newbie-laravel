@@ -99,7 +99,7 @@ export default function NotificationBell({ compact = false }) {
             </button>
 
             {open && (
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-slate-100 shadow-lg z-50 overflow-hidden">
+                <div className="fixed inset-x-3 top-14 sm:inset-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-2xl border border-slate-100 shadow-lg z-50 overflow-hidden">
                     <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                         <span className="text-xs font-bold text-slate-900">
                             Notifications {unreadCount > 0 && `(${unreadCount} unread)`}

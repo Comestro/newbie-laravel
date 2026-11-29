@@ -259,8 +259,8 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0 }
                 </div>
 
                 {/* Transaction History */}
-                <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs">
-                    <h2 className="text-sm font-bold text-slate-900 mb-4">Points History</h2>
+                <div className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-6 shadow-xs">
+                    <h2 className="text-sm font-bold text-slate-900 mb-3 sm:mb-4">Points History</h2>
 
                     {transactions.length === 0 ? (
                         <p className="text-xs text-slate-400 py-6 text-center">No loyalty point transactions yet.</p>
@@ -270,9 +270,9 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0 }
                                 const isPending = tx.type === 'ORDER_EARN_PENDING';
                                 const isCredit = tx.points >= 0;
                                 return (
-                                    <div key={tx.id} className="py-3 flex items-center justify-between gap-3">
-                                        <div className="flex items-center gap-3">
-                                            <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
+                                    <div key={tx.id} className="py-3 flex items-start sm:items-center justify-between gap-3">
+                                        <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                                            <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 ${
                                                 isPending
                                                     ? 'bg-amber-50 text-amber-600'
                                                     : isCredit
@@ -281,11 +281,11 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0 }
                                             }`}>
                                                 {isPending ? <Clock className="w-4 h-4" /> : isCredit ? <ArrowDownLeft className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
                                             </div>
-                                            <div>
-                                                <div className="flex items-center gap-2">
-                                                    <p className="text-xs font-semibold text-slate-900">{tx.description}</p>
+                                            <div className="min-w-0 flex-1 space-y-0.5">
+                                                <div className="flex flex-wrap items-center gap-1.5">
+                                                    <p className="text-xs font-semibold text-slate-900 leading-snug">{tx.description}</p>
                                                     {isPending && (
-                                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap shrink-0">
                                                             On the way
                                                         </span>
                                                     )}
@@ -295,7 +295,7 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0 }
                                                 </p>
                                             </div>
                                         </div>
-                                        <span className={`text-xs font-extrabold ${
+                                        <span className={`text-xs font-extrabold whitespace-nowrap shrink-0 ${
                                             isPending ? 'text-amber-600' : isCredit ? 'text-emerald-600' : 'text-rose-600'
                                         }`}>
                                             {isCredit ? `+${tx.points.toLocaleString()}` : tx.points.toLocaleString()} pts

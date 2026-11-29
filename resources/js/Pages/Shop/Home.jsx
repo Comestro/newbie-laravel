@@ -31,7 +31,7 @@ export default function Home({ groupedProducts = {}, categories = [], banners = 
         <ShopLayout>
             <Head title="Premium Grocery Delivery" />
 
-            <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-7 sm:space-y-10">
+            <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 pb-2 sm:py-6 space-y-6 sm:space-y-8">
                 {/* Categories Row */}
                 <div>
                     <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400 mb-2.5 sm:mb-3">
@@ -118,10 +118,10 @@ export default function Home({ groupedProducts = {}, categories = [], banners = 
                 })()}
 
                 {/* Grouped Product Rows */}
-                <div className="space-y-10">
+                <div className="space-y-6 sm:space-y-8">
                     {Object.entries(groupedProducts).map(([category, products]) => (
                         <div key={category} id={`category-${category.toLowerCase()}`}>
-                            <div className="flex items-center justify-between mb-3.5">
+                            <div className="flex items-center justify-between mb-2.5 sm:mb-3.5">
                                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                                     <span>{getCategoryDisplayTitle(category)}</span>
                                 </h2>
@@ -134,7 +134,7 @@ export default function Home({ groupedProducts = {}, categories = [], banners = 
                             </div>
 
                             {/* Horizontal Scroll */}
-                            <div className="flex overflow-x-auto pb-3 -mx-3 px-3 sm:-mx-4 sm:px-4 space-x-2.5 sm:space-x-3.5 scrollbar-none">
+                            <div className="flex overflow-x-auto pb-1 -mx-3 px-3 sm:-mx-4 sm:px-4 space-x-2.5 sm:space-x-3.5 scrollbar-none">
                                 {products.map((product) => (
                                     <ProductCard
                                         key={product.id}
