@@ -1,9 +1,36 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
-import { Coins, Save, ShieldCheck } from 'lucide-react';
+import { Building2, Coins, Save, ShieldCheck } from 'lucide-react';
 
-export default function Index({ settings }) {
+export default function Index({ settings, business = {} }) {
+    const [activeTab, setActiveTab] = useState(() => {
+        if (typeof window === 'undefined') return 'business';
+        return new URLSearchParams(window.location.search).get('tab') === 'loyalty' ? 'loyalty' : 'business';
+    });
+
+    const switchTab = (tab) => {
+        setActiveTab(tab);
+        if (typeof window !== 'undefined') {
+            const url = new URL(window.location.href);
+            url.searchParams.set('tab', tab);
+            window.history.replaceState({}, '', url);
+        }
+    };
+    const businessForm = useForm({
+        store_name: business.store_name ?? '',
+        store_email: business.store_email ?? '',
+        store_phone: business.store_phone ?? '',
+        store_gstin: business.store_gstin ?? '',
+        store_pan: business.store_pan ?? '',
+        store_address: business.store_address ?? '',
+    });
+
+    const handleBusinessSubmit = (e) => {
+        e.preventDefault();
+        businessForm.post('/admin/settings/business', { preserveScroll: true });
+    };
+
     const { data, setData, post, processing, errors } = useForm({
         membership_fee: settings.membership_fee ?? 49,
         membership_bonus_points: settings.membership_bonus_points ?? 5000,
@@ -23,12 +50,156 @@ export default function Index({ settings }) {
 
     return (
         <AdminLayout
-            title="Membership & Loyalty Settings"
-            subtitle="Configure membership pricing, bonus points, point conversion rate, and order rules"
+            title="Store & Admin Settings"
+            subtitle="Manage business details, tax info, membership pricing, and loyalty point rules"
         >
-            <Head title="Membership & Loyalty Settings - Admin Console" />
+            <Head title="Store & Admin Settings - Admin Console" />
 
-            <form onSubmit={handleSubmit} className="max-w-2xl space-y-6">
+            <div className="max-w-2xl space-y-6">
+                {/* Settings Tabs */}
+                <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/70">
+                    <button
+                        type="button"
+                        onClick={() => switchTab('business')}
+                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                            activeTab === 'business'
+                                ? 'bg-white text-purple-700 shadow-xs'
+                                : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                    >
+                        <Building2 className="w-3.5 h-3.5" />
+                        <span>Business Details</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => switchTab('loyalty')}
+                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                            activeTab === 'loyalty'
+                                ? 'bg-white text-purple-700 shadow-xs'
+                                : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                    >
+                        <Coins className="w-3.5 h-3.5" />
+                        <span>Loyalty Points</span>
+                    </button>
+                </div>
+
+                {/* Business & Tax Details */}
+                {activeTab === 'business' && (
+                <form onSubmit={handleBusinessSubmit} className="space-y-4">
+                    <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5">
+                        <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+                            <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                <Building2 className="w-5 h-5" />
+                            </div>
+                            <div>
+                                <h2 className="text-sm font-bold text-slate-900">Business &amp; Tax Details</h2>
+                                <p className="text-[11px] text-slate-400">Update your official store name, email, phone, GSTIN, PAN, and address</p>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Business / Store Name <span className="text-rose-500">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    value={businessForm.data.store_name}
+                                    onChange={(e) => businessForm.setData('store_name', e.target.value)}
+                                    placeholder="Newbie Service"
+                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                />
+                                {businessForm.errors.store_name && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_name}</p>}
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Official Email <span className="text-rose-500">*</span>
+                                </label>
+                                <input
+                                    type="email"
+                                    value={businessForm.data.store_email}
+                                    onChange={(e) => businessForm.setData('store_email', e.target.value)}
+                                    placeholder="support@newbieservice.com"
+                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                />
+                                {businessForm.errors.store_email && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_email}</p>}
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Contact Phone
+                                </label>
+                                <input
+                                    type="text"
+                                    value={businessForm.data.store_phone}
+                                    onChange={(e) => businessForm.setData('store_phone', e.target.value)}
+                                    placeholder="+91 98765 43210"
+                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                />
+                                {businessForm.errors.store_phone && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_phone}</p>}
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    GST Number (GSTIN)
+                                </label>
+                                <input
+                                    type="text"
+                                    value={businessForm.data.store_gstin}
+                                    onChange={(e) => businessForm.setData('store_gstin', e.target.value.toUpperCase())}
+                                    placeholder="27ABCDE1234F1Z5"
+                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 uppercase focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                />
+                                {businessForm.errors.store_gstin && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_gstin}</p>}
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    PAN Number
+                                </label>
+                                <input
+                                    type="text"
+                                    value={businessForm.data.store_pan}
+                                    onChange={(e) => businessForm.setData('store_pan', e.target.value.toUpperCase())}
+                                    placeholder="ABCDE1234F"
+                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 uppercase focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                />
+                                {businessForm.errors.store_pan && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_pan}</p>}
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Registered Business Address
+                            </label>
+                            <textarea
+                                rows={2}
+                                value={businessForm.data.store_address}
+                                onChange={(e) => businessForm.setData('store_address', e.target.value)}
+                                placeholder="Shop / Warehouse address, City, State - Pincode"
+                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            />
+                            {businessForm.errors.store_address && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_address}</p>}
+                        </div>
+                    </div>
+
+                    <div className="flex justify-end">
+                        <button
+                            type="submit"
+                            disabled={businessForm.processing}
+                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer"
+                        >
+                            <Save className="w-4 h-4" />
+                            <span>{businessForm.processing ? 'Saving...' : 'Save Business Details'}</span>
+                        </button>
+                    </div>
+                </form>
+                )}
+
+                {activeTab === 'loyalty' && (
+                <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Membership Plan Configuration */}
                 <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5">
                     <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
@@ -181,7 +352,9 @@ export default function Index({ settings }) {
                         <span>{processing ? 'Saving...' : 'Save Settings'}</span>
                     </button>
                 </div>
-            </form>
+                </form>
+                )}
+            </div>
         </AdminLayout>
     );
 }

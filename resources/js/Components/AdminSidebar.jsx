@@ -22,7 +22,7 @@ export default function AdminSidebar() {
         { label: 'Customers', href: '/admin/customers', icon: Users },
         { label: 'Retailer', href: '/admin/review-retailer', icon: ShieldCheck },
         { label: 'Coupons', href: '/admin/coupons', icon: Ticket },
-        { label: 'Loyalty Settings', href: '/admin/settings', icon: Settings },
+        { label: 'Setting', href: '/admin/settings', icon: Settings },
     ];
 
     return (

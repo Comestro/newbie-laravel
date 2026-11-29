@@ -15,6 +15,7 @@ class AdminSettingsController extends Controller
     {
         return Inertia::render('Admin/Settings/Index', [
             'settings' => Setting::getLoyaltyConfig(),
+            'business' => Setting::getBusinessConfig(),
         ]);
     }
 
@@ -34,6 +35,33 @@ class AdminSettingsController extends Controller
         }
 
         return back()->with('success', 'Membership & loyalty settings updated.');
+    }
+
+    public function updateBusiness(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'store_name' => 'required|string|max:255',
+            'store_email' => 'required|email|max:255',
+            'store_phone' => 'nullable|string|max:20',
+            'store_gstin' => 'nullable|string|max:20',
+            'store_pan' => 'nullable|string|max:20',
+            'store_address' => 'nullable|string|max:500',
+        ]);
+
+        $normalized = [
+            'store_name' => trim($validated['store_name']),
+            'store_email' => trim($validated['store_email']),
+            'store_phone' => trim((string) ($validated['store_phone'] ?? '')),
+            'store_gstin' => strtoupper(trim((string) ($validated['store_gstin'] ?? ''))),
+            'store_pan' => strtoupper(trim((string) ($validated['store_pan'] ?? ''))),
+            'store_address' => trim((string) ($validated['store_address'] ?? '')),
+        ];
+
+        foreach ($normalized as $key => $value) {
+            Setting::setValue($key, $value);
+        }
+
+        return back()->with('success', 'Business & tax details updated.');
     }
 }
 

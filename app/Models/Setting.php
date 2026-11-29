@@ -42,5 +42,26 @@ class Setting extends Model
             'points_per_100_rupees' => max(0, (int) ($all['points_per_100_rupees'] ?? 1)),
         ];
     }
+
+    public static function getBusinessConfig(): array
+    {
+        $all = static::whereIn('key', [
+            'store_name',
+            'store_email',
+            'store_phone',
+            'store_gstin',
+            'store_pan',
+            'store_address',
+        ])->pluck('value', 'key');
+
+        return [
+            'store_name' => $all['store_name'] ?? config('app.name', 'Newbie Service'),
+            'store_email' => $all['store_email'] ?? '',
+            'store_phone' => $all['store_phone'] ?? '',
+            'store_gstin' => $all['store_gstin'] ?? '',
+            'store_pan' => $all['store_pan'] ?? '',
+            'store_address' => $all['store_address'] ?? '',
+        ];
+    }
 }
 

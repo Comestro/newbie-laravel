@@ -122,6 +122,7 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
 
         Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings');
         Route::post('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
+        Route::post('/settings/business', [AdminSettingsController::class, 'updateBusiness'])->name('settings.business.update');
 
         Route::get('/banners', [AdminBannerController::class, 'index'])->name('banners.index');
         Route::get('/banners/create', [AdminBannerController::class, 'create'])->name('banners.create');
