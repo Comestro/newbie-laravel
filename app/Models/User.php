@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\UserRole;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -71,6 +72,14 @@ class User extends Authenticatable
             'membership_expires_at' => 'datetime',
             'last_login_at' => 'datetime',
         ];
+    }
+
+    protected function name(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value) => $value !== null ? Str::title(trim($value)) : null,
+            set: fn (?string $value) => $value !== null ? Str::title(trim($value)) : null,
+        );
     }
 
     public function initials(): string

@@ -4,10 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Mail\KycStatusMail;
 use App\Models\RetailerProfile;
 use App\Models\User;
+use App\Notifications\KycStatusNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -102,12 +106,16 @@ class AdminRetailerReviewController extends Controller
             'role' => UserRole::RETAILER,
         ]);
 
+        $profile = RetailerProfile::where('user_id', $user->id)->first();
         RetailerProfile::where('user_id', $user->id)->update([
             'status' => 'VERIFIED',
             'approved_at' => now(),
             'approved_by' => auth()->id(),
             'rejection_reason' => null,
         ]);
+
+        $this->sendKycStatusMail($user, 'VERIFIED', $profile?->shop_name);
+        $user->notifySafely(new KycStatusNotification('VERIFIED', $profile?->shop_name));
 
         return back()->with('success', "{$user->name} has been approved as Retailer.");
     }
@@ -118,16 +126,38 @@ class AdminRetailerReviewController extends Controller
             'reject_reason' => 'required|string|min:5',
         ]);
 
+        $reason = $request->input('reject_reason');
+
         $user->update([
             'role' => UserRole::USER,
         ]);
 
+        $profile = RetailerProfile::where('user_id', $user->id)->first();
         RetailerProfile::where('user_id', $user->id)->update([
             'status' => 'REJECTED',
-            'rejection_reason' => $request->input('reject_reason'),
+            'rejection_reason' => $reason,
         ]);
 
+        $this->sendKycStatusMail($user, 'REJECTED', $profile?->shop_name, $reason);
+
         return back()->with('success', "Application for {$user->name} was rejected.");
+    }
+
+    private function sendKycStatusMail(User $user, string $status, ?string $shopName = null, ?string $rejectionReason = null): void
+    {
+        if (empty($user->email)) {
+            return;
+        }
+
+        try {
+            Mail::to($user->email)->queue(new KycStatusMail($user, $status, $shopName, $rejectionReason));
+        } catch (\Throwable $e) {
+            Log::warning('Failed to queue KYC status email', [
+                'user_id' => $user->id,
+                'status' => $status,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 }
 

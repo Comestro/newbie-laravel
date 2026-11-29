@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
+use App\Mail\KycSubmittedAdminMail;
 use App\Models\Address;
 use App\Models\Order;
 use App\Models\Product;
@@ -17,6 +19,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -337,6 +341,22 @@ class CustomerPortalController extends Controller
         $this->queueKycImage($request, $imageKitService, 'aadhaar_back', RetailerProfile::class, $profile->id, 'aadhaar_card_back', '/retailer/aadhaar', $existingProfile?->aadhaar_card_back);
 
         NewUserRegisteredNotification::notifyAdmins($user, $validated['shop_name']);
+
+        try {
+            $adminEmails = User::where('role', UserRole::ADMIN)
+                ->whereNotNull('email')
+                ->pluck('email')
+                ->all();
+
+            foreach ($adminEmails as $adminEmail) {
+                Mail::to($adminEmail)->queue(new KycSubmittedAdminMail($user, $profile));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Failed to queue KYC admin notification email', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
 
         // Automatically copy & save this shop address as default delivery address
         $existingShopAddress = Address::where('user_id', $user->id)
