@@ -2,6 +2,7 @@ import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import SalesRevenueChart from '../../Components/Admin/SalesRevenueChart';
+import { getOrderStatusClass } from '../../utils/orderStatus';
 import { ShoppingBag, Users, DollarSign, ShieldAlert, ArrowRight, Activity } from 'lucide-react';
 
 export default function Dashboard({
@@ -133,7 +134,7 @@ export default function Dashboard({
                         </div>
                         <Link
                             href="/admin/orders"
-                            className="text-xs font-bold text-purple-600 hover:text-purple-700 flex items-center gap-1"
+                            className="text-xs font-bold text-purple-600 hover:text-purple-700 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                         >
                             <span>All Orders</span>
                             <ArrowRight className="w-3.5 h-3.5" />
@@ -164,17 +165,17 @@ export default function Dashboard({
                                                 {ord.user?.name || 'Guest Customer'}
                                             </td>
                                             <td className="py-3 px-3">
-                                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-700">
+                                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${getOrderStatusClass(ord.status)}`}>
                                                     {ord.status?.value || ord.status}
                                                 </span>
                                             </td>
                                             <td className="py-3 px-3 font-bold text-slate-900">
                                                 ₹{ord.total_amount}
                                             </td>
-                                            <td className="py-3 px-3 text-right">
+                                            <td className="py-3 px-3 text-right whitespace-nowrap">
                                                 <Link
                                                     href={`/admin/orders/${ord.id}`}
-                                                    className="text-purple-600 hover:text-purple-700 font-bold"
+                                                    className="text-purple-600 hover:text-purple-700 font-bold whitespace-nowrap"
                                                 >
                                                     Manage &rarr;
                                                 </Link>

@@ -53,7 +53,11 @@ const parseInitialAddress = (user) => {
 };
 
 export default function KycManager({ user, isRetailer = false }) {
-    const isSubmitted = user?.apply_status === 'PENDING' || user?.apply_status === 'SUBMITTED';
+    const hasSubmittedDocs = Boolean(
+        user?.shop_address || user?.aadhaar_card || user?.aadhaar_card_front || user?.aadhaar_card_back
+    );
+    const isSubmitted =
+        (user?.apply_status === 'PENDING' && hasSubmittedDocs) || user?.apply_status === 'SUBMITTED';
     const isVerified = user?.is_kyc_approved || user?.apply_status === 'VERIFIED';
     const isRejected = user?.apply_status === 'REJECTED';
 

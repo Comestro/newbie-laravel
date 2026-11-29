@@ -85,7 +85,7 @@ export default function Show({ order, statuses = [], paymentStatuses = [] }) {
             action={
                 <Link
                     href="/admin/orders"
-                    className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5"
+                    className="hidden sm:inline-flex px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 items-center gap-1.5"
                 >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Back to Orders</span>

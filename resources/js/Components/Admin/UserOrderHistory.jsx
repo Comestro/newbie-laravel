@@ -1,15 +1,7 @@
 import React from 'react';
 import { Link, router } from '@inertiajs/react';
+import { getOrderStatusClass } from '../../utils/orderStatus';
 import { Eye, FilePlus2, Receipt, ShoppingBag } from 'lucide-react';
-
-const statusClass = (status) => {
-    const s = (status || '').toUpperCase();
-    if (s === 'DELIVERED') return 'bg-emerald-50 text-emerald-700';
-    if (s === 'CANCELLED') return 'bg-rose-50 text-rose-700';
-    if (s === 'SHIPPED') return 'bg-indigo-50 text-indigo-700';
-    if (s === 'CONFIRMED') return 'bg-blue-50 text-blue-700';
-    return 'bg-amber-50 text-amber-700';
-};
 
 export default function UserOrderHistory({ orders = [] }) {
     const totalSpent = orders
@@ -72,7 +64,7 @@ export default function UserOrderHistory({ orders = [] }) {
                                         </span>
                                     </td>
                                     <td className="py-3 px-4">
-                                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${statusClass(order.status)}`}>
+                                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${getOrderStatusClass(order.status)}`}>
                                             {order.status}
                                         </span>
                                     </td>

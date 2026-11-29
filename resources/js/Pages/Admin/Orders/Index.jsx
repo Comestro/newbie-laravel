@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import SearchBar from '../../../Components/SearchBar';
+import { getOrderStatusClass, getPaymentStatusClass } from '../../../utils/orderStatus';
 import { Eye, Receipt, FilePlus2, RefreshCw } from 'lucide-react';
 
 export default function Index({ orders, statuses = [], filters = {} }) {
@@ -89,12 +90,14 @@ export default function Index({ orders, statuses = [], filters = {} }) {
                                                 {new Date(ord.created_at).toLocaleDateString()}
                                             </td>
                                             <td className="py-3 px-4">
-                                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-700">
+                                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${getOrderStatusClass(ord.status)}`}>
                                                     {ord.status?.value || ord.status}
                                                 </span>
                                             </td>
-                                            <td className="py-3 px-4 text-slate-600">
-                                                {ord.payment_status?.value || ord.payment_status || 'Pending'}
+                                            <td className="py-3 px-4">
+                                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${getPaymentStatusClass(ord.payment_status)}`}>
+                                                    {ord.payment_status?.value || ord.payment_status || 'PENDING'}
+                                                </span>
                                             </td>
                                             <td className="py-3 px-4 font-bold text-slate-900">
                                                 ₹{ord.total_amount}

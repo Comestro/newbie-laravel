@@ -39,7 +39,7 @@ export default function Form({ banner = null }) {
             action={
                 <Link
                     href={route('admin.banners.index')}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900"
+                    className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900"
                 >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Back to Banners</span>

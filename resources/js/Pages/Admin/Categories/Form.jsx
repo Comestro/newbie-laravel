@@ -62,7 +62,7 @@ export default function CategoryForm({ category = null, parentCategories = [] })
             action={
                 <Link
                     href={route('admin.categories.index')}
-                    className="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1"
+                    className="hidden sm:inline-flex text-xs font-semibold text-slate-500 hover:text-slate-800 items-center gap-1"
                 >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Back to Categories</span>

@@ -33,7 +33,7 @@ export default function Form({ coupon = null }) {
             action={
                 <Link
                     href="/admin/coupons"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
+                    className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
                 >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Back to Coupons</span>

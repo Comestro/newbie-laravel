@@ -357,7 +357,7 @@ export default function ProductForm({ product = null, categories = [] }) {
             action={
                 <Link
                     href={route('admin.products.index')}
-                    className="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1.5 transition"
+                    className="hidden sm:inline-flex text-xs font-semibold text-slate-500 hover:text-slate-800 items-center gap-1.5 transition"
                 >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Back to Products</span>
