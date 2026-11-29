@@ -136,4 +136,38 @@ class PortalRoutesTest extends TestCase
                 'state' => 'Bihar',
             ]);
     }
+
+    public function test_deactivated_user_cannot_login_and_is_logged_out_if_active_session_exists(): void
+    {
+        $user = User::factory()->create([
+            'is_active' => false,
+            'password' => bcrypt('password'),
+        ]);
+
+        // 1. Deactivated user cannot log in
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+
+        // 2. Active session for deactivated user is logged out
+        $this->actingAs($user)
+            ->get('/profile')
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+
+        // 3. Reactivating allows login
+        $user->update(['is_active' => true]);
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect('/');
+
+        $this->assertAuthenticatedAs($user);
+    }
 }

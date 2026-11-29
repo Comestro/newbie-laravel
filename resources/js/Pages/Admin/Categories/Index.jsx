@@ -4,6 +4,7 @@ import AdminLayout from '../../../Layouts/AdminLayout';
 import SearchBar from '../../../Components/SearchBar';
 import CategoryIcon from '../../../Components/CategoryIcon';
 import ConfirmModal from '../../../Components/ConfirmModal';
+import StatusToggle from '../../../Components/StatusToggle';
 import { Plus, Edit, Trash2, Layers } from 'lucide-react';
 
 export default function Index({ categories, filters = {} }) {
@@ -147,17 +148,13 @@ export default function Index({ categories, filters = {} }) {
                                                 </span>
                                             </td>
                                             <td className="py-3 px-4 text-center">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleToggleActive(cat)}
-                                                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold transition ${
-                                                        cat.is_active
-                                                            ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                                                            : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
-                                                    }`}
-                                                >
-                                                    {cat.is_active ? 'Active' : 'Inactive'}
-                                                </button>
+                                                <div className="inline-flex items-center justify-center">
+                                                    <StatusToggle
+                                                        checked={Boolean(cat.is_active)}
+                                                        onChange={() => handleToggleActive(cat)}
+                                                        label={`Toggle ${cat.name} status`}
+                                                    />
+                                                </div>
                                             </td>
                                             <td className="py-3 px-4 text-right">
                                                 <div className="flex items-center justify-end gap-1">

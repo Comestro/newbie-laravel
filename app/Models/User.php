@@ -35,6 +35,10 @@ class User extends Authenticatable
         'last_login_at',
     ];
 
+    protected $attributes = [
+        'is_active' => true,
+    ];
+
     protected $hidden = [
         'password',
         'two_factor_secret',

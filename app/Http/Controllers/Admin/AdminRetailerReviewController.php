@@ -33,6 +33,7 @@ class AdminRetailerReviewController extends Controller
             'rejection_reason' => $profile->rejection_reason,
             'approved_at' => $profile->approved_at,
             'created_at' => $profile->created_at,
+            'is_active' => (bool) ($profile->user->is_active ?? true),
             'is_member' => $profile->user->hasActiveMembership(),
             'membership_paid_at' => $profile->user->membership_paid_at,
             'membership_expires_at' => $profile->user->membership_expires_at,

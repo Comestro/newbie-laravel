@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import ConfirmModal from '../../../Components/ConfirmModal';
+import StatusToggle from '../../../Components/StatusToggle';
 import { resolveImageUrl } from '../../../utils/media';
 import { Plus, Edit, Trash2, Image as ImageIcon } from 'lucide-react';
 
@@ -99,17 +100,13 @@ export default function Index({ banners = [] }) {
                                                 {banner.sort_order}
                                             </td>
                                             <td className="py-3 px-4 text-center">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleToggleActive(banner)}
-                                                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition ${
-                                                        banner.is_active
-                                                            ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                                                            : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
-                                                    }`}
-                                                >
-                                                    {banner.is_active ? 'Active' : 'Hidden'}
-                                                </button>
+                                                <div className="inline-flex items-center justify-center">
+                                                    <StatusToggle
+                                                        checked={Boolean(banner.is_active)}
+                                                        onChange={() => handleToggleActive(banner)}
+                                                        label={`Toggle banner ${banner.id} status`}
+                                                    />
+                                                </div>
                                             </td>
                                             <td className="py-3 px-4 text-right">
                                                 <div className="inline-flex items-center gap-1.5">

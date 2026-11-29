@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import ConfirmModal from '../../Components/ConfirmModal';
 import SearchBar from '../../Components/SearchBar';
+import StatusToggle from '../../Components/StatusToggle';
 import { CheckCircle2, Eye } from 'lucide-react';
 
 export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', filters = {} }) {
@@ -26,6 +27,10 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
 
     const handleFilter = (status) => {
         applyFilter(status, search);
+    };
+
+    const toggleAccountStatus = (userId) => {
+        router.post(route('admin.customers.toggle-active', userId), {}, { preserveScroll: true });
     };
 
     const handleApprove = (userId) => {
@@ -125,13 +130,14 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                                     <th className="py-3 px-4">Email / Phone</th>
                                     <th className="py-3 px-4">Applied On</th>
                                     <th className="py-3 px-4">KYC Status</th>
+                                    <th className="py-3 px-4 text-center">Account Status</th>
                                     <th className="py-3 px-4 text-right">Action</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
                                 {requests.length === 0 ? (
                                     <tr>
-                                        <td colSpan="6" className="py-10 text-center text-slate-400">
+                                        <td colSpan="7" className="py-10 text-center text-slate-400">
                                             No {currentStatus.toLowerCase()} KYC submissions.
                                         </td>
                                     </tr>
@@ -164,6 +170,15 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                                                 }`}>
                                                     {u.apply_status || 'PENDING'}
                                                 </span>
+                                            </td>
+                                            <td className="py-3 px-4 text-center">
+                                                <div className="inline-flex items-center justify-center">
+                                                    <StatusToggle
+                                                        checked={Boolean(u.is_active)}
+                                                        onChange={() => toggleAccountStatus(u.id)}
+                                                        label={`Toggle ${u.name} account status`}
+                                                    />
+                                                </div>
                                             </td>
                                             <td className="py-3 px-4 text-right">
                                                 <div className="flex items-center justify-end gap-2">

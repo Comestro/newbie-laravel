@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import SearchBar from '../../../Components/SearchBar';
 import ConfirmModal from '../../../Components/ConfirmModal';
+import StatusToggle from '../../../Components/StatusToggle';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 
 export default function Index({ coupons, filters = {} }) {
@@ -107,17 +108,13 @@ export default function Index({ coupons, filters = {} }) {
                                                 {coupon.expires_at ? new Date(coupon.expires_at).toLocaleDateString() : 'Never'}
                                             </td>
                                             <td className="py-3 px-4">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => toggleActive(coupon.id)}
-                                                    className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
-                                                        coupon.is_active
-                                                            ? 'bg-emerald-50 text-emerald-700'
-                                                            : 'bg-slate-100 text-slate-500'
-                                                    }`}
-                                                >
-                                                    {coupon.is_active ? 'Active' : 'Inactive'}
-                                                </button>
+                                                <div className="inline-flex items-center">
+                                                    <StatusToggle
+                                                        checked={Boolean(coupon.is_active)}
+                                                        onChange={() => toggleActive(coupon.id)}
+                                                        label={`Toggle coupon ${coupon.code} status`}
+                                                    />
+                                                </div>
                                             </td>
                                             <td className="py-3 px-4 text-right space-x-1">
                                                 <Link

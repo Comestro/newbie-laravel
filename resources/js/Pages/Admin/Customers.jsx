@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import SearchBar from '../../Components/SearchBar';
+import StatusToggle from '../../Components/StatusToggle';
 import { Eye } from 'lucide-react';
 
 export default function Customers({ customers, filters = {} }) {
@@ -48,7 +49,7 @@ export default function Customers({ customers, filters = {} }) {
                                     <th className="py-3 px-4">Name</th>
                                     <th className="py-3 px-4">Email</th>
                                     <th className="py-3 px-4">Phone</th>
-                                    <th className="py-3 px-4">Status</th>
+                                    <th className="py-3 px-4 text-center">Account Status</th>
                                     <th className="py-3 px-4 text-right">Actions</th>
                                 </tr>
                             </thead>
@@ -71,36 +72,23 @@ export default function Customers({ customers, filters = {} }) {
                                             <td className="py-3 px-4 text-slate-600">
                                                 {user.phone || 'N/A'}
                                             </td>
-                                            <td className="py-3 px-4">
-                                                <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
-                                                    user.is_active
-                                                        ? 'bg-emerald-50 text-emerald-700'
-                                                        : 'bg-rose-50 text-rose-700'
-                                                }`}>
-                                                    {user.is_active ? 'Active' : 'Disabled'}
-                                                </span>
+                                            <td className="py-3 px-4 text-center">
+                                                <div className="inline-flex items-center justify-center">
+                                                    <StatusToggle
+                                                        checked={Boolean(user.is_active)}
+                                                        onChange={() => toggleActive(user.id)}
+                                                        label={`Toggle ${user.name} account status`}
+                                                    />
+                                                </div>
                                             </td>
                                             <td className="py-3 px-4 text-right">
-                                                <div className="inline-flex items-center gap-2">
-                                                    <Link
-                                                        href={route('admin.customers.show', user.id)}
-                                                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-lg transition"
-                                                    >
-                                                        <Eye className="w-3.5 h-3.5" />
-                                                        <span>View</span>
-                                                    </Link>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => toggleActive(user.id)}
-                                                        className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition cursor-pointer ${
-                                                            user.is_active
-                                                                ? 'text-rose-600 hover:bg-rose-50'
-                                                                : 'text-emerald-600 hover:bg-emerald-50'
-                                                        }`}
-                                                    >
-                                                        {user.is_active ? 'Deactivate' : 'Activate'}
-                                                    </button>
-                                                </div>
+                                                <Link
+                                                    href={route('admin.customers.show', user.id)}
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-lg transition"
+                                                >
+                                                    <Eye className="w-3.5 h-3.5" />
+                                                    <span>View</span>
+                                                </Link>
                                             </td>
                                         </tr>
                                     ))
