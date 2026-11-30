@@ -198,14 +198,12 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                         </div>
                     </div>
 
-                    {/* Membership & Loyalty Points */}
-                    <UserLoyaltyMembershipCard user={applicant} transactions={loyaltyTransactions} />
-
                     {/* Retailer Order History */}
                     <UserOrderHistory orders={orders} />
                 </div>
 
-                {/* Right Column: Decision & Timeline */}
+                {/* Right Column: Decision, Timeline & Membership */}
+                <div className="space-y-6">
                 <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-4">
                     <h2 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3">
                         Verification Decision
@@ -311,6 +309,10 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                             </button>
                         </div>
                     )}
+                </div>
+
+                {/* Membership & Loyalty Points */}
+                <UserLoyaltyMembershipCard user={applicant} transactions={loyaltyTransactions} compact />
                 </div>
             </div>
 

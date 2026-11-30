@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Mail\KycStatusMail;
 use App\Mail\KycSubmittedAdminMail;
 use App\Models\RetailerProfile;
+use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\KycStatusNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,6 +28,7 @@ class KycMailTest extends TestCase
             'role' => UserRole::ADMIN,
             'email' => 'admin@example.com',
         ]);
+        Setting::setValue('store_email', 'store-owner@example.com');
 
         $applicant = User::factory()->create([
             'role' => UserRole::USER,
@@ -49,6 +51,12 @@ class KycMailTest extends TestCase
 
         Mail::assertQueued(KycSubmittedAdminMail::class, function (KycSubmittedAdminMail $mail) use ($admin, $applicant) {
             return $mail->hasTo($admin->email)
+                && $mail->applicant->id === $applicant->id
+                && $mail->profile->shop_name === 'Fresh Mart';
+        });
+
+        Mail::assertQueued(KycSubmittedAdminMail::class, function (KycSubmittedAdminMail $mail) use ($applicant) {
+            return $mail->hasTo('store-owner@example.com')
                 && $mail->applicant->id === $applicant->id
                 && $mail->profile->shop_name === 'Fresh Mart';
         });

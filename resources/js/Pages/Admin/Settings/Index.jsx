@@ -18,12 +18,13 @@ export default function Index({ settings, business = {} }) {
         }
     };
     const businessForm = useForm({
-        store_name: business.store_name ?? '',
-        store_email: business.store_email ?? '',
-        store_phone: business.store_phone ?? '',
+        store_name: business.store_name || 'Newbie Services',
+        store_proprietor: business.store_proprietor || 'Waseem Reza',
+        store_email: business.store_email || 'waseem.purnea@gmail.com',
+        store_phone: business.store_phone || '+91 9973386688',
         store_gstin: business.store_gstin ?? '',
         store_pan: business.store_pan ?? '',
-        store_address: business.store_address ?? '',
+        store_address: business.store_address || 'Shop No 11, Station Road Khushkibagh Purnea',
     });
 
     const handleBusinessSubmit = (e) => {
@@ -107,10 +108,24 @@ export default function Index({ settings, business = {} }) {
                                     type="text"
                                     value={businessForm.data.store_name}
                                     onChange={(e) => businessForm.setData('store_name', e.target.value)}
-                                    placeholder="Newbie Service"
+                                    placeholder="Newbie Services"
                                     className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                                 />
                                 {businessForm.errors.store_name && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_name}</p>}
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Proprietor Name
+                                </label>
+                                <input
+                                    type="text"
+                                    value={businessForm.data.store_proprietor}
+                                    onChange={(e) => businessForm.setData('store_proprietor', e.target.value)}
+                                    placeholder="Waseem Reza"
+                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                />
+                                {businessForm.errors.store_proprietor && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_proprietor}</p>}
                             </div>
 
                             <div>

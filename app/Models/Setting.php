@@ -47,6 +47,7 @@ class Setting extends Model
     {
         $all = static::whereIn('key', [
             'store_name',
+            'store_proprietor',
             'store_email',
             'store_phone',
             'store_gstin',
@@ -55,12 +56,13 @@ class Setting extends Model
         ])->pluck('value', 'key');
 
         return [
-            'store_name' => $all['store_name'] ?? config('app.name', 'Newbie Service'),
-            'store_email' => $all['store_email'] ?? '',
-            'store_phone' => $all['store_phone'] ?? '',
+            'store_name' => !empty($all['store_name']) ? $all['store_name'] : 'Newbie Services',
+            'store_proprietor' => !empty($all['store_proprietor']) ? $all['store_proprietor'] : 'Waseem Reza',
+            'store_email' => !empty($all['store_email']) ? $all['store_email'] : 'waseem.purnea@gmail.com',
+            'store_phone' => !empty($all['store_phone']) ? $all['store_phone'] : '+91 9973386688',
             'store_gstin' => $all['store_gstin'] ?? '',
             'store_pan' => $all['store_pan'] ?? '',
-            'store_address' => $all['store_address'] ?? '',
+            'store_address' => !empty($all['store_address']) ? $all['store_address'] : 'Shop No 11, Station Road Khushkibagh Purnea',
         ];
     }
 }

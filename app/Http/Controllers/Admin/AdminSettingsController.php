@@ -41,6 +41,7 @@ class AdminSettingsController extends Controller
     {
         $validated = $request->validate([
             'store_name' => 'required|string|max:255',
+            'store_proprietor' => 'nullable|string|max:255',
             'store_email' => 'required|email|max:255',
             'store_phone' => 'nullable|string|max:20',
             'store_gstin' => 'nullable|string|max:20',
@@ -50,6 +51,7 @@ class AdminSettingsController extends Controller
 
         $normalized = [
             'store_name' => trim($validated['store_name']),
+            'store_proprietor' => trim((string) ($validated['store_proprietor'] ?? '')),
             'store_email' => trim($validated['store_email']),
             'store_phone' => trim((string) ($validated['store_phone'] ?? '')),
             'store_gstin' => strtoupper(trim((string) ($validated['store_gstin'] ?? ''))),

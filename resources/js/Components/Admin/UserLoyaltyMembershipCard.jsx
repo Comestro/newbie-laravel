@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Coins, Crown, History, X } from 'lucide-react';
 
-export default function UserLoyaltyMembershipCard({ user, transactions = [] }) {
+export default function UserLoyaltyMembershipCard({ user, transactions = [], compact = false }) {
     const [showHistoryModal, setShowHistoryModal] = useState(false);
     const isMember = Boolean(user?.is_member);
     const points = Number(user?.loyalty_points || 0);
@@ -46,7 +46,7 @@ export default function UserLoyaltyMembershipCard({ user, transactions = [] }) {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 text-xs">
+                <div className={`grid ${compact ? 'grid-cols-2 gap-3' : 'grid-cols-1 sm:grid-cols-4 gap-4'} text-xs`}>
                     <div className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-100">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                             Membership Status

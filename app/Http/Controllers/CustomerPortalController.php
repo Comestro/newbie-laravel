@@ -8,6 +8,7 @@ use App\Models\Address;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\RetailerProfile;
+use App\Models\Setting;
 use App\Models\User;
 use App\Models\Wishlist;
 use App\Notifications\NewUserRegisteredNotification;
@@ -343,12 +344,16 @@ class CustomerPortalController extends Controller
         NewUserRegisteredNotification::notifyAdmins($user, $validated['shop_name']);
 
         try {
-            $adminEmails = User::where('role', UserRole::ADMIN)
+            $recipientEmails = User::where('role', UserRole::ADMIN)
                 ->whereNotNull('email')
-                ->pluck('email')
-                ->all();
+                ->pluck('email');
 
-            foreach ($adminEmails as $adminEmail) {
+            $storeEmail = trim((string) Setting::getValue('store_email', ''));
+            if ($storeEmail !== '' && filter_var($storeEmail, FILTER_VALIDATE_EMAIL)) {
+                $recipientEmails->push($storeEmail);
+            }
+
+            foreach ($recipientEmails->unique()->filter() as $adminEmail) {
                 Mail::to($adminEmail)->queue(new KycSubmittedAdminMail($user, $profile));
             }
         } catch (\Throwable $e) {
