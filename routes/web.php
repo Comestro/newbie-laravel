@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminProductController;
 use App\Http\Controllers\Admin\AdminRetailerReviewController;
 use App\Http\Controllers\Admin\AdminSettingsController;
+use App\Http\Controllers\Auth\ForgotPasswordOtpController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\LoyaltyController;
@@ -23,6 +24,19 @@ use Illuminate\Support\Facades\Route;
 
 // Public Shop Routes
 Route::get('/', [ShopController::class, 'index'])->name('home');
+
+// OTP Forgot Password Routes
+Route::middleware('guest')->group(function () {
+    Route::get('/forgot-password', [ForgotPasswordOtpController::class, 'show'])->name('password.request');
+    Route::post('/forgot-password/send-otp', [ForgotPasswordOtpController::class, 'sendOtp'])
+        ->middleware('throttle:password-otp-send')
+        ->name('password.otp.send');
+    Route::post('/forgot-password/verify-otp', [ForgotPasswordOtpController::class, 'verifyOtp'])
+        ->middleware('throttle:password-otp-verify')
+        ->name('password.otp.verify');
+    Route::post('/forgot-password/reset', [ForgotPasswordOtpController::class, 'resetPassword'])
+        ->name('password.otp.reset');
+});
 Route::get('/catalog', [ShopController::class, 'catalog'])->name('catalog');
 Route::get('/product/{product:slug}', [ShopController::class, 'show'])->name('product.show');
 Route::get('/pincode/{pincode}', [CustomerPortalController::class, 'lookupPincode'])
