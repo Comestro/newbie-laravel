@@ -15,6 +15,8 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0 }
     const bonusPoints = Number(config?.membership_bonus_points ?? 5000);
     const userPoints = Number(user.loyalty_points || 0);
     const pointsWorth = (userPoints / pointsPerRupee).toFixed(2);
+    const isMembershipRequiredForUser = Boolean(config?.require_membership_for_order)
+        && (config?.membership_required_for !== 'retailer' || Boolean(user?.is_retailer));
 
     const [topupAmount, setTopupAmount] = useState(50);
     const [loadingMembership, setLoadingMembership] = useState(false);
@@ -155,7 +157,7 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0 }
                             <>
                                 <div>
                                     <div className="flex items-center gap-2 text-amber-600">
-                                        {config?.require_membership_for_order ? (
+                                        {isMembershipRequiredForUser ? (
                                             <ShieldAlert className="w-5 h-5" />
                                         ) : (
                                             <Crown className="w-5 h-5" />
@@ -163,7 +165,7 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0 }
                                         <span className="text-sm font-bold">
                                             {user.membership_paid_at
                                                 ? 'Monthly Membership Expired'
-                                                : config?.require_membership_for_order
+                                                : isMembershipRequiredForUser
                                                 ? 'Monthly Membership Required to Order'
                                                 : 'Become a Monthly Member'}
                                         </span>

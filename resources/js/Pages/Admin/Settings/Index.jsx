@@ -37,6 +37,7 @@ export default function Index({ settings, business = {} }) {
         membership_bonus_points: settings.membership_bonus_points ?? 5000,
         points_per_rupee: settings.points_per_rupee ?? 100,
         require_membership_for_order: Boolean(settings.require_membership_for_order),
+        membership_required_for: settings.membership_required_for ?? 'both',
         earn_points_on_order: Boolean(settings.earn_points_on_order ?? true),
         points_per_100_rupees: settings.points_per_100_rupees ?? 1,
     });
@@ -271,10 +272,68 @@ export default function Index({ settings, business = {} }) {
                                 Require Membership Plan to Place Orders
                             </span>
                             <span className="text-[11px] text-slate-500">
-                                When enabled, new customers and retailers must purchase the membership plan before placing an order. Disable to allow orders without membership.
+                                When enabled, selected account types must purchase the membership plan before placing an order. Disable to allow orders without membership.
                             </span>
                         </div>
                     </label>
+
+                    {data.require_membership_for_order && (
+                        <div className="p-4 rounded-xl bg-purple-50/40 border border-purple-100 space-y-2.5">
+                            <span className="block text-xs font-bold text-slate-900">
+                                Who requires membership to place orders?
+                            </span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <label
+                                    className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition ${
+                                        data.membership_required_for === 'retailer'
+                                            ? 'bg-white border-purple-400 shadow-xs'
+                                            : 'bg-white/60 border-slate-200/80 hover:border-slate-300'
+                                    }`}
+                                >
+                                    <input
+                                        type="radio"
+                                        name="membership_required_for"
+                                        value="retailer"
+                                        checked={data.membership_required_for === 'retailer'}
+                                        onChange={() => setData('membership_required_for', 'retailer')}
+                                        className="mt-0.5 accent-purple-600"
+                                    />
+                                    <div>
+                                        <span className="text-xs font-bold text-slate-900 block">Retailers Only</span>
+                                        <span className="text-[11px] text-slate-500">
+                                            Only retailers need membership; regular customers can order without it.
+                                        </span>
+                                    </div>
+                                </label>
+
+                                <label
+                                    className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition ${
+                                        data.membership_required_for === 'both'
+                                            ? 'bg-white border-purple-400 shadow-xs'
+                                            : 'bg-white/60 border-slate-200/80 hover:border-slate-300'
+                                    }`}
+                                >
+                                    <input
+                                        type="radio"
+                                        name="membership_required_for"
+                                        value="both"
+                                        checked={data.membership_required_for === 'both'}
+                                        onChange={() => setData('membership_required_for', 'both')}
+                                        className="mt-0.5 accent-purple-600"
+                                    />
+                                    <div>
+                                        <span className="text-xs font-bold text-slate-900 block">Customers &amp; Retailers</span>
+                                        <span className="text-[11px] text-slate-500">
+                                            Both customers and retailers must have an active membership to order.
+                                        </span>
+                                    </div>
+                                </label>
+                            </div>
+                            {errors.membership_required_for && (
+                                <p className="text-xs text-rose-500 mt-1">{errors.membership_required_for}</p>
+                            )}
+                        </div>
+                    )}
                 </div>
 
                 {/* Loyalty Point Value Configuration */}

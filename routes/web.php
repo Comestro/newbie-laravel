@@ -154,6 +154,7 @@ Route::middleware(['auth', 'verified', EnsureUserIsRetailer::class])
     ->prefix('retailer')
     ->name('retailer.')
     ->group(function () {
+        Route::redirect('/dashboard', '/retailer/kyc')->name('dashboard');
         Route::get('/orders', [RetailerController::class, 'orders'])->name('orders');
         Route::get('/addresses', [RetailerController::class, 'addresses'])->name('addresses');
         Route::get('/wishlist', [RetailerController::class, 'wishlist'])->name('wishlist');

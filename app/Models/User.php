@@ -202,7 +202,15 @@ class User extends Authenticatable
         }
 
         $config = Setting::getLoyaltyConfig();
-        return $config['require_membership_for_order'] && !$this->hasActiveMembership();
+        if (!$config['require_membership_for_order']) {
+            return false;
+        }
+
+        if (($config['membership_required_for'] ?? 'both') === 'retailer' && !$this->isRetailer()) {
+            return false;
+        }
+
+        return !$this->hasActiveMembership();
     }
 
     public function canPlaceOrder(): bool

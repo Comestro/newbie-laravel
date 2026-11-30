@@ -260,8 +260,36 @@ export default function Checkout({ addresses = [], deliveryCharge = 15 }) {
                 )}
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-                    {/* LEFT SECTION */}
+                    {/* LEFT SECTION: Order Items -> Delivery Address -> Payment Method */}
                     <div className="lg:col-span-2 space-y-5">
+                        {/* Order Items */}
+                        <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs">
+                            <h2 className="text-base font-bold text-slate-900 mb-3">Order Items</h2>
+                            <ul className="divide-y divide-slate-100">
+                                {items.map((item) => (
+                                    <li key={item.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+                                        <div className="w-14 h-14 rounded-xl border border-slate-100 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0">
+                                            {item.image_url ? (
+                                                <img src={item.image_url} alt="" className="w-full h-full object-cover" />
+                                            ) : (
+                                                <span className="text-lg">📦</span>
+                                            )}
+                                        </div>
+                                        <div className="flex-1">
+                                            <p className="font-semibold text-xs text-slate-900">
+                                                {item.name ? item.name.split(' - ')[0] : ''}
+                                            </p>
+                                            <p className="text-[11px] text-slate-400 mt-0.5">{item.unit_size}</p>
+                                            <p className="font-bold text-xs text-slate-900 mt-1">₹{item.price}</p>
+                                        </div>
+                                        <div className="text-xs font-semibold text-slate-600">
+                                            × {item.quantity}
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
                         {/* Delivery Address */}
                         <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs">
                             <div className="flex justify-between items-center mb-3.5">
@@ -387,128 +415,6 @@ export default function Checkout({ addresses = [], deliveryCharge = 15 }) {
                             </div>
                         </div>
 
-                        {/* Order Items */}
-                        <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs">
-                            <h2 className="text-base font-bold text-slate-900 mb-3">Order Items</h2>
-                            <ul className="divide-y divide-slate-100">
-                                {items.map((item) => (
-                                    <li key={item.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
-                                        <div className="w-14 h-14 rounded-xl border border-slate-100 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0">
-                                            {item.image_url ? (
-                                                <img src={item.image_url} alt="" className="w-full h-full object-cover" />
-                                            ) : (
-                                                <span className="text-lg">📦</span>
-                                            )}
-                                        </div>
-                                        <div className="flex-1">
-                                            <p className="font-semibold text-xs text-slate-900">
-                                                {item.name ? item.name.split(' - ')[0] : ''}
-                                            </p>
-                                            <p className="text-[11px] text-slate-400 mt-0.5">{item.unit_size}</p>
-                                            <p className="font-bold text-xs text-slate-900 mt-1">₹{item.price}</p>
-                                        </div>
-                                        <div className="text-xs font-semibold text-slate-600">
-                                            × {item.quantity}
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-
-                        {/* Apply Coupon */}
-                        <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs space-y-3">
-                            <div className="flex items-center gap-2">
-                                <Ticket className="w-4 h-4 text-purple-600" />
-                                <h2 className="text-base font-bold text-slate-900">Apply Coupon</h2>
-                            </div>
-
-                            {appliedCoupon ? (
-                                <div className="flex items-center justify-between p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-                                    <div>
-                                        <span className="font-mono font-bold text-xs text-emerald-800">{appliedCoupon.code}</span>
-                                        <span className="text-xs text-emerald-700 ml-2">
-                                            (-₹{Number(appliedCoupon.discount).toFixed(2)} saved)
-                                        </span>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={handleRemoveCoupon}
-                                        className="p-1 text-emerald-700 hover:bg-emerald-100 rounded-lg cursor-pointer"
-                                        aria-label="Remove coupon"
-                                    >
-                                        <X className="w-4 h-4" />
-                                    </button>
-                                </div>
-                            ) : (
-                                <form onSubmit={handleApplyCoupon} className="flex gap-2">
-                                    <input
-                                        type="text"
-                                        value={couponInput}
-                                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                                        placeholder="Enter promo code (e.g. SAVE20)"
-                                        className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono uppercase text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
-                                    />
-                                    <button
-                                        type="submit"
-                                        disabled={applyingCoupon || !couponInput.trim()}
-                                        className="px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition cursor-pointer"
-                                    >
-                                        {applyingCoupon ? 'Applying...' : 'Apply'}
-                                    </button>
-                                </form>
-                            )}
-                        </div>
-
-                        {/* Loyalty Points Redemption */}
-                        {userPoints > 0 && (
-                            <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs space-y-3">
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                        <Coins className="w-4 h-4 text-amber-500" />
-                                        <h2 className="text-base font-bold text-slate-900">Use Loyalty Points</h2>
-                                    </div>
-                                    <span className="text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full">
-                                        Available: {userPoints.toLocaleString()} pts (₹{(userPoints / pointsPerRupee).toFixed(2)})
-                                    </span>
-                                </div>
-
-                                <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
-                                    <div className="flex items-center gap-2.5">
-                                        <input
-                                            type="checkbox"
-                                            checked={usePoints}
-                                            onChange={(e) => {
-                                                setUsePoints(e.target.checked);
-                                                if (e.target.checked) setPointsToUse(maxUsablePoints);
-                                            }}
-                                            className="rounded accent-purple-600"
-                                        />
-                                        <span className="text-xs font-semibold text-slate-800">
-                                            Redeem points on this order ({pointsPerRupee} pts = ₹1)
-                                        </span>
-                                    </div>
-                                    {usePoints && (
-                                        <span className="text-xs font-bold text-emerald-600">-₹{pointsDiscount.toFixed(2)}</span>
-                                    )}
-                                </label>
-
-                                {usePoints && (
-                                    <div className="flex items-center gap-3">
-                                        <label className="text-xs text-slate-500 font-medium">Points to apply:</label>
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            max={maxUsablePoints}
-                                            value={pointsToUse}
-                                            onChange={(e) => setPointsToUse(Math.max(0, Math.min(Number(e.target.value) || 0, maxUsablePoints)))}
-                                            className="w-32 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-bold text-slate-900"
-                                        />
-                                        <span className="text-[11px] text-slate-400">Max: {maxUsablePoints.toLocaleString()}</span>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
                         {/* Payment Method */}
                         <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs space-y-2.5">
                             <h2 className="text-base font-bold text-slate-900 mb-3">Payment Method</h2>
@@ -563,63 +469,160 @@ export default function Checkout({ addresses = [], deliveryCharge = 15 }) {
                         </div>
                     </div>
 
-                    {/* RIGHT SUMMARY */}
-                    <div className="bg-white rounded-2xl border border-slate-100 p-5 sticky top-20 shadow-xs">
-                        <h2 className="text-base font-bold text-slate-900 mb-3.5">Price Summary</h2>
-
-                        <div className="space-y-2 text-xs text-slate-600">
-                            <div className="flex justify-between">
-                                <span>Items Total</span>
-                                <span className="font-semibold text-slate-900">₹{subtotal.toLocaleString()}</span>
+                    {/* RIGHT SECTION: Apply Coupon -> Loyalty Points -> Price Summary */}
+                    <div className="space-y-5 lg:sticky lg:top-20">
+                        {/* Apply Coupon */}
+                        <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs space-y-3">
+                            <div className="flex items-center gap-2">
+                                <Ticket className="w-4 h-4 text-purple-600" />
+                                <h2 className="text-base font-bold text-slate-900">Apply Coupon</h2>
                             </div>
 
-                            <div className="flex justify-between">
-                                <span>Delivery Fee</span>
-                                <span className="font-semibold text-slate-900">₹{deliveryCharge}</span>
-                            </div>
-
-                            {couponDiscount > 0 && (
-                                <div className="flex justify-between text-emerald-600">
-                                    <span>Coupon ({appliedCoupon.code})</span>
-                                    <span className="font-semibold">-₹{couponDiscount.toFixed(2)}</span>
+                            {appliedCoupon ? (
+                                <div className="flex items-center justify-between p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                                    <div>
+                                        <span className="font-mono font-bold text-xs text-emerald-800">{appliedCoupon.code}</span>
+                                        <span className="text-xs text-emerald-700 ml-2">
+                                            (-₹{Number(appliedCoupon.discount).toFixed(2)} saved)
+                                        </span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={handleRemoveCoupon}
+                                        className="p-1 text-emerald-700 hover:bg-emerald-100 rounded-lg cursor-pointer"
+                                        aria-label="Remove coupon"
+                                    >
+                                        <X className="w-4 h-4" />
+                                    </button>
                                 </div>
+                            ) : (
+                                <form onSubmit={handleApplyCoupon} className="flex gap-2">
+                                    <input
+                                        type="text"
+                                        value={couponInput}
+                                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                                        placeholder="Enter promo code"
+                                        className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono uppercase text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                    />
+                                    <button
+                                        type="submit"
+                                        disabled={applyingCoupon || !couponInput.trim()}
+                                        className="px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition cursor-pointer shrink-0"
+                                    >
+                                        {applyingCoupon ? 'Applying...' : 'Apply'}
+                                    </button>
+                                </form>
                             )}
-
-                            {pointsDiscount > 0 && (
-                                <div className="flex justify-between text-emerald-600">
-                                    <span>Loyalty Discount ({activePointsUsed.toLocaleString()} pts)</span>
-                                    <span className="font-semibold">-₹{pointsDiscount.toFixed(2)}</span>
-                                </div>
-                            )}
-
-                            <div className="border-t border-slate-100 pt-3 flex justify-between text-sm font-bold text-slate-900">
-                                <span>Grand Total</span>
-                                <span>₹{grandTotal.toLocaleString()}</span>
-                            </div>
                         </div>
 
-                        <button
-                            type="button"
-                            onClick={handlePlaceOrder}
-                            disabled={!selectedAddressId || !canPlaceOrder || placingOrder}
-                            className={`w-full mt-5 py-3 rounded-xl font-bold text-xs transition shadow-xs ${
-                                selectedAddressId && canPlaceOrder && !placingOrder
-                                    ? 'bg-purple-600 hover:bg-purple-700 text-white cursor-pointer'
-                                    : 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                            }`}
-                        >
-                            {needsMembership
-                                ? 'Membership Required to Place Order'
-                                : !canPlaceOrder
-                                ? 'KYC Approval Required to Place Order'
-                                : placingOrder
-                                ? 'Processing...'
-                                : grandTotal <= 0
-                                ? 'Place Order (Paid with Points) →'
-                                : paymentMethod === 'ONLINE'
-                                ? `Pay ₹${grandTotal.toLocaleString()} & Place Order →`
-                                : 'Place Order →'}
-                        </button>
+                        {/* Loyalty Points Redemption */}
+                        {userPoints > 0 && (
+                            <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs space-y-3">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2">
+                                        <Coins className="w-4 h-4 text-amber-500" />
+                                        <h2 className="text-base font-bold text-slate-900">Use Loyalty Points</h2>
+                                    </div>
+                                    <span className="text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full">
+                                        {userPoints.toLocaleString()} pts (₹{(userPoints / pointsPerRupee).toFixed(2)})
+                                    </span>
+                                </div>
+
+                                <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
+                                    <div className="flex items-center gap-2.5">
+                                        <input
+                                            type="checkbox"
+                                            checked={usePoints}
+                                            onChange={(e) => {
+                                                setUsePoints(e.target.checked);
+                                                if (e.target.checked) setPointsToUse(maxUsablePoints);
+                                            }}
+                                            className="rounded accent-purple-600"
+                                        />
+                                        <span className="text-xs font-semibold text-slate-800">
+                                            Redeem points ({pointsPerRupee} pts = ₹1)
+                                        </span>
+                                    </div>
+                                    {usePoints && (
+                                        <span className="text-xs font-bold text-emerald-600 shrink-0">-₹{pointsDiscount.toFixed(2)}</span>
+                                    )}
+                                </label>
+
+                                {usePoints && (
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                        <label className="text-xs text-slate-500 font-medium">Points:</label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            max={maxUsablePoints}
+                                            value={pointsToUse}
+                                            onChange={(e) => setPointsToUse(Math.max(0, Math.min(Number(e.target.value) || 0, maxUsablePoints)))}
+                                            className="w-28 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-bold text-slate-900"
+                                        />
+                                        <span className="text-[11px] text-slate-400">Max: {maxUsablePoints.toLocaleString()}</span>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Price Summary */}
+                        <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs">
+                            <h2 className="text-base font-bold text-slate-900 mb-3.5">Price Summary</h2>
+
+                            <div className="space-y-2 text-xs text-slate-600">
+                                <div className="flex justify-between">
+                                    <span>Items Total</span>
+                                    <span className="font-semibold text-slate-900">₹{subtotal.toLocaleString()}</span>
+                                </div>
+
+                                <div className="flex justify-between">
+                                    <span>Delivery Fee</span>
+                                    <span className="font-semibold text-slate-900">₹{deliveryCharge}</span>
+                                </div>
+
+                                {couponDiscount > 0 && (
+                                    <div className="flex justify-between text-emerald-600">
+                                        <span>Coupon ({appliedCoupon.code})</span>
+                                        <span className="font-semibold">-₹{couponDiscount.toFixed(2)}</span>
+                                    </div>
+                                )}
+
+                                {pointsDiscount > 0 && (
+                                    <div className="flex justify-between text-emerald-600">
+                                        <span>Loyalty Discount ({activePointsUsed.toLocaleString()} pts)</span>
+                                        <span className="font-semibold">-₹{pointsDiscount.toFixed(2)}</span>
+                                    </div>
+                                )}
+
+                                <div className="border-t border-slate-100 pt-3 flex justify-between text-sm font-bold text-slate-900">
+                                    <span>Grand Total</span>
+                                    <span>₹{grandTotal.toLocaleString()}</span>
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={handlePlaceOrder}
+                                disabled={!selectedAddressId || !canPlaceOrder || placingOrder}
+                                className={`w-full mt-5 py-3 rounded-xl font-bold text-xs transition shadow-xs ${
+                                    selectedAddressId && canPlaceOrder && !placingOrder
+                                        ? 'bg-purple-600 hover:bg-purple-700 text-white cursor-pointer'
+                                        : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                                }`}
+                            >
+                                {needsMembership
+                                    ? 'Membership Required to Place Order'
+                                    : !canPlaceOrder
+                                    ? 'KYC Approval Required to Place Order'
+                                    : placingOrder
+                                    ? 'Processing...'
+                                    : grandTotal <= 0
+                                    ? 'Place Order (Paid with Points) →'
+                                    : paymentMethod === 'ONLINE'
+                                    ? `Pay ₹${grandTotal.toLocaleString()} & Place Order →`
+                                    : 'Place Order →'}
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

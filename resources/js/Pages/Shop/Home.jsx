@@ -40,7 +40,7 @@ export default function Home({ groupedProducts = {}, categories = [], banners = 
                     <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400 mb-2.5 sm:mb-3">
                         Shop by Category
                     </h2>
-                    <div className="flex gap-2.5 sm:gap-3 overflow-x-auto scrollbar-none pb-1">
+                    <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-8 gap-3 sm:gap-4">
                         {categories.length > 0 ? (
                             categories.map((cat) => {
                                 const slug = cat.slug || cat.name?.toLowerCase();
@@ -48,10 +48,17 @@ export default function Home({ groupedProducts = {}, categories = [], banners = 
                                     <Link
                                         key={cat.id || slug}
                                         href={`/catalog?category=${slug}`}
-                                        className="shrink-0 w-24 sm:w-36 md:w-44 flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-2xl bg-white border border-slate-100 hover:border-purple-200 hover:bg-purple-50/30 transition shadow-xs group"
+                                        className="flex flex-col items-center group"
                                     >
-                                        <CategoryIcon icon={cat.icon} name={cat.name} className="w-7 h-7 sm:w-8 sm:h-8 mb-1.5" textClassName="text-2xl sm:text-3xl mb-1.5" />
-                                        <span className="text-[11px] sm:text-xs font-semibold text-slate-700 group-hover:text-purple-700 text-center truncate max-w-full">
+                                        <div className="w-full aspect-square rounded-2xl bg-[#eef3fb] group-hover:bg-purple-50 flex items-center justify-center p-2.5 overflow-hidden transition-colors">
+                                            <CategoryIcon
+                                                icon={cat.icon}
+                                                name={cat.name}
+                                                className="w-full h-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+                                                textClassName="text-3xl sm:text-4xl"
+                                            />
+                                        </div>
+                                        <span className="mt-2 text-[11px] sm:text-xs font-semibold text-slate-800 group-hover:text-purple-700 text-center leading-snug line-clamp-2">
                                             {cat.name}
                                         </span>
                                     </Link>

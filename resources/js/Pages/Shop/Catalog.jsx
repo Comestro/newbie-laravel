@@ -114,24 +114,32 @@ export default function Catalog({ products, filters = {}, categories = [] }) {
                             const isSelected =
                                 currentCategory?.toLowerCase() === catSlug.toLowerCase() ||
                                 currentCategory?.toLowerCase() === catVal.toLowerCase();
+                            const depth = cat.depth || 0;
                             return (
                                 <button
                                     key={cat.id || catVal}
                                     type="button"
                                     onClick={() => handleSelectCategory(catSlug)}
-                                    className={`w-full text-left px-3 py-2 rounded-xl flex items-center justify-between text-xs font-semibold transition ${
+                                    style={depth > 0 ? { paddingLeft: `${12 + depth * 12}px` } : undefined}
+                                    className={`w-full text-left px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-xs font-semibold transition cursor-pointer ${
                                         isSelected
                                             ? 'bg-purple-50 text-purple-700 border border-purple-200'
                                             : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent'
                                     }`}
                                 >
-                                    <span
-                                        className={`truncate mr-2 ${(cat.depth || 0) > 0 ? 'text-[11px] font-medium' : ''}`}
-                                        style={(cat.depth || 0) > 0 ? { paddingLeft: `${cat.depth * 12}px` } : undefined}
-                                    >
-                                        {(cat.depth || 0) > 0 ? `↳ ${catVal}` : catVal}
+                                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center p-1 shrink-0 overflow-hidden transition-colors ${
+                                        isSelected ? 'bg-white' : 'bg-[#eef3fb]'
+                                    }`}>
+                                        <CategoryIcon
+                                            icon={cat.icon}
+                                            name={catVal}
+                                            className="w-full h-full object-contain mix-blend-multiply"
+                                            textClassName="text-sm"
+                                        />
+                                    </div>
+                                    <span className={`truncate ${depth > 0 ? 'text-[11px] font-medium' : ''}`}>
+                                        {catVal}
                                     </span>
-                                    <CategoryIcon icon={cat.icon} name={catVal} className="w-5 h-5" textClassName="text-sm" />
                                 </button>
                             );
                         })}
@@ -172,7 +180,16 @@ export default function Catalog({ products, filters = {}, categories = [] }) {
                                                 : 'bg-white border-slate-200 text-slate-600'
                                         }`}
                                     >
-                                        <CategoryIcon icon={cat.icon} name={catVal} className="w-4 h-4" textClassName="text-xs" />
+                                        <div className={`w-5 h-5 rounded-md flex items-center justify-center p-0.5 shrink-0 overflow-hidden ${
+                                            isSelected ? 'bg-white' : 'bg-[#eef3fb]'
+                                        }`}>
+                                            <CategoryIcon
+                                                icon={cat.icon}
+                                                name={catVal}
+                                                className="w-full h-full object-contain mix-blend-multiply"
+                                                textClassName="text-xs"
+                                            />
+                                        </div>
                                         <span>{catVal}</span>
                                     </button>
                                 );

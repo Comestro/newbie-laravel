@@ -32,7 +32,7 @@ class KycStatusNotification extends Notification implements ShouldBroadcastNow
                 : "Your KYC verification{$shopLabel} was rejected." . ($this->rejectionReason ? " Reason: {$this->rejectionReason}" : ''),
             'status' => $this->status,
             'shop_name' => $this->shopName,
-            'url' => $isApproved ? '/retailer/dashboard' : '/retailer/kyc',
+            'url' => '/retailer/kyc',
         ];
     }
 

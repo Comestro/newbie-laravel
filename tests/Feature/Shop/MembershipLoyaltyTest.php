@@ -331,5 +331,42 @@ class MembershipLoyaltyTest extends TestCase
         // Renewal credits 49 * 100 = 4900 points (no first-time +100 bonus)
         $this->assertEquals(4900, $user->loyalty_points);
     }
+
+    public function test_membership_can_be_required_for_retailers_only(): void
+    {
+        $customer = User::factory()->create(['role' => 'USER', 'is_member' => false]);
+        $retailer = User::factory()->create([
+            'role' => 'RETAILER',
+            'is_member' => false,
+        ]);
+
+        // Set membership required for retailers only
+        $this->actingAs($this->admin)->post(route('admin.settings.update'), [
+            'membership_fee' => 49,
+            'membership_bonus_points' => 5000,
+            'points_per_rupee' => 100,
+            'require_membership_for_order' => true,
+            'membership_required_for' => 'retailer',
+            'earn_points_on_order' => true,
+            'points_per_100_rupees' => 1,
+        ])->assertRedirect();
+
+        $this->assertFalse($customer->fresh()->needsMembershipToOrder());
+        $this->assertTrue($retailer->fresh()->needsMembershipToOrder());
+
+        // Switch back to both customers & retailers
+        $this->actingAs($this->admin)->post(route('admin.settings.update'), [
+            'membership_fee' => 49,
+            'membership_bonus_points' => 5000,
+            'points_per_rupee' => 100,
+            'require_membership_for_order' => true,
+            'membership_required_for' => 'both',
+            'earn_points_on_order' => true,
+            'points_per_100_rupees' => 1,
+        ])->assertRedirect();
+
+        $this->assertTrue($customer->fresh()->needsMembershipToOrder());
+        $this->assertTrue($retailer->fresh()->needsMembershipToOrder());
+    }
 }
 

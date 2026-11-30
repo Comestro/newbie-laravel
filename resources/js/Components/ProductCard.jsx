@@ -43,6 +43,7 @@ export default function ProductCard({ product, variant = null, className = '', c
     const mrp = selectedVariant?.mrp ? Number(selectedVariant.mrp) : null;
     const hasDiscount = Boolean(mrp && mrp > price);
     const discountPercent = hasDiscount ? Math.round(((mrp - price) / mrp) * 100) : 0;
+    const isOutOfStock = Number(selectedVariant?.stock ?? 0) <= 0;
     const cartItem = items.find((item) => Number(item.id) === Number(activeVariantId));
 
     const toggleWishlist = (e) => {
@@ -162,6 +163,10 @@ export default function ProductCard({ product, variant = null, className = '', c
                                     +
                                 </button>
                             </div>
+                        ) : isOutOfStock ? (
+                            <span className="px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-400 font-bold text-[10px] rounded-lg uppercase tracking-wide cursor-not-allowed">
+                                Out of Stock
+                            </span>
                         ) : (
                             <button
                                 type="button"

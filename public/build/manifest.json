@@ -1,382 +1,382 @@
 {
-  "_AddressFormFields-C5cANpez.js": {
-    "file": "assets/AddressFormFields-C5cANpez.js",
+  "_AddressFormFields-BC7CNTW6.js": {
+    "file": "assets/AddressFormFields-BC7CNTW6.js",
     "name": "AddressFormFields",
     "imports": [
       "resources/js/app.jsx",
       "_index--2_MGzuq.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_store-DLTVev_U.js",
-      "_map-pin-B9psqRGJ.js"
+      "_createLucideIcon-DUc5z0GC.js",
+      "_store-Bjyr_bE5.js",
+      "_map-pin-DL_ULi2i.js"
     ]
   },
-  "_AddressManager-lJoF6909.js": {
-    "file": "assets/AddressManager-lJoF6909.js",
+  "_AddressManager-CkNktfen.js": {
+    "file": "assets/AddressManager-CkNktfen.js",
     "name": "AddressManager",
     "imports": [
       "resources/js/app.jsx",
-      "_ConfirmModal-B-B2yUHM.js",
-      "_AddressFormFields-C5cANpez.js",
-      "_plus-B9-mkfLF.js",
-      "_map-pin-B9psqRGJ.js",
-      "_store-DLTVev_U.js",
-      "_pen-line-BWxAmhcf.js",
-      "_trash-pI6n2h8d.js",
-      "_check-BU9TwrtP.js"
+      "_ConfirmModal-DflyrbZD.js",
+      "_AddressFormFields-BC7CNTW6.js",
+      "_plus-iEIdggN6.js",
+      "_map-pin-DL_ULi2i.js",
+      "_store-Bjyr_bE5.js",
+      "_pen-line-ihT17Hqt.js",
+      "_trash-B0N0yStT.js",
+      "_check-BUr1rJb9.js"
     ]
   },
-  "_AdminLayout-Dylc4uq9.js": {
-    "file": "assets/AdminLayout-Dylc4uq9.js",
+  "_AdminLayout-C_vn2yew.js": {
+    "file": "assets/AdminLayout-C_vn2yew.js",
     "name": "AdminLayout",
     "imports": [
       "resources/js/app.jsx",
-      "_NotificationBell-DL3PCtpW.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_x-DSU2nOg5.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_arrow-left-BqrAouoo.js",
-      "_log-out-BxsywD_m.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_ticket-BI2p51FJ.js"
+      "_NotificationBell-BoXnS5WJ.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_x-DAlPfX0h.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_arrow-left-Dm042IN6.js",
+      "_log-out-BSq86h6v.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_ticket-a6rYkgAF.js"
     ]
   },
-  "_CategoryIcon-Bte9hT-L.js": {
-    "file": "assets/CategoryIcon-Bte9hT-L.js",
+  "_CategoryIcon-DbH0pQCY.js": {
+    "file": "assets/CategoryIcon-DbH0pQCY.js",
     "name": "CategoryIcon",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_ConfirmModal-B-B2yUHM.js": {
-    "file": "assets/ConfirmModal-B-B2yUHM.js",
+  "_ConfirmModal-DflyrbZD.js": {
+    "file": "assets/ConfirmModal-DflyrbZD.js",
     "name": "ConfirmModal",
     "imports": [
       "resources/js/app.jsx",
-      "_x-DSU2nOg5.js",
-      "_trash-pI6n2h8d.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_circle-check-ccpFxZ6G.js"
+      "_x-DAlPfX0h.js",
+      "_trash-B0N0yStT.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_circle-check-Bc_tDJzt.js"
     ]
   },
-  "_CustomerLayout-Be4TPO1r.js": {
-    "file": "assets/CustomerLayout-Be4TPO1r.js",
+  "_CustomerLayout-Bb7TYlQI.js": {
+    "file": "assets/CustomerLayout-Bb7TYlQI.js",
     "name": "CustomerLayout",
     "imports": [
       "resources/js/app.jsx",
-      "_ShopLayout-DU8Py7BK.js"
+      "_ShopLayout-CqFBpzEG.js"
     ]
   },
-  "_FlashMessages-DFVEZC5f.js": {
-    "file": "assets/FlashMessages-DFVEZC5f.js",
+  "_FlashMessages-YLsvEI3G.js": {
+    "file": "assets/FlashMessages-YLsvEI3G.js",
     "name": "FlashMessages",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_GuestLayout-Cw4bYAxQ.js": {
-    "file": "assets/GuestLayout-Cw4bYAxQ.js",
+  "_GuestLayout-tuDXXIJo.js": {
+    "file": "assets/GuestLayout-tuDXXIJo.js",
     "name": "GuestLayout",
     "imports": [
       "resources/js/app.jsx",
-      "_FlashMessages-DFVEZC5f.js"
+      "_FlashMessages-YLsvEI3G.js"
     ]
   },
-  "_KycFormFields-CtQR4OZp.js": {
-    "file": "assets/KycFormFields-CtQR4OZp.js",
+  "_KycFormFields-7JFnsLsY.js": {
+    "file": "assets/KycFormFields-7JFnsLsY.js",
     "name": "KycFormFields",
     "imports": [
       "resources/js/app.jsx",
-      "_AddressFormFields-C5cANpez.js",
-      "_store-DLTVev_U.js",
-      "_file-text-BOVl7kVd.js",
-      "_phone-CEKIeYE4.js",
-      "_map-pin-B9psqRGJ.js",
-      "_camera-C6103Mtq.js",
-      "_building-complex-BOZoW5jJ.js",
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_AddressFormFields-BC7CNTW6.js",
+      "_store-Bjyr_bE5.js",
+      "_file-text-CN4XPK7g.js",
+      "_phone-DIhV1RSU.js",
+      "_map-pin-DL_ULi2i.js",
+      "_camera-BY7BlVNq.js",
+      "_building-complex-Dk1zOky0.js",
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_KycManager-CXHTEhpm.js": {
-    "file": "assets/KycManager-CXHTEhpm.js",
+  "_KycManager-jmBbMNG4.js": {
+    "file": "assets/KycManager-jmBbMNG4.js",
     "name": "KycManager",
     "imports": [
       "resources/js/app.jsx",
-      "_KycFormFields-CtQR4OZp.js",
+      "_KycFormFields-7JFnsLsY.js",
       "_media-D0wT4HaO.js",
-      "_circle-check-ccpFxZ6G.js",
-      "_clock-DsBW9cEg.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_store-DLTVev_U.js",
-      "_pen-line-BWxAmhcf.js",
-      "_map-pin-B9psqRGJ.js",
-      "_camera-C6103Mtq.js",
-      "_file-text-BOVl7kVd.js",
-      "_shield-check-UIlgUX5x.js",
-      "_lock-BssnrfT2.js",
-      "_check-BU9TwrtP.js"
+      "_circle-check-Bc_tDJzt.js",
+      "_clock-DyYMADGn.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_store-Bjyr_bE5.js",
+      "_pen-line-ihT17Hqt.js",
+      "_map-pin-DL_ULi2i.js",
+      "_camera-BY7BlVNq.js",
+      "_file-text-CN4XPK7g.js",
+      "_shield-check-DMUNDc8d.js",
+      "_lock-BtIrb3Tu.js",
+      "_check-BUr1rJb9.js"
     ]
   },
-  "_NotificationBell-DL3PCtpW.js": {
-    "file": "assets/NotificationBell-DL3PCtpW.js",
+  "_NotificationBell-BoXnS5WJ.js": {
+    "file": "assets/NotificationBell-BoXnS5WJ.js",
     "name": "NotificationBell",
     "imports": [
       "resources/js/app.jsx",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js"
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js"
     ]
   },
-  "_OrderList-BWmyp0FK.js": {
-    "file": "assets/OrderList-BWmyp0FK.js",
+  "_OrderList-CFgkMW7z.js": {
+    "file": "assets/OrderList-CFgkMW7z.js",
     "name": "OrderList",
     "imports": [
       "resources/js/app.jsx",
-      "_shopping-bag-CjBhZXlO.js",
-      "_NotificationBell-DL3PCtpW.js"
+      "_shopping-bag-C7GBEZea.js",
+      "_NotificationBell-BoXnS5WJ.js"
     ]
   },
-  "_ProductCard-AZkyHBuS.js": {
-    "file": "assets/ProductCard-AZkyHBuS.js",
+  "_ProductCard-BF-Ktg3S.js": {
+    "file": "assets/ProductCard-BF-Ktg3S.js",
     "name": "ProductCard",
     "imports": [
       "resources/js/app.jsx",
-      "_NotificationBell-DL3PCtpW.js",
-      "_ShopLayout-DU8Py7BK.js"
+      "_NotificationBell-BoXnS5WJ.js",
+      "_ShopLayout-CqFBpzEG.js"
     ]
   },
-  "_ProfileEditor-BGGlQEme.js": {
-    "file": "assets/ProfileEditor-BGGlQEme.js",
+  "_ProfileEditor-CSo-XMJV.js": {
+    "file": "assets/ProfileEditor-CSo-XMJV.js",
     "name": "ProfileEditor",
     "imports": [
       "resources/js/app.jsx",
-      "_camera-C6103Mtq.js",
-      "_crown-r9t3Tlap.js",
-      "_coins-C9jcr08F.js",
-      "_building-complex-BOZoW5jJ.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_map-pin-B9psqRGJ.js",
-      "_shield-check-UIlgUX5x.js",
-      "_user-Cu_uWCaE.js",
-      "_mail-DOF37xrH.js",
-      "_phone-CEKIeYE4.js",
-      "_lock-BssnrfT2.js",
-      "_eye-off-Ctc7vKe2.js",
-      "_eye-Cd-TzUT2.js",
-      "_check-BU9TwrtP.js",
-      "_clock-DsBW9cEg.js"
+      "_camera-BY7BlVNq.js",
+      "_crown-DJYyS55A.js",
+      "_coins-v0a4Pos7.js",
+      "_building-complex-Dk1zOky0.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_map-pin-DL_ULi2i.js",
+      "_shield-check-DMUNDc8d.js",
+      "_user-C8TuXlQH.js",
+      "_mail-CrnOcwRV.js",
+      "_phone-DIhV1RSU.js",
+      "_lock-BtIrb3Tu.js",
+      "_eye-off-CT7rFlvS.js",
+      "_eye-af5SfjWA.js",
+      "_check-BUr1rJb9.js",
+      "_clock-DyYMADGn.js"
     ]
   },
-  "_RetailerLayout-BC6Q4muB.js": {
-    "file": "assets/RetailerLayout-BC6Q4muB.js",
+  "_RetailerLayout-P_ahMVhC.js": {
+    "file": "assets/RetailerLayout-P_ahMVhC.js",
     "name": "RetailerLayout",
     "imports": [
       "resources/js/app.jsx",
-      "_CustomerLayout-Be4TPO1r.js"
+      "_CustomerLayout-Bb7TYlQI.js"
     ]
   },
-  "_SearchBar-CpF-SO3X.js": {
-    "file": "assets/SearchBar-CpF-SO3X.js",
+  "_SearchBar-Dq19UvHX.js": {
+    "file": "assets/SearchBar-Dq19UvHX.js",
     "name": "SearchBar",
     "imports": [
       "resources/js/app.jsx",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_x-DSU2nOg5.js"
+      "_createLucideIcon-DUc5z0GC.js",
+      "_x-DAlPfX0h.js"
     ]
   },
-  "_ShopLayout-DU8Py7BK.js": {
-    "file": "assets/ShopLayout-DU8Py7BK.js",
+  "_ShopLayout-CqFBpzEG.js": {
+    "file": "assets/ShopLayout-CqFBpzEG.js",
     "name": "ShopLayout",
     "imports": [
       "resources/js/app.jsx",
-      "_NotificationBell-DL3PCtpW.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_user-Cu_uWCaE.js",
-      "_log-out-BxsywD_m.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_coins-C9jcr08F.js",
-      "_map-pin-B9psqRGJ.js",
-      "_FlashMessages-DFVEZC5f.js"
+      "_NotificationBell-BoXnS5WJ.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_user-C8TuXlQH.js",
+      "_log-out-BSq86h6v.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_coins-v0a4Pos7.js",
+      "_map-pin-DL_ULi2i.js",
+      "_FlashMessages-YLsvEI3G.js"
     ]
   },
-  "_StatusToggle-BUD4JJ50.js": {
-    "file": "assets/StatusToggle-BUD4JJ50.js",
+  "_StatusToggle-r8R9B4Qy.js": {
+    "file": "assets/StatusToggle-r8R9B4Qy.js",
     "name": "StatusToggle",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_UserLoyaltyMembershipCard-C8HqsMRq.js": {
-    "file": "assets/UserLoyaltyMembershipCard-C8HqsMRq.js",
+  "_UserLoyaltyMembershipCard-BmcnWRuY.js": {
+    "file": "assets/UserLoyaltyMembershipCard-BmcnWRuY.js",
     "name": "UserLoyaltyMembershipCard",
     "imports": [
       "resources/js/app.jsx",
       "_orderStatus-C4NdF7xH.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_receipt-BmWW8F33.js",
-      "_file-plus-corner-Cup5ZJ50.js",
-      "_eye-Cd-TzUT2.js",
-      "_crown-r9t3Tlap.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_coins-C9jcr08F.js",
-      "_x-DSU2nOg5.js"
+      "_shopping-bag-C7GBEZea.js",
+      "_receipt-CRkSYdDV.js",
+      "_file-plus-corner-DY4RJikw.js",
+      "_eye-af5SfjWA.js",
+      "_crown-DJYyS55A.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_coins-v0a4Pos7.js",
+      "_x-DAlPfX0h.js"
     ]
   },
-  "_WishlistGrid-CcKBj88i.js": {
-    "file": "assets/WishlistGrid-CcKBj88i.js",
+  "_WishlistGrid-Cmg1JP3U.js": {
+    "file": "assets/WishlistGrid-Cmg1JP3U.js",
     "name": "WishlistGrid",
     "imports": [
       "resources/js/app.jsx",
-      "_ProductCard-AZkyHBuS.js",
-      "_ShopLayout-DU8Py7BK.js"
+      "_ProductCard-BF-Ktg3S.js",
+      "_ShopLayout-CqFBpzEG.js"
     ]
   },
-  "_arrow-left-BqrAouoo.js": {
-    "file": "assets/arrow-left-BqrAouoo.js",
+  "_arrow-left-Dm042IN6.js": {
+    "file": "assets/arrow-left-Dm042IN6.js",
     "name": "arrow-left",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_building-complex-BOZoW5jJ.js": {
-    "file": "assets/building-complex-BOZoW5jJ.js",
+  "_building-complex-Dk1zOky0.js": {
+    "file": "assets/building-complex-Dk1zOky0.js",
     "name": "building-complex",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_camera-C6103Mtq.js": {
-    "file": "assets/camera-C6103Mtq.js",
+  "_camera-BY7BlVNq.js": {
+    "file": "assets/camera-BY7BlVNq.js",
     "name": "camera",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_check-BU9TwrtP.js": {
-    "file": "assets/check-BU9TwrtP.js",
+  "_check-BUr1rJb9.js": {
+    "file": "assets/check-BUr1rJb9.js",
     "name": "check",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_circle-check-ccpFxZ6G.js": {
-    "file": "assets/circle-check-ccpFxZ6G.js",
+  "_circle-check-Bc_tDJzt.js": {
+    "file": "assets/circle-check-Bc_tDJzt.js",
     "name": "circle-check",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_circle-plus-CLVgB7kS.js": {
-    "file": "assets/circle-plus-CLVgB7kS.js",
+  "_circle-plus-DaNbqgek.js": {
+    "file": "assets/circle-plus-DaNbqgek.js",
     "name": "circle-plus",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_circle-x-DH-2RRc-.js": {
-    "file": "assets/circle-x-DH-2RRc-.js",
+  "_circle-x--mzrftN9.js": {
+    "file": "assets/circle-x--mzrftN9.js",
     "name": "circle-x",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_clock-DsBW9cEg.js": {
-    "file": "assets/clock-DsBW9cEg.js",
+  "_clock-DyYMADGn.js": {
+    "file": "assets/clock-DyYMADGn.js",
     "name": "clock",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_coins-C9jcr08F.js": {
-    "file": "assets/coins-C9jcr08F.js",
+  "_coins-v0a4Pos7.js": {
+    "file": "assets/coins-v0a4Pos7.js",
     "name": "coins",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_createLucideIcon-D4Z6uE-I.js": {
-    "file": "assets/createLucideIcon-D4Z6uE-I.js",
+  "_createLucideIcon-DUc5z0GC.js": {
+    "file": "assets/createLucideIcon-DUc5z0GC.js",
     "name": "createLucideIcon",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_crown-r9t3Tlap.js": {
-    "file": "assets/crown-r9t3Tlap.js",
+  "_crown-DJYyS55A.js": {
+    "file": "assets/crown-DJYyS55A.js",
     "name": "crown",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_eye-Cd-TzUT2.js": {
-    "file": "assets/eye-Cd-TzUT2.js",
+  "_eye-af5SfjWA.js": {
+    "file": "assets/eye-af5SfjWA.js",
     "name": "eye",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_eye-off-Ctc7vKe2.js": {
-    "file": "assets/eye-off-Ctc7vKe2.js",
+  "_eye-off-CT7rFlvS.js": {
+    "file": "assets/eye-off-CT7rFlvS.js",
     "name": "eye-off",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_file-plus-corner-Cup5ZJ50.js": {
-    "file": "assets/file-plus-corner-Cup5ZJ50.js",
+  "_file-plus-corner-DY4RJikw.js": {
+    "file": "assets/file-plus-corner-DY4RJikw.js",
     "name": "file-plus-corner",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_file-text-BOVl7kVd.js": {
-    "file": "assets/file-text-BOVl7kVd.js",
+  "_file-text-CN4XPK7g.js": {
+    "file": "assets/file-text-CN4XPK7g.js",
     "name": "file-text",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
   "_index--2_MGzuq.js": {
     "file": "assets/index--2_MGzuq.js",
     "name": "index"
   },
-  "_key-round-DxZX7PkN.js": {
-    "file": "assets/key-round-DxZX7PkN.js",
+  "_key-round-D1u2eCTr.js": {
+    "file": "assets/key-round-D1u2eCTr.js",
     "name": "key-round",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_lock-BssnrfT2.js": {
-    "file": "assets/lock-BssnrfT2.js",
+  "_lock-BtIrb3Tu.js": {
+    "file": "assets/lock-BtIrb3Tu.js",
     "name": "lock",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_log-out-BxsywD_m.js": {
-    "file": "assets/log-out-BxsywD_m.js",
+  "_log-out-BSq86h6v.js": {
+    "file": "assets/log-out-BSq86h6v.js",
     "name": "log-out",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_mail-DOF37xrH.js": {
-    "file": "assets/mail-DOF37xrH.js",
+  "_mail-CrnOcwRV.js": {
+    "file": "assets/mail-CrnOcwRV.js",
     "name": "mail",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_map-pin-B9psqRGJ.js": {
-    "file": "assets/map-pin-B9psqRGJ.js",
+  "_map-pin-DL_ULi2i.js": {
+    "file": "assets/map-pin-DL_ULi2i.js",
     "name": "map-pin",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
   "_media-D0wT4HaO.js": {
@@ -387,131 +387,131 @@
     "file": "assets/orderStatus-C4NdF7xH.js",
     "name": "orderStatus"
   },
-  "_pen-line-BWxAmhcf.js": {
-    "file": "assets/pen-line-BWxAmhcf.js",
+  "_pen-line-ihT17Hqt.js": {
+    "file": "assets/pen-line-ihT17Hqt.js",
     "name": "pen-line",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_pencil-NrHiNUbY.js": {
-    "file": "assets/pencil-NrHiNUbY.js",
+  "_pencil-BBzu0zAq.js": {
+    "file": "assets/pencil-BBzu0zAq.js",
     "name": "pencil",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_phone-CEKIeYE4.js": {
-    "file": "assets/phone-CEKIeYE4.js",
+  "_phone-DIhV1RSU.js": {
+    "file": "assets/phone-DIhV1RSU.js",
     "name": "phone",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_plus-B9-mkfLF.js": {
-    "file": "assets/plus-B9-mkfLF.js",
+  "_plus-iEIdggN6.js": {
+    "file": "assets/plus-iEIdggN6.js",
     "name": "plus",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
   "_razorpay-ZBjtLQ5O.js": {
     "file": "assets/razorpay-ZBjtLQ5O.js",
     "name": "razorpay"
   },
-  "_receipt-BmWW8F33.js": {
-    "file": "assets/receipt-BmWW8F33.js",
+  "_receipt-CRkSYdDV.js": {
+    "file": "assets/receipt-CRkSYdDV.js",
     "name": "receipt",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_refresh-cw-DjTov6an.js": {
-    "file": "assets/refresh-cw-DjTov6an.js",
+  "_refresh-cw-Cth8yauY.js": {
+    "file": "assets/refresh-cw-Cth8yauY.js",
     "name": "refresh-cw",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_save-CVM0kZth.js": {
-    "file": "assets/save-CVM0kZth.js",
+  "_save-P5rzNuPT.js": {
+    "file": "assets/save-P5rzNuPT.js",
     "name": "save",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_shield-check-UIlgUX5x.js": {
-    "file": "assets/shield-check-UIlgUX5x.js",
+  "_shield-check-DMUNDc8d.js": {
+    "file": "assets/shield-check-DMUNDc8d.js",
     "name": "shield-check",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_shield-exclamation-point-PVHYOAj8.js": {
-    "file": "assets/shield-exclamation-point-PVHYOAj8.js",
+  "_shield-exclamation-point-ijj30BDg.js": {
+    "file": "assets/shield-exclamation-point-ijj30BDg.js",
     "name": "shield-exclamation-point",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_shopping-bag-CjBhZXlO.js": {
-    "file": "assets/shopping-bag-CjBhZXlO.js",
+  "_shopping-bag-C7GBEZea.js": {
+    "file": "assets/shopping-bag-C7GBEZea.js",
     "name": "shopping-bag",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_square-pen-MYgL8mdr.js": {
-    "file": "assets/square-pen-MYgL8mdr.js",
+  "_square-pen-CjjKyWrV.js": {
+    "file": "assets/square-pen-CjjKyWrV.js",
     "name": "square-pen",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_store-DLTVev_U.js": {
-    "file": "assets/store-DLTVev_U.js",
+  "_store-Bjyr_bE5.js": {
+    "file": "assets/store-Bjyr_bE5.js",
     "name": "store",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_ticket-BI2p51FJ.js": {
-    "file": "assets/ticket-BI2p51FJ.js",
+  "_ticket-a6rYkgAF.js": {
+    "file": "assets/ticket-a6rYkgAF.js",
     "name": "ticket",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_trash-pI6n2h8d.js": {
-    "file": "assets/trash-pI6n2h8d.js",
+  "_trash-B0N0yStT.js": {
+    "file": "assets/trash-B0N0yStT.js",
     "name": "trash",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_upload-CRBBgnGY.js": {
-    "file": "assets/upload-CRBBgnGY.js",
+  "_upload-BGZ55bn1.js": {
+    "file": "assets/upload-BGZ55bn1.js",
     "name": "upload",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_user-Cu_uWCaE.js": {
-    "file": "assets/user-Cu_uWCaE.js",
+  "_user-C8TuXlQH.js": {
+    "file": "assets/user-C8TuXlQH.js",
     "name": "user",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
-  "_x-DSU2nOg5.js": {
-    "file": "assets/x-DSU2nOg5.js",
+  "_x-DAlPfX0h.js": {
+    "file": "assets/x-DAlPfX0h.js",
     "name": "x",
     "imports": [
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_createLucideIcon-DUc5z0GC.js"
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-eDe96dB3.css",
+    "file": "assets/app-DKWR07ud.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -520,1193 +520,1193 @@
     ]
   },
   "resources/js/Pages/Admin/Banners/Form.jsx": {
-    "file": "assets/Form-CSxi1CB4.js",
+    "file": "assets/Form-C6tpZN5L.js",
     "name": "Form",
     "src": "resources/js/Pages/Admin/Banners/Form.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-Dylc4uq9.js",
+      "_AdminLayout-C_vn2yew.js",
       "_media-D0wT4HaO.js",
-      "_upload-CRBBgnGY.js",
-      "_save-CVM0kZth.js",
-      "_arrow-left-BqrAouoo.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_x-DSU2nOg5.js",
-      "_log-out-BxsywD_m.js",
-      "_ticket-BI2p51FJ.js"
+      "_upload-BGZ55bn1.js",
+      "_save-P5rzNuPT.js",
+      "_arrow-left-Dm042IN6.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_x-DAlPfX0h.js",
+      "_log-out-BSq86h6v.js",
+      "_ticket-a6rYkgAF.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Admin/Banners/Index.jsx": {
-    "file": "assets/Index-tMLG_C80.js",
+    "file": "assets/Index-CwavX_58.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Banners/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-Dylc4uq9.js",
-      "_ConfirmModal-B-B2yUHM.js",
-      "_StatusToggle-BUD4JJ50.js",
+      "_AdminLayout-C_vn2yew.js",
+      "_ConfirmModal-DflyrbZD.js",
+      "_StatusToggle-r8R9B4Qy.js",
       "_media-D0wT4HaO.js",
-      "_square-pen-MYgL8mdr.js",
-      "_trash-pI6n2h8d.js",
-      "_plus-B9-mkfLF.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_x-DSU2nOg5.js",
-      "_arrow-left-BqrAouoo.js",
-      "_log-out-BxsywD_m.js",
-      "_ticket-BI2p51FJ.js",
-      "_circle-check-ccpFxZ6G.js"
+      "_square-pen-CjjKyWrV.js",
+      "_trash-B0N0yStT.js",
+      "_plus-iEIdggN6.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_x-DAlPfX0h.js",
+      "_arrow-left-Dm042IN6.js",
+      "_log-out-BSq86h6v.js",
+      "_ticket-a6rYkgAF.js",
+      "_circle-check-Bc_tDJzt.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Admin/Categories/Form.jsx": {
-    "file": "assets/Form-BNRPUJK-.js",
+    "file": "assets/Form-CbrPJDte.js",
     "name": "Form",
     "src": "resources/js/Pages/Admin/Categories/Form.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-Dylc4uq9.js",
-      "_CategoryIcon-Bte9hT-L.js",
-      "_pen-line-BWxAmhcf.js",
-      "_circle-plus-CLVgB7kS.js",
-      "_upload-CRBBgnGY.js",
-      "_x-DSU2nOg5.js",
-      "_save-CVM0kZth.js",
-      "_arrow-left-BqrAouoo.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_log-out-BxsywD_m.js",
-      "_ticket-BI2p51FJ.js"
+      "_AdminLayout-C_vn2yew.js",
+      "_CategoryIcon-DbH0pQCY.js",
+      "_pen-line-ihT17Hqt.js",
+      "_circle-plus-DaNbqgek.js",
+      "_upload-BGZ55bn1.js",
+      "_x-DAlPfX0h.js",
+      "_save-P5rzNuPT.js",
+      "_arrow-left-Dm042IN6.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_log-out-BSq86h6v.js",
+      "_ticket-a6rYkgAF.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Admin/Categories/Index.jsx": {
-    "file": "assets/Index-RP5l4E9z.js",
+    "file": "assets/Index-CrYFTk0-.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Categories/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-Dylc4uq9.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_CategoryIcon-Bte9hT-L.js",
-      "_ConfirmModal-B-B2yUHM.js",
-      "_StatusToggle-BUD4JJ50.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_plus-B9-mkfLF.js",
-      "_square-pen-MYgL8mdr.js",
-      "_trash-pI6n2h8d.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_x-DSU2nOg5.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_arrow-left-BqrAouoo.js",
-      "_log-out-BxsywD_m.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_ticket-BI2p51FJ.js",
-      "_circle-check-ccpFxZ6G.js"
+      "_AdminLayout-C_vn2yew.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_CategoryIcon-DbH0pQCY.js",
+      "_ConfirmModal-DflyrbZD.js",
+      "_StatusToggle-r8R9B4Qy.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_plus-iEIdggN6.js",
+      "_square-pen-CjjKyWrV.js",
+      "_trash-B0N0yStT.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_x-DAlPfX0h.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_arrow-left-Dm042IN6.js",
+      "_log-out-BSq86h6v.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_ticket-a6rYkgAF.js",
+      "_circle-check-Bc_tDJzt.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Admin/Coupons/Form.jsx": {
-    "file": "assets/Form-INAqJ-Uy.js",
+    "file": "assets/Form-Be3SZKQy.js",
     "name": "Form",
     "src": "resources/js/Pages/Admin/Coupons/Form.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-Dylc4uq9.js",
-      "_save-CVM0kZth.js",
-      "_arrow-left-BqrAouoo.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_x-DSU2nOg5.js",
-      "_log-out-BxsywD_m.js",
-      "_ticket-BI2p51FJ.js"
+      "_AdminLayout-C_vn2yew.js",
+      "_save-P5rzNuPT.js",
+      "_arrow-left-Dm042IN6.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_x-DAlPfX0h.js",
+      "_log-out-BSq86h6v.js",
+      "_ticket-a6rYkgAF.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Admin/Coupons/Index.jsx": {
-    "file": "assets/Index-BcDDCtlf.js",
+    "file": "assets/Index-DovlF4BJ.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Coupons/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-Dylc4uq9.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_ConfirmModal-B-B2yUHM.js",
-      "_StatusToggle-BUD4JJ50.js",
-      "_pencil-NrHiNUbY.js",
-      "_trash-pI6n2h8d.js",
-      "_plus-B9-mkfLF.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_x-DSU2nOg5.js",
-      "_arrow-left-BqrAouoo.js",
-      "_log-out-BxsywD_m.js",
-      "_ticket-BI2p51FJ.js",
-      "_circle-check-ccpFxZ6G.js"
+      "_AdminLayout-C_vn2yew.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_ConfirmModal-DflyrbZD.js",
+      "_StatusToggle-r8R9B4Qy.js",
+      "_pencil-BBzu0zAq.js",
+      "_trash-B0N0yStT.js",
+      "_plus-iEIdggN6.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_x-DAlPfX0h.js",
+      "_arrow-left-Dm042IN6.js",
+      "_log-out-BSq86h6v.js",
+      "_ticket-a6rYkgAF.js",
+      "_circle-check-Bc_tDJzt.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Admin/CustomerShow.jsx": {
-    "file": "assets/CustomerShow-NzJv3CZy.js",
+    "file": "assets/CustomerShow-GofkmZ5p.js",
     "name": "CustomerShow",
     "src": "resources/js/Pages/Admin/CustomerShow.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-Dylc4uq9.js",
-      "_UserLoyaltyMembershipCard-C8HqsMRq.js",
-      "_user-Cu_uWCaE.js",
-      "_mail-DOF37xrH.js",
-      "_phone-CEKIeYE4.js",
-      "_coins-C9jcr08F.js",
-      "_crown-r9t3Tlap.js",
-      "_map-pin-B9psqRGJ.js",
-      "_arrow-left-BqrAouoo.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_x-DSU2nOg5.js",
-      "_log-out-BxsywD_m.js",
-      "_ticket-BI2p51FJ.js",
+      "_AdminLayout-C_vn2yew.js",
+      "_UserLoyaltyMembershipCard-BmcnWRuY.js",
+      "_user-C8TuXlQH.js",
+      "_mail-CrnOcwRV.js",
+      "_phone-DIhV1RSU.js",
+      "_coins-v0a4Pos7.js",
+      "_crown-DJYyS55A.js",
+      "_map-pin-DL_ULi2i.js",
+      "_arrow-left-Dm042IN6.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_x-DAlPfX0h.js",
+      "_log-out-BSq86h6v.js",
+      "_ticket-a6rYkgAF.js",
       "_orderStatus-C4NdF7xH.js",
-      "_receipt-BmWW8F33.js",
-      "_file-plus-corner-Cup5ZJ50.js",
-      "_eye-Cd-TzUT2.js"
+      "_receipt-CRkSYdDV.js",
+      "_file-plus-corner-DY4RJikw.js",
+      "_eye-af5SfjWA.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Admin/Customers.jsx": {
-    "file": "assets/Customers-CyyF-caA.js",
+    "file": "assets/Customers-DMdf01IU.js",
     "name": "Customers",
     "src": "resources/js/Pages/Admin/Customers.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-Dylc4uq9.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_StatusToggle-BUD4JJ50.js",
-      "_eye-Cd-TzUT2.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_x-DSU2nOg5.js",
-      "_arrow-left-BqrAouoo.js",
-      "_log-out-BxsywD_m.js",
-      "_ticket-BI2p51FJ.js"
+      "_AdminLayout-C_vn2yew.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_StatusToggle-r8R9B4Qy.js",
+      "_eye-af5SfjWA.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_x-DAlPfX0h.js",
+      "_arrow-left-Dm042IN6.js",
+      "_log-out-BSq86h6v.js",
+      "_ticket-a6rYkgAF.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Admin/Dashboard.jsx": {
-    "file": "assets/Dashboard-xCGN2iDJ.js",
+    "file": "assets/Dashboard-_6pke1by.js",
     "name": "Dashboard",
     "src": "resources/js/Pages/Admin/Dashboard.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-Dylc4uq9.js",
-      "_createLucideIcon-D4Z6uE-I.js",
+      "_AdminLayout-C_vn2yew.js",
+      "_createLucideIcon-DUc5z0GC.js",
       "_orderStatus-C4NdF7xH.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_shield-exclamation-point-PVHYOAj8.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_x-DSU2nOg5.js",
-      "_arrow-left-BqrAouoo.js",
-      "_log-out-BxsywD_m.js",
-      "_shield-check-UIlgUX5x.js",
-      "_ticket-BI2p51FJ.js"
+      "_shopping-bag-C7GBEZea.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_shield-exclamation-point-ijj30BDg.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_x-DAlPfX0h.js",
+      "_arrow-left-Dm042IN6.js",
+      "_log-out-BSq86h6v.js",
+      "_shield-check-DMUNDc8d.js",
+      "_ticket-a6rYkgAF.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Admin/Orders/Index.jsx": {
-    "file": "assets/Index-Dj2lOR2V.js",
+    "file": "assets/Index-DqgtE4_W.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Orders/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-Dylc4uq9.js",
-      "_SearchBar-CpF-SO3X.js",
+      "_AdminLayout-C_vn2yew.js",
+      "_SearchBar-Dq19UvHX.js",
       "_orderStatus-C4NdF7xH.js",
-      "_receipt-BmWW8F33.js",
-      "_refresh-cw-DjTov6an.js",
-      "_file-plus-corner-Cup5ZJ50.js",
-      "_eye-Cd-TzUT2.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_x-DSU2nOg5.js",
-      "_arrow-left-BqrAouoo.js",
-      "_log-out-BxsywD_m.js",
-      "_ticket-BI2p51FJ.js"
+      "_receipt-CRkSYdDV.js",
+      "_refresh-cw-Cth8yauY.js",
+      "_file-plus-corner-DY4RJikw.js",
+      "_eye-af5SfjWA.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_x-DAlPfX0h.js",
+      "_arrow-left-Dm042IN6.js",
+      "_log-out-BSq86h6v.js",
+      "_ticket-a6rYkgAF.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Admin/Orders/Show.jsx": {
-    "file": "assets/Show-CJiqEnLO.js",
+    "file": "assets/Show-BezZScKh.js",
     "name": "Show",
     "src": "resources/js/Pages/Admin/Orders/Show.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-Dylc4uq9.js",
-      "_pencil-NrHiNUbY.js",
-      "_x-DSU2nOg5.js",
-      "_check-BU9TwrtP.js",
-      "_trash-pI6n2h8d.js",
-      "_circle-x-DH-2RRc-.js",
-      "_receipt-BmWW8F33.js",
-      "_refresh-cw-DjTov6an.js",
-      "_file-plus-corner-Cup5ZJ50.js",
-      "_arrow-left-BqrAouoo.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_log-out-BxsywD_m.js",
-      "_ticket-BI2p51FJ.js"
+      "_AdminLayout-C_vn2yew.js",
+      "_pencil-BBzu0zAq.js",
+      "_x-DAlPfX0h.js",
+      "_check-BUr1rJb9.js",
+      "_trash-B0N0yStT.js",
+      "_circle-x--mzrftN9.js",
+      "_receipt-CRkSYdDV.js",
+      "_refresh-cw-Cth8yauY.js",
+      "_file-plus-corner-DY4RJikw.js",
+      "_arrow-left-Dm042IN6.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_log-out-BSq86h6v.js",
+      "_ticket-a6rYkgAF.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Admin/Products/Form.jsx": {
-    "file": "assets/Form-Dnh63Vdf.js",
+    "file": "assets/Form-BJo_t3CR.js",
     "name": "Form",
     "src": "resources/js/Pages/Admin/Products/Form.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-Dylc4uq9.js",
-      "_pen-line-BWxAmhcf.js",
-      "_circle-plus-CLVgB7kS.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_plus-B9-mkfLF.js",
-      "_trash-pI6n2h8d.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_x-DSU2nOg5.js",
-      "_upload-CRBBgnGY.js",
-      "_save-CVM0kZth.js",
-      "_arrow-left-BqrAouoo.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_log-out-BxsywD_m.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_ticket-BI2p51FJ.js"
+      "_AdminLayout-C_vn2yew.js",
+      "_pen-line-ihT17Hqt.js",
+      "_circle-plus-DaNbqgek.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_plus-iEIdggN6.js",
+      "_trash-B0N0yStT.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_x-DAlPfX0h.js",
+      "_upload-BGZ55bn1.js",
+      "_save-P5rzNuPT.js",
+      "_arrow-left-Dm042IN6.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_log-out-BSq86h6v.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_ticket-a6rYkgAF.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Admin/Products/Index.jsx": {
-    "file": "assets/Index-BJVCWnEH.js",
+    "file": "assets/Index-CkLl538K.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Products/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-Dylc4uq9.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_StatusToggle-BUD4JJ50.js",
-      "_ConfirmModal-B-B2yUHM.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_plus-B9-mkfLF.js",
-      "_square-pen-MYgL8mdr.js",
-      "_trash-pI6n2h8d.js",
-      "_x-DSU2nOg5.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_arrow-left-BqrAouoo.js",
-      "_log-out-BxsywD_m.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_ticket-BI2p51FJ.js",
-      "_circle-check-ccpFxZ6G.js"
+      "_AdminLayout-C_vn2yew.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_StatusToggle-r8R9B4Qy.js",
+      "_ConfirmModal-DflyrbZD.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_plus-iEIdggN6.js",
+      "_square-pen-CjjKyWrV.js",
+      "_trash-B0N0yStT.js",
+      "_x-DAlPfX0h.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_arrow-left-Dm042IN6.js",
+      "_log-out-BSq86h6v.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_ticket-a6rYkgAF.js",
+      "_circle-check-Bc_tDJzt.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Admin/ReviewRetailer.jsx": {
-    "file": "assets/ReviewRetailer-Bj4uB6J_.js",
+    "file": "assets/ReviewRetailer-GKls33nO.js",
     "name": "ReviewRetailer",
     "src": "resources/js/Pages/Admin/ReviewRetailer.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-Dylc4uq9.js",
-      "_ConfirmModal-B-B2yUHM.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_StatusToggle-BUD4JJ50.js",
-      "_eye-Cd-TzUT2.js",
-      "_circle-check-ccpFxZ6G.js",
-      "_plus-B9-mkfLF.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_x-DSU2nOg5.js",
-      "_arrow-left-BqrAouoo.js",
-      "_log-out-BxsywD_m.js",
-      "_ticket-BI2p51FJ.js",
-      "_trash-pI6n2h8d.js"
+      "_AdminLayout-C_vn2yew.js",
+      "_ConfirmModal-DflyrbZD.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_StatusToggle-r8R9B4Qy.js",
+      "_eye-af5SfjWA.js",
+      "_circle-check-Bc_tDJzt.js",
+      "_plus-iEIdggN6.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_x-DAlPfX0h.js",
+      "_arrow-left-Dm042IN6.js",
+      "_log-out-BSq86h6v.js",
+      "_ticket-a6rYkgAF.js",
+      "_trash-B0N0yStT.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Admin/ReviewRetailerCreate.jsx": {
-    "file": "assets/ReviewRetailerCreate-DGMhyyXM.js",
+    "file": "assets/ReviewRetailerCreate-WrsTAInv.js",
     "name": "ReviewRetailerCreate",
     "src": "resources/js/Pages/Admin/ReviewRetailerCreate.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-Dylc4uq9.js",
-      "_KycFormFields-CtQR4OZp.js",
-      "_check-BU9TwrtP.js",
-      "_arrow-left-BqrAouoo.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_x-DSU2nOg5.js",
-      "_log-out-BxsywD_m.js",
-      "_ticket-BI2p51FJ.js",
-      "_AddressFormFields-C5cANpez.js",
+      "_AdminLayout-C_vn2yew.js",
+      "_KycFormFields-7JFnsLsY.js",
+      "_check-BUr1rJb9.js",
+      "_arrow-left-Dm042IN6.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_x-DAlPfX0h.js",
+      "_log-out-BSq86h6v.js",
+      "_ticket-a6rYkgAF.js",
+      "_AddressFormFields-BC7CNTW6.js",
       "_index--2_MGzuq.js",
-      "_store-DLTVev_U.js",
-      "_map-pin-B9psqRGJ.js",
-      "_file-text-BOVl7kVd.js",
-      "_phone-CEKIeYE4.js",
-      "_camera-C6103Mtq.js",
-      "_building-complex-BOZoW5jJ.js"
+      "_store-Bjyr_bE5.js",
+      "_map-pin-DL_ULi2i.js",
+      "_file-text-CN4XPK7g.js",
+      "_phone-DIhV1RSU.js",
+      "_camera-BY7BlVNq.js",
+      "_building-complex-Dk1zOky0.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Admin/ReviewRetailerShow.jsx": {
-    "file": "assets/ReviewRetailerShow-3Yn9gA5f.js",
+    "file": "assets/ReviewRetailerShow-CQIz95Qx.js",
     "name": "ReviewRetailerShow",
     "src": "resources/js/Pages/Admin/ReviewRetailerShow.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-Dylc4uq9.js",
-      "_ConfirmModal-B-B2yUHM.js",
-      "_UserLoyaltyMembershipCard-C8HqsMRq.js",
+      "_AdminLayout-C_vn2yew.js",
+      "_ConfirmModal-DflyrbZD.js",
+      "_UserLoyaltyMembershipCard-BmcnWRuY.js",
       "_media-D0wT4HaO.js",
-      "_building-complex-BOZoW5jJ.js",
-      "_user-Cu_uWCaE.js",
-      "_mail-DOF37xrH.js",
-      "_phone-CEKIeYE4.js",
-      "_file-text-BOVl7kVd.js",
-      "_shield-check-UIlgUX5x.js",
-      "_map-pin-B9psqRGJ.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_shield-exclamation-point-PVHYOAj8.js",
-      "_circle-check-ccpFxZ6G.js",
-      "_circle-x-DH-2RRc-.js",
-      "_arrow-left-BqrAouoo.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_x-DSU2nOg5.js",
-      "_log-out-BxsywD_m.js",
-      "_ticket-BI2p51FJ.js",
-      "_trash-pI6n2h8d.js",
+      "_building-complex-Dk1zOky0.js",
+      "_user-C8TuXlQH.js",
+      "_mail-CrnOcwRV.js",
+      "_phone-DIhV1RSU.js",
+      "_file-text-CN4XPK7g.js",
+      "_shield-check-DMUNDc8d.js",
+      "_map-pin-DL_ULi2i.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_shield-exclamation-point-ijj30BDg.js",
+      "_circle-check-Bc_tDJzt.js",
+      "_circle-x--mzrftN9.js",
+      "_arrow-left-Dm042IN6.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_x-DAlPfX0h.js",
+      "_log-out-BSq86h6v.js",
+      "_ticket-a6rYkgAF.js",
+      "_trash-B0N0yStT.js",
       "_orderStatus-C4NdF7xH.js",
-      "_receipt-BmWW8F33.js",
-      "_file-plus-corner-Cup5ZJ50.js",
-      "_eye-Cd-TzUT2.js",
-      "_crown-r9t3Tlap.js",
-      "_coins-C9jcr08F.js"
+      "_receipt-CRkSYdDV.js",
+      "_file-plus-corner-DY4RJikw.js",
+      "_eye-af5SfjWA.js",
+      "_crown-DJYyS55A.js",
+      "_coins-v0a4Pos7.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Admin/Settings/Index.jsx": {
-    "file": "assets/Index-yYNq-8Tv.js",
+    "file": "assets/Index-BHo76i_c.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Settings/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-Dylc4uq9.js",
-      "_building-complex-BOZoW5jJ.js",
-      "_coins-C9jcr08F.js",
-      "_save-CVM0kZth.js",
-      "_shield-check-UIlgUX5x.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_x-DSU2nOg5.js",
-      "_arrow-left-BqrAouoo.js",
-      "_log-out-BxsywD_m.js",
-      "_ticket-BI2p51FJ.js"
+      "_AdminLayout-C_vn2yew.js",
+      "_building-complex-Dk1zOky0.js",
+      "_coins-v0a4Pos7.js",
+      "_save-P5rzNuPT.js",
+      "_shield-check-DMUNDc8d.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_x-DAlPfX0h.js",
+      "_arrow-left-Dm042IN6.js",
+      "_log-out-BSq86h6v.js",
+      "_ticket-a6rYkgAF.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Auth/ConfirmPassword.jsx": {
-    "file": "assets/ConfirmPassword-BoRVUNOu.js",
+    "file": "assets/ConfirmPassword-CC9N05tI.js",
     "name": "ConfirmPassword",
     "src": "resources/js/Pages/Auth/ConfirmPassword.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_GuestLayout-Cw4bYAxQ.js",
-      "_lock-BssnrfT2.js",
-      "_shield-check-UIlgUX5x.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_GuestLayout-tuDXXIJo.js",
+      "_lock-BtIrb3Tu.js",
+      "_shield-check-DMUNDc8d.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_createLucideIcon-DUc5z0GC.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Auth/ForgotPassword.jsx": {
-    "file": "assets/ForgotPassword-Clew_ZGD.js",
+    "file": "assets/ForgotPassword-xGJd3EQm.js",
     "name": "ForgotPassword",
     "src": "resources/js/Pages/Auth/ForgotPassword.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_GuestLayout-Cw4bYAxQ.js",
-      "_circle-check-ccpFxZ6G.js",
-      "_mail-DOF37xrH.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_key-round-DxZX7PkN.js",
-      "_shield-check-UIlgUX5x.js",
-      "_lock-BssnrfT2.js",
-      "_eye-off-Ctc7vKe2.js",
-      "_eye-Cd-TzUT2.js",
-      "_arrow-left-BqrAouoo.js",
-      "_FlashMessages-DFVEZC5f.js"
+      "_GuestLayout-tuDXXIJo.js",
+      "_circle-check-Bc_tDJzt.js",
+      "_mail-CrnOcwRV.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_key-round-D1u2eCTr.js",
+      "_shield-check-DMUNDc8d.js",
+      "_lock-BtIrb3Tu.js",
+      "_eye-off-CT7rFlvS.js",
+      "_eye-af5SfjWA.js",
+      "_arrow-left-Dm042IN6.js",
+      "_FlashMessages-YLsvEI3G.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Auth/Login.jsx": {
-    "file": "assets/Login-ejAxquWN.js",
+    "file": "assets/Login-JX-oDaGl.js",
     "name": "Login",
     "src": "resources/js/Pages/Auth/Login.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_GuestLayout-Cw4bYAxQ.js",
-      "_mail-DOF37xrH.js",
-      "_lock-BssnrfT2.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_shield-check-UIlgUX5x.js",
-      "_store-DLTVev_U.js",
-      "_user-Cu_uWCaE.js",
-      "_FlashMessages-DFVEZC5f.js"
+      "_GuestLayout-tuDXXIJo.js",
+      "_mail-CrnOcwRV.js",
+      "_lock-BtIrb3Tu.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_shield-check-DMUNDc8d.js",
+      "_store-Bjyr_bE5.js",
+      "_user-C8TuXlQH.js",
+      "_FlashMessages-YLsvEI3G.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Auth/Register.jsx": {
-    "file": "assets/Register-CwJNe57O.js",
+    "file": "assets/Register-J67GMOCc.js",
     "name": "Register",
     "src": "resources/js/Pages/Auth/Register.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_GuestLayout-Cw4bYAxQ.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_store-DLTVev_U.js",
-      "_user-Cu_uWCaE.js",
-      "_mail-DOF37xrH.js",
-      "_lock-BssnrfT2.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js"
+      "_GuestLayout-tuDXXIJo.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_store-Bjyr_bE5.js",
+      "_user-C8TuXlQH.js",
+      "_mail-CrnOcwRV.js",
+      "_lock-BtIrb3Tu.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Auth/ResetPassword.jsx": {
-    "file": "assets/ResetPassword-DwLKZf75.js",
+    "file": "assets/ResetPassword-JKjFBd1O.js",
     "name": "ResetPassword",
     "src": "resources/js/Pages/Auth/ResetPassword.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_GuestLayout-Cw4bYAxQ.js",
-      "_mail-DOF37xrH.js",
-      "_lock-BssnrfT2.js",
-      "_key-round-DxZX7PkN.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_GuestLayout-tuDXXIJo.js",
+      "_mail-CrnOcwRV.js",
+      "_lock-BtIrb3Tu.js",
+      "_key-round-D1u2eCTr.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_createLucideIcon-DUc5z0GC.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Auth/TwoFactorChallenge.jsx": {
-    "file": "assets/TwoFactorChallenge-BFl7uoTM.js",
+    "file": "assets/TwoFactorChallenge-DLt0wtiA.js",
     "name": "TwoFactorChallenge",
     "src": "resources/js/Pages/Auth/TwoFactorChallenge.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_GuestLayout-Cw4bYAxQ.js",
-      "_key-round-DxZX7PkN.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_GuestLayout-tuDXXIJo.js",
+      "_key-round-D1u2eCTr.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_createLucideIcon-DUc5z0GC.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Auth/VerifyEmail.jsx": {
-    "file": "assets/VerifyEmail-CpTfI7TA.js",
+    "file": "assets/VerifyEmail-cahwPSBS.js",
     "name": "VerifyEmail",
     "src": "resources/js/Pages/Auth/VerifyEmail.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_GuestLayout-Cw4bYAxQ.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_refresh-cw-DjTov6an.js",
-      "_log-out-BxsywD_m.js",
-      "_FlashMessages-DFVEZC5f.js"
+      "_GuestLayout-tuDXXIJo.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_refresh-cw-Cth8yauY.js",
+      "_log-out-BSq86h6v.js",
+      "_FlashMessages-YLsvEI3G.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Customer/Accounts.jsx": {
-    "file": "assets/Accounts-NYuIo25H.js",
+    "file": "assets/Accounts-RvGv4Il_.js",
     "name": "Accounts",
     "src": "resources/js/Pages/Customer/Accounts.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_CustomerLayout-Be4TPO1r.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_ShopLayout-DU8Py7BK.js",
-      "_map-pin-B9psqRGJ.js",
-      "_user-Cu_uWCaE.js",
-      "_shield-check-UIlgUX5x.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_x-DSU2nOg5.js",
-      "_log-out-BxsywD_m.js",
-      "_coins-C9jcr08F.js"
+      "_CustomerLayout-Bb7TYlQI.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_ShopLayout-CqFBpzEG.js",
+      "_map-pin-DL_ULi2i.js",
+      "_user-C8TuXlQH.js",
+      "_shield-check-DMUNDc8d.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_x-DAlPfX0h.js",
+      "_log-out-BSq86h6v.js",
+      "_coins-v0a4Pos7.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Customer/Addresses.jsx": {
-    "file": "assets/Addresses-wAY_F7OS.js",
+    "file": "assets/Addresses-DaNWEaIv.js",
     "name": "Addresses",
     "src": "resources/js/Pages/Customer/Addresses.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_CustomerLayout-Be4TPO1r.js",
-      "_AddressManager-lJoF6909.js",
-      "_ShopLayout-DU8Py7BK.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_x-DSU2nOg5.js",
-      "_user-Cu_uWCaE.js",
-      "_log-out-BxsywD_m.js",
-      "_coins-C9jcr08F.js",
-      "_map-pin-B9psqRGJ.js",
-      "_ConfirmModal-B-B2yUHM.js",
-      "_trash-pI6n2h8d.js",
-      "_circle-check-ccpFxZ6G.js",
-      "_AddressFormFields-C5cANpez.js",
+      "_CustomerLayout-Bb7TYlQI.js",
+      "_AddressManager-CkNktfen.js",
+      "_ShopLayout-CqFBpzEG.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_x-DAlPfX0h.js",
+      "_user-C8TuXlQH.js",
+      "_log-out-BSq86h6v.js",
+      "_coins-v0a4Pos7.js",
+      "_map-pin-DL_ULi2i.js",
+      "_ConfirmModal-DflyrbZD.js",
+      "_trash-B0N0yStT.js",
+      "_circle-check-Bc_tDJzt.js",
+      "_AddressFormFields-BC7CNTW6.js",
       "_index--2_MGzuq.js",
-      "_store-DLTVev_U.js",
-      "_plus-B9-mkfLF.js",
-      "_pen-line-BWxAmhcf.js",
-      "_check-BU9TwrtP.js"
+      "_store-Bjyr_bE5.js",
+      "_plus-iEIdggN6.js",
+      "_pen-line-ihT17Hqt.js",
+      "_check-BUr1rJb9.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Customer/ApplyRetailer.jsx": {
-    "file": "assets/ApplyRetailer-DZNlV4Y2.js",
+    "file": "assets/ApplyRetailer-D2VZ3rQC.js",
     "name": "ApplyRetailer",
     "src": "resources/js/Pages/Customer/ApplyRetailer.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_CustomerLayout-Be4TPO1r.js",
-      "_KycManager-CXHTEhpm.js",
-      "_ShopLayout-DU8Py7BK.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_x-DSU2nOg5.js",
-      "_user-Cu_uWCaE.js",
-      "_log-out-BxsywD_m.js",
-      "_coins-C9jcr08F.js",
-      "_map-pin-B9psqRGJ.js",
-      "_KycFormFields-CtQR4OZp.js",
-      "_AddressFormFields-C5cANpez.js",
+      "_CustomerLayout-Bb7TYlQI.js",
+      "_KycManager-jmBbMNG4.js",
+      "_ShopLayout-CqFBpzEG.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_x-DAlPfX0h.js",
+      "_user-C8TuXlQH.js",
+      "_log-out-BSq86h6v.js",
+      "_coins-v0a4Pos7.js",
+      "_map-pin-DL_ULi2i.js",
+      "_KycFormFields-7JFnsLsY.js",
+      "_AddressFormFields-BC7CNTW6.js",
       "_index--2_MGzuq.js",
-      "_store-DLTVev_U.js",
-      "_file-text-BOVl7kVd.js",
-      "_phone-CEKIeYE4.js",
-      "_camera-C6103Mtq.js",
-      "_building-complex-BOZoW5jJ.js",
+      "_store-Bjyr_bE5.js",
+      "_file-text-CN4XPK7g.js",
+      "_phone-DIhV1RSU.js",
+      "_camera-BY7BlVNq.js",
+      "_building-complex-Dk1zOky0.js",
       "_media-D0wT4HaO.js",
-      "_circle-check-ccpFxZ6G.js",
-      "_clock-DsBW9cEg.js",
-      "_pen-line-BWxAmhcf.js",
-      "_lock-BssnrfT2.js",
-      "_check-BU9TwrtP.js"
+      "_circle-check-Bc_tDJzt.js",
+      "_clock-DyYMADGn.js",
+      "_pen-line-ihT17Hqt.js",
+      "_lock-BtIrb3Tu.js",
+      "_check-BUr1rJb9.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Customer/Loyalty.jsx": {
-    "file": "assets/Loyalty-xFF9y5Mh.js",
+    "file": "assets/Loyalty-BvE3Aqdr.js",
     "name": "Loyalty",
     "src": "resources/js/Pages/Customer/Loyalty.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
       "_index--2_MGzuq.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_CustomerLayout-Be4TPO1r.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_CustomerLayout-Bb7TYlQI.js",
       "_razorpay-ZBjtLQ5O.js",
-      "_coins-C9jcr08F.js",
-      "_clock-DsBW9cEg.js",
-      "_circle-check-ccpFxZ6G.js",
-      "_shield-exclamation-point-PVHYOAj8.js",
-      "_crown-r9t3Tlap.js",
-      "_circle-plus-CLVgB7kS.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_ShopLayout-DU8Py7BK.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_x-DSU2nOg5.js",
-      "_user-Cu_uWCaE.js",
-      "_log-out-BxsywD_m.js",
-      "_map-pin-B9psqRGJ.js"
+      "_coins-v0a4Pos7.js",
+      "_clock-DyYMADGn.js",
+      "_circle-check-Bc_tDJzt.js",
+      "_shield-exclamation-point-ijj30BDg.js",
+      "_crown-DJYyS55A.js",
+      "_circle-plus-DaNbqgek.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_ShopLayout-CqFBpzEG.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_x-DAlPfX0h.js",
+      "_user-C8TuXlQH.js",
+      "_log-out-BSq86h6v.js",
+      "_map-pin-DL_ULi2i.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Customer/OrderShow.jsx": {
-    "file": "assets/OrderShow-BGnOSixL.js",
+    "file": "assets/OrderShow-BBIspdOJ.js",
     "name": "OrderShow",
     "src": "resources/js/Pages/Customer/OrderShow.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_CustomerLayout-Be4TPO1r.js",
-      "_arrow-left-BqrAouoo.js",
-      "_receipt-BmWW8F33.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_map-pin-B9psqRGJ.js",
-      "_ShopLayout-DU8Py7BK.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_x-DSU2nOg5.js",
-      "_user-Cu_uWCaE.js",
-      "_log-out-BxsywD_m.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_coins-C9jcr08F.js",
-      "_FlashMessages-DFVEZC5f.js"
+      "_CustomerLayout-Bb7TYlQI.js",
+      "_arrow-left-Dm042IN6.js",
+      "_receipt-CRkSYdDV.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_map-pin-DL_ULi2i.js",
+      "_ShopLayout-CqFBpzEG.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_x-DAlPfX0h.js",
+      "_user-C8TuXlQH.js",
+      "_log-out-BSq86h6v.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_coins-v0a4Pos7.js",
+      "_FlashMessages-YLsvEI3G.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Customer/Orders.jsx": {
-    "file": "assets/Orders-CeQP0ZZ9.js",
+    "file": "assets/Orders-CWelEsaO.js",
     "name": "Orders",
     "src": "resources/js/Pages/Customer/Orders.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_CustomerLayout-Be4TPO1r.js",
-      "_OrderList-BWmyp0FK.js",
-      "_ShopLayout-DU8Py7BK.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_x-DSU2nOg5.js",
-      "_user-Cu_uWCaE.js",
-      "_log-out-BxsywD_m.js",
-      "_coins-C9jcr08F.js",
-      "_map-pin-B9psqRGJ.js"
+      "_CustomerLayout-Bb7TYlQI.js",
+      "_OrderList-CFgkMW7z.js",
+      "_ShopLayout-CqFBpzEG.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_x-DAlPfX0h.js",
+      "_user-C8TuXlQH.js",
+      "_log-out-BSq86h6v.js",
+      "_coins-v0a4Pos7.js",
+      "_map-pin-DL_ULi2i.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Customer/Profile.jsx": {
-    "file": "assets/Profile-CLSvTKGC.js",
+    "file": "assets/Profile-KYuUN9fL.js",
     "name": "Profile",
     "src": "resources/js/Pages/Customer/Profile.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_CustomerLayout-Be4TPO1r.js",
-      "_ProfileEditor-BGGlQEme.js",
-      "_ShopLayout-DU8Py7BK.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_x-DSU2nOg5.js",
-      "_user-Cu_uWCaE.js",
-      "_log-out-BxsywD_m.js",
-      "_coins-C9jcr08F.js",
-      "_map-pin-B9psqRGJ.js",
-      "_camera-C6103Mtq.js",
-      "_crown-r9t3Tlap.js",
-      "_building-complex-BOZoW5jJ.js",
-      "_mail-DOF37xrH.js",
-      "_phone-CEKIeYE4.js",
-      "_lock-BssnrfT2.js",
-      "_eye-off-Ctc7vKe2.js",
-      "_eye-Cd-TzUT2.js",
-      "_check-BU9TwrtP.js",
-      "_clock-DsBW9cEg.js"
+      "_CustomerLayout-Bb7TYlQI.js",
+      "_ProfileEditor-CSo-XMJV.js",
+      "_ShopLayout-CqFBpzEG.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_x-DAlPfX0h.js",
+      "_user-C8TuXlQH.js",
+      "_log-out-BSq86h6v.js",
+      "_coins-v0a4Pos7.js",
+      "_map-pin-DL_ULi2i.js",
+      "_camera-BY7BlVNq.js",
+      "_crown-DJYyS55A.js",
+      "_building-complex-Dk1zOky0.js",
+      "_mail-CrnOcwRV.js",
+      "_phone-DIhV1RSU.js",
+      "_lock-BtIrb3Tu.js",
+      "_eye-off-CT7rFlvS.js",
+      "_eye-af5SfjWA.js",
+      "_check-BUr1rJb9.js",
+      "_clock-DyYMADGn.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Customer/Wishlist.jsx": {
-    "file": "assets/Wishlist-C_ANbt2d.js",
+    "file": "assets/Wishlist-ixQCttCP.js",
     "name": "Wishlist",
     "src": "resources/js/Pages/Customer/Wishlist.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_CustomerLayout-Be4TPO1r.js",
-      "_WishlistGrid-CcKBj88i.js",
-      "_ShopLayout-DU8Py7BK.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_x-DSU2nOg5.js",
-      "_user-Cu_uWCaE.js",
-      "_log-out-BxsywD_m.js",
-      "_coins-C9jcr08F.js",
-      "_map-pin-B9psqRGJ.js",
-      "_ProductCard-AZkyHBuS.js"
+      "_CustomerLayout-Bb7TYlQI.js",
+      "_WishlistGrid-Cmg1JP3U.js",
+      "_ShopLayout-CqFBpzEG.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_x-DAlPfX0h.js",
+      "_user-C8TuXlQH.js",
+      "_log-out-BSq86h6v.js",
+      "_coins-v0a4Pos7.js",
+      "_map-pin-DL_ULi2i.js",
+      "_ProductCard-BF-Ktg3S.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Invoices/Show.jsx": {
-    "file": "assets/Show-DRxjlq_J.js",
+    "file": "assets/Show-DjrkaeIw.js",
     "name": "Show",
     "src": "resources/js/Pages/Invoices/Show.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_x-DSU2nOg5.js",
-      "_createLucideIcon-D4Z6uE-I.js"
+      "_x-DAlPfX0h.js",
+      "_createLucideIcon-DUc5z0GC.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Retailer/Addresses.jsx": {
-    "file": "assets/Addresses-BwJB6la4.js",
+    "file": "assets/Addresses-9-OGX_C9.js",
     "name": "Addresses",
     "src": "resources/js/Pages/Retailer/Addresses.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_RetailerLayout-BC6Q4muB.js",
-      "_AddressManager-lJoF6909.js",
-      "_CustomerLayout-Be4TPO1r.js",
-      "_ShopLayout-DU8Py7BK.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_x-DSU2nOg5.js",
-      "_user-Cu_uWCaE.js",
-      "_log-out-BxsywD_m.js",
-      "_coins-C9jcr08F.js",
-      "_map-pin-B9psqRGJ.js",
-      "_ConfirmModal-B-B2yUHM.js",
-      "_trash-pI6n2h8d.js",
-      "_circle-check-ccpFxZ6G.js",
-      "_AddressFormFields-C5cANpez.js",
+      "_RetailerLayout-P_ahMVhC.js",
+      "_AddressManager-CkNktfen.js",
+      "_CustomerLayout-Bb7TYlQI.js",
+      "_ShopLayout-CqFBpzEG.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_x-DAlPfX0h.js",
+      "_user-C8TuXlQH.js",
+      "_log-out-BSq86h6v.js",
+      "_coins-v0a4Pos7.js",
+      "_map-pin-DL_ULi2i.js",
+      "_ConfirmModal-DflyrbZD.js",
+      "_trash-B0N0yStT.js",
+      "_circle-check-Bc_tDJzt.js",
+      "_AddressFormFields-BC7CNTW6.js",
       "_index--2_MGzuq.js",
-      "_store-DLTVev_U.js",
-      "_plus-B9-mkfLF.js",
-      "_pen-line-BWxAmhcf.js",
-      "_check-BU9TwrtP.js"
+      "_store-Bjyr_bE5.js",
+      "_plus-iEIdggN6.js",
+      "_pen-line-ihT17Hqt.js",
+      "_check-BUr1rJb9.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Retailer/Kyc.jsx": {
-    "file": "assets/Kyc-B5wiFrwE.js",
+    "file": "assets/Kyc-7j50eYHD.js",
     "name": "Kyc",
     "src": "resources/js/Pages/Retailer/Kyc.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_RetailerLayout-BC6Q4muB.js",
-      "_KycManager-CXHTEhpm.js",
-      "_CustomerLayout-Be4TPO1r.js",
-      "_ShopLayout-DU8Py7BK.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_x-DSU2nOg5.js",
-      "_user-Cu_uWCaE.js",
-      "_log-out-BxsywD_m.js",
-      "_coins-C9jcr08F.js",
-      "_map-pin-B9psqRGJ.js",
-      "_KycFormFields-CtQR4OZp.js",
-      "_AddressFormFields-C5cANpez.js",
+      "_RetailerLayout-P_ahMVhC.js",
+      "_KycManager-jmBbMNG4.js",
+      "_CustomerLayout-Bb7TYlQI.js",
+      "_ShopLayout-CqFBpzEG.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_x-DAlPfX0h.js",
+      "_user-C8TuXlQH.js",
+      "_log-out-BSq86h6v.js",
+      "_coins-v0a4Pos7.js",
+      "_map-pin-DL_ULi2i.js",
+      "_KycFormFields-7JFnsLsY.js",
+      "_AddressFormFields-BC7CNTW6.js",
       "_index--2_MGzuq.js",
-      "_store-DLTVev_U.js",
-      "_file-text-BOVl7kVd.js",
-      "_phone-CEKIeYE4.js",
-      "_camera-C6103Mtq.js",
-      "_building-complex-BOZoW5jJ.js",
+      "_store-Bjyr_bE5.js",
+      "_file-text-CN4XPK7g.js",
+      "_phone-DIhV1RSU.js",
+      "_camera-BY7BlVNq.js",
+      "_building-complex-Dk1zOky0.js",
       "_media-D0wT4HaO.js",
-      "_circle-check-ccpFxZ6G.js",
-      "_clock-DsBW9cEg.js",
-      "_pen-line-BWxAmhcf.js",
-      "_lock-BssnrfT2.js",
-      "_check-BU9TwrtP.js"
+      "_circle-check-Bc_tDJzt.js",
+      "_clock-DyYMADGn.js",
+      "_pen-line-ihT17Hqt.js",
+      "_lock-BtIrb3Tu.js",
+      "_check-BUr1rJb9.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Retailer/Orders.jsx": {
-    "file": "assets/Orders-CvpQSjiO.js",
+    "file": "assets/Orders-vHvVSX3Z.js",
     "name": "Orders",
     "src": "resources/js/Pages/Retailer/Orders.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_RetailerLayout-BC6Q4muB.js",
-      "_OrderList-BWmyp0FK.js",
-      "_CustomerLayout-Be4TPO1r.js",
-      "_ShopLayout-DU8Py7BK.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_x-DSU2nOg5.js",
-      "_user-Cu_uWCaE.js",
-      "_log-out-BxsywD_m.js",
-      "_coins-C9jcr08F.js",
-      "_map-pin-B9psqRGJ.js"
+      "_RetailerLayout-P_ahMVhC.js",
+      "_OrderList-CFgkMW7z.js",
+      "_CustomerLayout-Bb7TYlQI.js",
+      "_ShopLayout-CqFBpzEG.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_x-DAlPfX0h.js",
+      "_user-C8TuXlQH.js",
+      "_log-out-BSq86h6v.js",
+      "_coins-v0a4Pos7.js",
+      "_map-pin-DL_ULi2i.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Retailer/Profile.jsx": {
-    "file": "assets/Profile-ClRUn95n.js",
+    "file": "assets/Profile-BrTrMFlw.js",
     "name": "Profile",
     "src": "resources/js/Pages/Retailer/Profile.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_RetailerLayout-BC6Q4muB.js",
-      "_ProfileEditor-BGGlQEme.js",
-      "_CustomerLayout-Be4TPO1r.js",
-      "_ShopLayout-DU8Py7BK.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_x-DSU2nOg5.js",
-      "_user-Cu_uWCaE.js",
-      "_log-out-BxsywD_m.js",
-      "_coins-C9jcr08F.js",
-      "_map-pin-B9psqRGJ.js",
-      "_camera-C6103Mtq.js",
-      "_crown-r9t3Tlap.js",
-      "_building-complex-BOZoW5jJ.js",
-      "_mail-DOF37xrH.js",
-      "_phone-CEKIeYE4.js",
-      "_lock-BssnrfT2.js",
-      "_eye-off-Ctc7vKe2.js",
-      "_eye-Cd-TzUT2.js",
-      "_check-BU9TwrtP.js",
-      "_clock-DsBW9cEg.js"
+      "_RetailerLayout-P_ahMVhC.js",
+      "_ProfileEditor-CSo-XMJV.js",
+      "_CustomerLayout-Bb7TYlQI.js",
+      "_ShopLayout-CqFBpzEG.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_x-DAlPfX0h.js",
+      "_user-C8TuXlQH.js",
+      "_log-out-BSq86h6v.js",
+      "_coins-v0a4Pos7.js",
+      "_map-pin-DL_ULi2i.js",
+      "_camera-BY7BlVNq.js",
+      "_crown-DJYyS55A.js",
+      "_building-complex-Dk1zOky0.js",
+      "_mail-CrnOcwRV.js",
+      "_phone-DIhV1RSU.js",
+      "_lock-BtIrb3Tu.js",
+      "_eye-off-CT7rFlvS.js",
+      "_eye-af5SfjWA.js",
+      "_check-BUr1rJb9.js",
+      "_clock-DyYMADGn.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Retailer/Wishlist.jsx": {
-    "file": "assets/Wishlist-BRolAj00.js",
+    "file": "assets/Wishlist-CTX5h_0E.js",
     "name": "Wishlist",
     "src": "resources/js/Pages/Retailer/Wishlist.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_RetailerLayout-BC6Q4muB.js",
-      "_WishlistGrid-CcKBj88i.js",
-      "_CustomerLayout-Be4TPO1r.js",
-      "_ShopLayout-DU8Py7BK.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_x-DSU2nOg5.js",
-      "_user-Cu_uWCaE.js",
-      "_log-out-BxsywD_m.js",
-      "_coins-C9jcr08F.js",
-      "_map-pin-B9psqRGJ.js",
-      "_ProductCard-AZkyHBuS.js"
+      "_RetailerLayout-P_ahMVhC.js",
+      "_WishlistGrid-Cmg1JP3U.js",
+      "_CustomerLayout-Bb7TYlQI.js",
+      "_ShopLayout-CqFBpzEG.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_x-DAlPfX0h.js",
+      "_user-C8TuXlQH.js",
+      "_log-out-BSq86h6v.js",
+      "_coins-v0a4Pos7.js",
+      "_map-pin-DL_ULi2i.js",
+      "_ProductCard-BF-Ktg3S.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Shop/Catalog.jsx": {
-    "file": "assets/Catalog-0fRdnppH.js",
+    "file": "assets/Catalog-B2AtM-o8.js",
     "name": "Catalog",
     "src": "resources/js/Pages/Shop/Catalog.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ShopLayout-DU8Py7BK.js",
-      "_ProductCard-AZkyHBuS.js",
-      "_CategoryIcon-Bte9hT-L.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_x-DSU2nOg5.js",
-      "_user-Cu_uWCaE.js",
-      "_log-out-BxsywD_m.js",
-      "_coins-C9jcr08F.js",
-      "_map-pin-B9psqRGJ.js"
+      "_ShopLayout-CqFBpzEG.js",
+      "_ProductCard-BF-Ktg3S.js",
+      "_CategoryIcon-DbH0pQCY.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_x-DAlPfX0h.js",
+      "_user-C8TuXlQH.js",
+      "_log-out-BSq86h6v.js",
+      "_coins-v0a4Pos7.js",
+      "_map-pin-DL_ULi2i.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Shop/Checkout.jsx": {
-    "file": "assets/Checkout-Bc18FwbN.js",
+    "file": "assets/Checkout-qkErKpvF.js",
     "name": "Checkout",
     "src": "resources/js/Pages/Shop/Checkout.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
       "_index--2_MGzuq.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_ShopLayout-DU8Py7BK.js",
-      "_AddressFormFields-C5cANpez.js",
-      "_NotificationBell-DL3PCtpW.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_ShopLayout-CqFBpzEG.js",
+      "_AddressFormFields-BC7CNTW6.js",
+      "_NotificationBell-BoXnS5WJ.js",
       "_razorpay-ZBjtLQ5O.js",
-      "_crown-r9t3Tlap.js",
-      "_clock-DsBW9cEg.js",
-      "_ticket-BI2p51FJ.js",
-      "_x-DSU2nOg5.js",
-      "_coins-C9jcr08F.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_user-Cu_uWCaE.js",
-      "_log-out-BxsywD_m.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_map-pin-B9psqRGJ.js",
-      "_store-DLTVev_U.js"
+      "_crown-DJYyS55A.js",
+      "_clock-DyYMADGn.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_ticket-a6rYkgAF.js",
+      "_x-DAlPfX0h.js",
+      "_coins-v0a4Pos7.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_user-C8TuXlQH.js",
+      "_log-out-BSq86h6v.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_map-pin-DL_ULi2i.js",
+      "_store-Bjyr_bE5.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Shop/Home.jsx": {
-    "file": "assets/Home-CxzzQYKW.js",
+    "file": "assets/Home-6Rrx94nl.js",
     "name": "Home",
     "src": "resources/js/Pages/Shop/Home.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ShopLayout-DU8Py7BK.js",
-      "_ProductCard-AZkyHBuS.js",
-      "_CategoryIcon-Bte9hT-L.js",
+      "_ShopLayout-CqFBpzEG.js",
+      "_ProductCard-BF-Ktg3S.js",
+      "_CategoryIcon-DbH0pQCY.js",
       "_media-D0wT4HaO.js",
-      "_store-DLTVev_U.js",
-      "_circle-check-ccpFxZ6G.js",
-      "_x-DSU2nOg5.js",
-      "_user-Cu_uWCaE.js",
-      "_map-pin-B9psqRGJ.js",
-      "_phone-CEKIeYE4.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_log-out-BxsywD_m.js",
-      "_coins-C9jcr08F.js"
+      "_store-Bjyr_bE5.js",
+      "_circle-check-Bc_tDJzt.js",
+      "_x-DAlPfX0h.js",
+      "_user-C8TuXlQH.js",
+      "_map-pin-DL_ULi2i.js",
+      "_phone-DIhV1RSU.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_log-out-BSq86h6v.js",
+      "_coins-v0a4Pos7.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Shop/OrderSuccess.jsx": {
-    "file": "assets/OrderSuccess-CrzWe14_.js",
+    "file": "assets/OrderSuccess-BvvpDzhg.js",
     "name": "OrderSuccess",
     "src": "resources/js/Pages/Shop/OrderSuccess.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ShopLayout-DU8Py7BK.js",
-      "_circle-check-ccpFxZ6G.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_FlashMessages-DFVEZC5f.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_x-DSU2nOg5.js",
-      "_user-Cu_uWCaE.js",
-      "_log-out-BxsywD_m.js",
-      "_coins-C9jcr08F.js",
-      "_map-pin-B9psqRGJ.js"
+      "_ShopLayout-CqFBpzEG.js",
+      "_circle-check-Bc_tDJzt.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_FlashMessages-YLsvEI3G.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_x-DAlPfX0h.js",
+      "_user-C8TuXlQH.js",
+      "_log-out-BSq86h6v.js",
+      "_coins-v0a4Pos7.js",
+      "_map-pin-DL_ULi2i.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/Pages/Shop/ProductShow.jsx": {
-    "file": "assets/ProductShow-4Sf1kcDT.js",
+    "file": "assets/ProductShow-cZia2oYR.js",
     "name": "ProductShow",
     "src": "resources/js/Pages/Shop/ProductShow.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ShopLayout-DU8Py7BK.js",
-      "_ProductCard-AZkyHBuS.js",
-      "_NotificationBell-DL3PCtpW.js",
-      "_circle-check-ccpFxZ6G.js",
-      "_SearchBar-CpF-SO3X.js",
-      "_createLucideIcon-D4Z6uE-I.js",
-      "_x-DSU2nOg5.js",
-      "_user-Cu_uWCaE.js",
-      "_log-out-BxsywD_m.js",
-      "_shopping-bag-CjBhZXlO.js",
-      "_shield-check-UIlgUX5x.js",
-      "_coins-C9jcr08F.js",
-      "_map-pin-B9psqRGJ.js",
-      "_FlashMessages-DFVEZC5f.js"
+      "_ShopLayout-CqFBpzEG.js",
+      "_ProductCard-BF-Ktg3S.js",
+      "_NotificationBell-BoXnS5WJ.js",
+      "_circle-check-Bc_tDJzt.js",
+      "_SearchBar-Dq19UvHX.js",
+      "_createLucideIcon-DUc5z0GC.js",
+      "_x-DAlPfX0h.js",
+      "_user-C8TuXlQH.js",
+      "_log-out-BSq86h6v.js",
+      "_shopping-bag-C7GBEZea.js",
+      "_shield-check-DMUNDc8d.js",
+      "_coins-v0a4Pos7.js",
+      "_map-pin-DL_ULi2i.js",
+      "_FlashMessages-YLsvEI3G.js"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-THKhZ8Kl.js",
+    "file": "assets/app-D4Cp1Bwz.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
@@ -1756,7 +1756,7 @@
       "resources/js/Pages/Shop/ProductShow.jsx"
     ],
     "css": [
-      "assets/app-eDe96dB3.css"
+      "assets/app-DKWR07ud.css"
     ]
   }
 }

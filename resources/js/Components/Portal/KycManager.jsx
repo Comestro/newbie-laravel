@@ -107,7 +107,7 @@ export default function KycManager({ user, isRetailer = false }) {
     };
 
     return (
-        <div className="space-y-5 max-w-3xl">
+        <div className="space-y-5">
             {/* 1. Status Banners */}
             {isVerified && (
                 <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-950 shadow-xs">

@@ -102,7 +102,7 @@ class KycMailTest extends TestCase
                     && in_array('broadcast', $channels, true)
                     && $data['type'] === 'kyc_approved'
                     && $data['status'] === 'VERIFIED'
-                    && $data['url'] === '/retailer/dashboard';
+                    && $data['url'] === '/retailer/kyc';
             }
         );
     }

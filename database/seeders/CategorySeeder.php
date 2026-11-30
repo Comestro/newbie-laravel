@@ -13,16 +13,20 @@ class CategorySeeder extends Seeder
     public function run(): void
     {
         // Main category: Dairy
-        $dairy = Category::firstOrCreate(
+        $dairy = Category::updateOrCreate(
             ['slug' => 'dairy'],
-            ['name' => 'Dairy', 'is_active' => true]
+            [
+                'name' => 'Dairy',
+                'icon' => 'https://ik.imagekit.io/man96/products/seeded/medha-range.jpg',
+                'is_active' => true,
+            ]
         );
 
         $dairySubcategories = [
-            ['name' => 'Milk', 'slug' => 'milk'],
-            ['name' => 'Curd / Dahi', 'slug' => 'curd-dahi'],
-            ['name' => 'Paneer', 'slug' => 'paneer'],
-            ['name' => 'Lassi & Beverages', 'slug' => 'lassi-and-beverages'],
+            ['name' => 'Milk', 'slug' => 'milk', 'icon' => 'https://ik.imagekit.io/man96/products/seeded/medha-taaza.jpg'],
+            ['name' => 'Curd / Dahi', 'slug' => 'curd-dahi', 'icon' => 'https://ik.imagekit.io/man96/products/seeded/medha-dahi-cup.jpg'],
+            ['name' => 'Paneer', 'slug' => 'paneer', 'icon' => 'https://ik.imagekit.io/man96/products/seeded/medha-range.jpg'],
+            ['name' => 'Lassi & Beverages', 'slug' => 'lassi-and-beverages', 'icon' => 'https://ik.imagekit.io/man96/products/seeded/medha-lassi.jpg'],
         ];
 
         foreach ($dairySubcategories as $sub) {
@@ -31,15 +35,20 @@ class CategorySeeder extends Seeder
                 [
                     'parent_id' => $dairy->id,
                     'name' => $sub['name'],
+                    'icon' => $sub['icon'],
                     'is_active' => true,
                 ]
             );
         }
 
         // Main category: Water
-        Category::firstOrCreate(
+        Category::updateOrCreate(
             ['slug' => 'water'],
-            ['name' => 'Water', 'is_active' => true]
+            [
+                'name' => 'Water',
+                'icon' => 'https://ik.imagekit.io/man96/products/seeded/bailley-water.jpg',
+                'is_active' => true,
+            ]
         );
     }
 }

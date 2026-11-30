@@ -26,9 +26,14 @@ class AdminSettingsController extends Controller
             'membership_bonus_points' => 'required|integer|min:0',
             'points_per_rupee' => 'required|integer|min:1',
             'require_membership_for_order' => 'required|boolean',
+            'membership_required_for' => 'nullable|in:both,retailer',
             'earn_points_on_order' => 'required|boolean',
             'points_per_100_rupees' => 'required|integer|min:0',
         ]);
+
+        if (empty($validated['membership_required_for'])) {
+            unset($validated['membership_required_for']);
+        }
 
         foreach ($validated as $key => $value) {
             Setting::setValue($key, $value);
