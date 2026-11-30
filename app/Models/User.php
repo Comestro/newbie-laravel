@@ -20,6 +20,18 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
+    public const ADMIN_MODULES = [
+        'dashboard' => ['label' => 'Dashboard', 'description' => 'View store overview, sales stats & charts', 'route' => '/admin/dashboard'],
+        'banners' => ['label' => 'Banners', 'description' => 'Create, edit & toggle homepage banners', 'route' => '/admin/banners'],
+        'categories' => ['label' => 'Categories', 'description' => 'Manage product categories & hierarchy', 'route' => '/admin/categories'],
+        'products' => ['label' => 'Products', 'description' => 'Manage products, variants, prices & stock', 'route' => '/admin/products'],
+        'orders' => ['label' => 'Orders', 'description' => 'View, edit, update status & generate invoices', 'route' => '/admin/orders'],
+        'customers' => ['label' => 'Customers', 'description' => 'View customer profiles & toggle account status', 'route' => '/admin/customers'],
+        'retailers' => ['label' => 'Retailers & KYC', 'description' => 'Add retailers & approve or reject KYC applications', 'route' => '/admin/review-retailer'],
+        'coupons' => ['label' => 'Coupons', 'description' => 'Create & manage discount promo codes', 'route' => '/admin/coupons'],
+        'settings' => ['label' => 'Settings', 'description' => 'Manage store info, membership & loyalty rules', 'route' => '/admin/settings'],
+    ];
+
     protected $fillable = [
         'name',
         'email',
@@ -27,6 +39,7 @@ class User extends Authenticatable
         'phone',
         'mobile',
         'role',
+        'staff_permissions',
         'is_active',
         'is_member',
         'loyalty_points',
@@ -65,6 +78,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
+            'staff_permissions' => 'array',
             'is_active' => 'boolean',
             'is_member' => 'boolean',
             'loyalty_points' => 'integer',
@@ -161,6 +175,45 @@ class User extends Authenticatable
         return $this->role === UserRole::ADMIN;
     }
 
+    public function isStaff(): bool
+    {
+        return $this->role === UserRole::STAFF;
+    }
+
+    public function canAccessAdmin(): bool
+    {
+        return $this->isAdmin() || $this->isStaff();
+    }
+
+    public function hasAdminPermission(string $module): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        if (!$this->isStaff()) {
+            return false;
+        }
+
+        return in_array($module, $this->staff_permissions ?? [], true);
+    }
+
+    public function firstAdminRoute(): string
+    {
+        if ($this->isAdmin()) {
+            return '/admin/dashboard';
+        }
+
+        $permissions = $this->staff_permissions ?? [];
+        foreach (self::ADMIN_MODULES as $key => $meta) {
+            if (in_array($key, $permissions, true)) {
+                return $meta['route'];
+            }
+        }
+
+        return '/';
+    }
+
     public function isRetailer(): bool
     {
         return $this->role === UserRole::RETAILER;
@@ -197,7 +250,7 @@ class User extends Authenticatable
 
     public function needsMembershipToOrder(): bool
     {
-        if ($this->isAdmin()) {
+        if ($this->canAccessAdmin()) {
             return false;
         }
 

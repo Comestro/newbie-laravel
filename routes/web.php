@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminProductController;
 use App\Http\Controllers\Admin\AdminRetailerReviewController;
 use App\Http\Controllers\Admin\AdminSettingsController;
+use App\Http\Controllers\Admin\AdminStaffController;
 use App\Http\Controllers\Auth\ForgotPasswordOtpController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CustomerPortalController;
@@ -90,63 +91,91 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+            ->middleware(EnsureUserIsAdmin::class . ':dashboard')
+            ->name('dashboard');
 
-        Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
-        Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');
-        Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
-        Route::get('/products/{product:id}/edit', [AdminProductController::class, 'edit'])->name('products.edit');
-        Route::match(['put', 'patch', 'post'], '/products/{product:id}', [AdminProductController::class, 'update'])->name('products.update');
-        Route::post('/products/{product:id}/toggle-active', [AdminProductController::class, 'toggleActive'])->name('products.toggle-active');
-        Route::post('/products/{product:id}/add-qty', [AdminProductController::class, 'addQty'])->name('products.add-qty');
-        Route::delete('/products/{product:id}', [AdminProductController::class, 'destroy'])->name('products.destroy');
+        Route::middleware(EnsureUserIsAdmin::class . ':products')->group(function () {
+            Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
+            Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');
+            Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
+            Route::get('/products/{product:id}/edit', [AdminProductController::class, 'edit'])->name('products.edit');
+            Route::match(['put', 'patch', 'post'], '/products/{product:id}', [AdminProductController::class, 'update'])->name('products.update');
+            Route::post('/products/{product:id}/toggle-active', [AdminProductController::class, 'toggleActive'])->name('products.toggle-active');
+            Route::post('/products/{product:id}/add-qty', [AdminProductController::class, 'addQty'])->name('products.add-qty');
+            Route::delete('/products/{product:id}', [AdminProductController::class, 'destroy'])->name('products.destroy');
+        });
 
-        Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
-        Route::get('/categories/create', [AdminCategoryController::class, 'create'])->name('categories.create');
-        Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
-        Route::get('/categories/{category}/edit', [AdminCategoryController::class, 'edit'])->name('categories.edit');
-        Route::match(['put', 'patch', 'post'], '/categories/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
-        Route::post('/categories/{category}/toggle-active', [AdminCategoryController::class, 'toggleActive'])->name('categories.toggle-active');
-        Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
+        Route::middleware(EnsureUserIsAdmin::class . ':categories')->group(function () {
+            Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+            Route::get('/categories/create', [AdminCategoryController::class, 'create'])->name('categories.create');
+            Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+            Route::get('/categories/{category}/edit', [AdminCategoryController::class, 'edit'])->name('categories.edit');
+            Route::match(['put', 'patch', 'post'], '/categories/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
+            Route::post('/categories/{category}/toggle-active', [AdminCategoryController::class, 'toggleActive'])->name('categories.toggle-active');
+            Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
+        });
 
-        Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
-        Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
-        Route::put('/orders/{order}', [AdminOrderController::class, 'update'])->name('orders.update');
-        Route::post('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
-        Route::post('/orders/{order}/payment-status', [AdminOrderController::class, 'updatePaymentStatus'])->name('orders.payment-status');
-        Route::post('/orders/{order}/generate-invoice', [AdminOrderController::class, 'generateInvoice'])->name('orders.generate-invoice');
-        Route::get('/orders/{order}/invoice', [AdminOrderController::class, 'invoice'])->name('orders.invoice');
+        Route::middleware(EnsureUserIsAdmin::class . ':orders')->group(function () {
+            Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+            Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+            Route::put('/orders/{order}', [AdminOrderController::class, 'update'])->name('orders.update');
+            Route::post('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
+            Route::post('/orders/{order}/payment-status', [AdminOrderController::class, 'updatePaymentStatus'])->name('orders.payment-status');
+            Route::post('/orders/{order}/generate-invoice', [AdminOrderController::class, 'generateInvoice'])->name('orders.generate-invoice');
+            Route::get('/orders/{order}/invoice', [AdminOrderController::class, 'invoice'])->name('orders.invoice');
+        });
 
-        Route::get('/review-retailer', [AdminRetailerReviewController::class, 'index'])->name('reviewretailer');
-        Route::get('/review-retailer/create', [AdminRetailerReviewController::class, 'create'])->name('reviewretailer.create');
-        Route::post('/review-retailer', [AdminRetailerReviewController::class, 'store'])->name('reviewretailer.store');
-        Route::get('/review-retailer/{user}', [AdminRetailerReviewController::class, 'show'])->name('reviewretailer.show');
-        Route::post('/review-retailer/{user}/approve', [AdminRetailerReviewController::class, 'approve'])->name('reviewretailer.approve');
-        Route::post('/review-retailer/{user}/reject', [AdminRetailerReviewController::class, 'reject'])->name('reviewretailer.reject');
+        Route::middleware(EnsureUserIsAdmin::class . ':retailers')->group(function () {
+            Route::get('/review-retailer', [AdminRetailerReviewController::class, 'index'])->name('reviewretailer');
+            Route::get('/review-retailer/create', [AdminRetailerReviewController::class, 'create'])->name('reviewretailer.create');
+            Route::post('/review-retailer', [AdminRetailerReviewController::class, 'store'])->name('reviewretailer.store');
+            Route::get('/review-retailer/{user}', [AdminRetailerReviewController::class, 'show'])->name('reviewretailer.show');
+            Route::post('/review-retailer/{user}/approve', [AdminRetailerReviewController::class, 'approve'])->name('reviewretailer.approve');
+            Route::post('/review-retailer/{user}/reject', [AdminRetailerReviewController::class, 'reject'])->name('reviewretailer.reject');
+        });
 
-        Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers');
-        Route::get('/customers/{user}', [AdminCustomerController::class, 'show'])->name('customers.show');
-        Route::post('/customers/{user}/toggle-active', [AdminCustomerController::class, 'toggleActive'])->name('customers.toggle-active');
+        Route::middleware(EnsureUserIsAdmin::class . ':customers')->group(function () {
+            Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers');
+            Route::get('/customers/{user}', [AdminCustomerController::class, 'show'])->name('customers.show');
+            Route::post('/customers/{user}/toggle-active', [AdminCustomerController::class, 'toggleActive'])->name('customers.toggle-active');
+        });
 
-        Route::get('/coupons', [AdminCouponController::class, 'index'])->name('coupons.index');
-        Route::get('/coupons/create', [AdminCouponController::class, 'create'])->name('coupons.create');
-        Route::post('/coupons', [AdminCouponController::class, 'store'])->name('coupons.store');
-        Route::get('/coupons/{coupon}/edit', [AdminCouponController::class, 'edit'])->name('coupons.edit');
-        Route::put('/coupons/{coupon}', [AdminCouponController::class, 'update'])->name('coupons.update');
-        Route::post('/coupons/{coupon}/toggle-active', [AdminCouponController::class, 'toggleActive'])->name('coupons.toggle-active');
-        Route::delete('/coupons/{coupon}', [AdminCouponController::class, 'destroy'])->name('coupons.destroy');
+        Route::middleware(EnsureUserIsAdmin::class . ':coupons')->group(function () {
+            Route::get('/coupons', [AdminCouponController::class, 'index'])->name('coupons.index');
+            Route::get('/coupons/create', [AdminCouponController::class, 'create'])->name('coupons.create');
+            Route::post('/coupons', [AdminCouponController::class, 'store'])->name('coupons.store');
+            Route::get('/coupons/{coupon}/edit', [AdminCouponController::class, 'edit'])->name('coupons.edit');
+            Route::put('/coupons/{coupon}', [AdminCouponController::class, 'update'])->name('coupons.update');
+            Route::post('/coupons/{coupon}/toggle-active', [AdminCouponController::class, 'toggleActive'])->name('coupons.toggle-active');
+            Route::delete('/coupons/{coupon}', [AdminCouponController::class, 'destroy'])->name('coupons.destroy');
+        });
 
-        Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings');
-        Route::post('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
-        Route::post('/settings/business', [AdminSettingsController::class, 'updateBusiness'])->name('settings.business.update');
+        Route::middleware(EnsureUserIsAdmin::class . ':settings')->group(function () {
+            Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings');
+            Route::post('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
+            Route::post('/settings/business', [AdminSettingsController::class, 'updateBusiness'])->name('settings.business.update');
+        });
 
-        Route::get('/banners', [AdminBannerController::class, 'index'])->name('banners.index');
-        Route::get('/banners/create', [AdminBannerController::class, 'create'])->name('banners.create');
-        Route::post('/banners', [AdminBannerController::class, 'store'])->name('banners.store');
-        Route::get('/banners/{banner}/edit', [AdminBannerController::class, 'edit'])->name('banners.edit');
-        Route::match(['put', 'patch', 'post'], '/banners/{banner}', [AdminBannerController::class, 'update'])->name('banners.update');
-        Route::post('/banners/{banner}/toggle-active', [AdminBannerController::class, 'toggleActive'])->name('banners.toggle-active');
-        Route::delete('/banners/{banner}', [AdminBannerController::class, 'destroy'])->name('banners.destroy');
+        Route::middleware(EnsureUserIsAdmin::class . ':banners')->group(function () {
+            Route::get('/banners', [AdminBannerController::class, 'index'])->name('banners.index');
+            Route::get('/banners/create', [AdminBannerController::class, 'create'])->name('banners.create');
+            Route::post('/banners', [AdminBannerController::class, 'store'])->name('banners.store');
+            Route::get('/banners/{banner}/edit', [AdminBannerController::class, 'edit'])->name('banners.edit');
+            Route::match(['put', 'patch', 'post'], '/banners/{banner}', [AdminBannerController::class, 'update'])->name('banners.update');
+            Route::post('/banners/{banner}/toggle-active', [AdminBannerController::class, 'toggleActive'])->name('banners.toggle-active');
+            Route::delete('/banners/{banner}', [AdminBannerController::class, 'destroy'])->name('banners.destroy');
+        });
+
+        Route::middleware(EnsureUserIsAdmin::class . ':staff')->group(function () {
+            Route::get('/staff', [AdminStaffController::class, 'index'])->name('staff.index');
+            Route::get('/staff/create', [AdminStaffController::class, 'create'])->name('staff.create');
+            Route::post('/staff', [AdminStaffController::class, 'store'])->name('staff.store');
+            Route::get('/staff/{staff}/edit', [AdminStaffController::class, 'edit'])->name('staff.edit');
+            Route::put('/staff/{staff}', [AdminStaffController::class, 'update'])->name('staff.update');
+            Route::post('/staff/{staff}/toggle-active', [AdminStaffController::class, 'toggleActive'])->name('staff.toggle-active');
+            Route::delete('/staff/{staff}', [AdminStaffController::class, 'destroy'])->name('staff.destroy');
+        });
     });
 
 // Retailer Routes
@@ -167,7 +196,7 @@ Route::middleware(['auth', 'verified', EnsureUserIsRetailer::class])
 
 
 
-    Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
+    Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class . ':staff'])
         ->prefix('artisan')
         ->group(function () {
         $artisanCommands = [
@@ -199,15 +228,6 @@ Route::middleware(['auth', 'verified', EnsureUserIsRetailer::class])
                 'title' => '⚠️ php artisan migrate:fresh --seed Output:',
                 'fallback' => 'Database refreshed and seeded successfully.',
                 'confirm' => 'WARNING: This will drop ALL database tables and re-seed everything. Are you sure you want to proceed?',
-            ],
-            'db-seed' => [
-                'label' => '🌱 db:seed',
-                'command' => 'db:seed',
-                'params' => ['--force' => true],
-                'buttonClass' => 'btn-success',
-                'color' => '#10b981',
-                'title' => '🌱 php artisan db:seed Output:',
-                'fallback' => 'Database seeded successfully.',
             ],
             'optimize-clear' => [
                 'label' => '🧹 optimize:clear',

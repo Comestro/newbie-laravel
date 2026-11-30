@@ -7,8 +7,18 @@ export default function BottomCartButton() {
     const { url } = usePage();
     const { itemCount, subtotal, openCart, isCartOpen } = useCart();
 
-    // Hide if no items, drawer already open, or on checkout page
-    if (!itemCount || itemCount <= 0 || isCartOpen || url.startsWith('/checkout')) {
+    const hiddenPrefixes = [
+        '/checkout',
+        '/retailer/kyc',
+        '/apply-to-retailer',
+        '/loyalty',
+        '/profile',
+        '/retailer/profile',
+    ];
+    const isHiddenRoute = hiddenPrefixes.some((prefix) => url.startsWith(prefix));
+
+    // Hide if no items, drawer already open, or on excluded pages
+    if (!itemCount || itemCount <= 0 || isCartOpen || isHiddenRoute) {
         return null;
     }
 

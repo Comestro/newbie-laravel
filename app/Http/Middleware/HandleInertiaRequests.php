@@ -47,6 +47,12 @@ class HandleInertiaRequests extends Middleware
                     'phone' => $user->phone,
                     'role' => $user->role instanceof \BackedEnum ? $user->role->value : $user->role,
                     'is_admin' => $user->isAdmin(),
+                    'is_staff' => $user->isStaff(),
+                    'can_access_admin' => $user->canAccessAdmin(),
+                    'staff_permissions' => $user->isAdmin()
+                        ? array_keys(\App\Models\User::ADMIN_MODULES)
+                        : ($user->isStaff() ? ($user->staff_permissions ?? []) : []),
+                    'admin_home_url' => $user->canAccessAdmin() ? $user->firstAdminRoute() : null,
                     'is_retailer' => $user->isRetailer(),
                     'apply_status' => $user->apply_status,
                     'is_kyc_approved' => $user->isKycApproved(),

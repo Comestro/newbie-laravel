@@ -16,8 +16,8 @@ class LoginResponse implements LoginResponseContract
     {
         $user = $request->user();
 
-        $redirectRoute = $user->isAdmin()
-            ? route('admin.dashboard')
+        $redirectRoute = $user->canAccessAdmin()
+            ? $user->firstAdminRoute()
             : route('home');
 
         return $request->wantsJson()

@@ -72,15 +72,17 @@ export default function Navbar() {
     const getMenuLinks = () => {
         if (!user) return [];
 
-        if (user.is_admin) {
-            return [
-                { label: 'Admin Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
-                { label: 'Orders', href: '/admin/orders', icon: ShoppingBag },
-                { label: 'Products', href: '/admin/products', icon: Package },
-                { label: 'Categories', href: '/admin/categories', icon: Layers },
-                { label: 'Customers', href: '/admin/customers', icon: Users },
-                { label: 'Retailer KYC', href: '/admin/review-retailer', icon: ShieldCheck },
+        if (user.can_access_admin) {
+            const permissions = Array.isArray(user.staff_permissions) ? user.staff_permissions : [];
+            const adminLinks = [
+                { label: 'Admin Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, module: 'dashboard' },
+                { label: 'Orders', href: '/admin/orders', icon: ShoppingBag, module: 'orders' },
+                { label: 'Products', href: '/admin/products', icon: Package, module: 'products' },
+                { label: 'Categories', href: '/admin/categories', icon: Layers, module: 'categories' },
+                { label: 'Customers', href: '/admin/customers', icon: Users, module: 'customers' },
+                { label: 'Retailer KYC', href: '/admin/review-retailer', icon: ShieldCheck, module: 'retailers' },
             ];
+            return adminLinks.filter((item) => user.is_admin || permissions.includes(item.module));
         }
 
         if (user.is_retailer) {
@@ -210,9 +212,9 @@ export default function Navbar() {
                                                         {user.is_kyc_approved ? 'Verified' : 'KYC Req.'}
                                                     </span>
                                                 )}
-                                                {user.is_admin && (
+                                                {user.can_access_admin && (
                                                     <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 shrink-0">
-                                                        Admin
+                                                        {user.is_admin ? 'Admin' : 'Staff'}
                                                     </span>
                                                 )}
                                             </div>

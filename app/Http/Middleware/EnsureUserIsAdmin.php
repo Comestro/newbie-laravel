@@ -14,10 +14,16 @@ class EnsureUserIsAdmin
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ?string $module = null): Response
     {
-        if (! $request->user() || ! $request->user()->isAdmin()) {
+        $user = $request->user();
+
+        if (! $user || ! $user->canAccessAdmin()) {
             abort(403, 'Unauthorized access.');
+        }
+
+        if ($module !== null && ! $user->hasAdminPermission($module)) {
+            abort(403, 'You do not have permission to access this module.');
         }
 
         return $next($request);
