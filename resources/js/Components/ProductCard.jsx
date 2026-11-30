@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useCart } from '../Context/CartContext';
+import DirectQtyInput from './DirectQtyInput';
 import { Heart } from 'lucide-react';
 
 export default function ProductCard({ product, className = '', categoryName = '' }) {
@@ -15,7 +16,7 @@ export default function ProductCard({ product, className = '', categoryName = ''
             : Number(v?.retail_price || 0)
     );
 
-    const { addToCart } = useCart();
+    const { items = [], addToCart, updateQuantity } = useCart();
     const variants = product.variants || [];
     const firstVariant = variants.find((v) => v.is_default) || variants[0] || {};
 
@@ -38,6 +39,7 @@ export default function ProductCard({ product, className = '', categoryName = ''
     const mrp = selectedVariant?.mrp ? Number(selectedVariant.mrp) : null;
     const hasDiscount = Boolean(mrp && mrp > price);
     const discountPercent = hasDiscount ? Math.round(((mrp - price) / mrp) * 100) : 0;
+    const cartItem = items.find((item) => Number(item.id) === Number(selectedVariantId));
 
     const toggleWishlist = (e) => {
         e.preventDefault();
@@ -62,9 +64,6 @@ export default function ProductCard({ product, className = '', categoryName = ''
                         {discountPercent}% OFF
                     </span>
                 )}
-                <span className="bg-emerald-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md shadow-xs">
-                    10 MINS
-                </span>
             </div>
 
             {/* Wishlist Button */}
@@ -131,16 +130,44 @@ export default function ProductCard({ product, className = '', categoryName = ''
                             </div>
                         </div>
 
-                        <button
-                            type="button"
-                            onClick={() => {
-                                const minQty = isRetailer ? Math.max(1, parseInt(selectedVariant.min_bulk_qty, 10) || 1) : 1;
-                                addToCart(selectedVariantId, minQty);
-                            }}
-                            className="px-3.5 py-1 bg-purple-50/70 border border-purple-200 text-purple-700 hover:bg-purple-600 hover:text-white font-bold text-[11px] rounded-lg transition uppercase tracking-wide shadow-xs active:scale-95 cursor-pointer"
-                        >
-                            Add
-                        </button>
+                        {cartItem ? (
+                            <div className="bg-purple-600 text-white rounded-lg flex items-center shadow-xs">
+                                <button
+                                    type="button"
+                                    onClick={() => updateQuantity(selectedVariantId, -1)}
+                                    className="px-2 py-1 text-[11px] font-bold hover:bg-purple-700 rounded-l-lg transition cursor-pointer"
+                                    aria-label="Decrease quantity"
+                                >
+                                    -
+                                </button>
+                                <DirectQtyInput
+                                    quantity={cartItem.quantity}
+                                    min={isRetailer && selectedVariant?.min_bulk_qty > 1 ? selectedVariant.min_bulk_qty : 1}
+                                    max={selectedVariant?.stock}
+                                    onCommit={(delta) => updateQuantity(selectedVariantId, delta)}
+                                    className="w-9 bg-purple-700/60 text-white text-center text-[11px] font-bold py-1 border-x border-purple-500/40 focus:outline-none focus:bg-purple-800/70 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => updateQuantity(selectedVariantId, 1)}
+                                    className="px-2 py-1 text-[11px] font-bold hover:bg-purple-700 rounded-r-lg transition cursor-pointer"
+                                    aria-label="Increase quantity"
+                                >
+                                    +
+                                </button>
+                            </div>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    const minQty = isRetailer ? Math.max(1, parseInt(selectedVariant.min_bulk_qty, 10) || 1) : 1;
+                                    addToCart(selectedVariantId, minQty);
+                                }}
+                                className="px-3.5 py-1 bg-purple-50/70 border border-purple-200 text-purple-700 hover:bg-purple-600 hover:text-white font-bold text-[11px] rounded-lg transition uppercase tracking-wide shadow-xs active:scale-95 cursor-pointer"
+                            >
+                                Add
+                            </button>
+                        )}
                     </div>
 
                     {variants.length > 1 ? (

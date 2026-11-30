@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { useCart } from '../Context/CartContext';
+import DirectQtyInput from './DirectQtyInput';
 
 export default function CartDrawer() {
     const { auth } = usePage().props;
@@ -13,10 +14,8 @@ export default function CartDrawer() {
         updateQuantity,
     } = useCart();
 
-    const [tip, setTip] = useState(0);
-
     const deliveryCharge = subtotal > 199 || subtotal === 0 ? 0 : 25;
-    const grandTotal = subtotal + deliveryCharge + tip;
+    const grandTotal = subtotal + deliveryCharge;
 
     if (!isCartOpen) return null;
 
@@ -130,7 +129,12 @@ export default function CartDrawer() {
                                                                         >
                                                                             -
                                                                         </button>
-                                                                        <span className="px-2 text-xs font-semibold">{item.quantity}</span>
+                                                                        <DirectQtyInput
+                                                                            quantity={item.quantity}
+                                                                            min={isRetailer && item.min_bulk_qty > 1 ? item.min_bulk_qty : 1}
+                                                                            max={item.stock}
+                                                                            onCommit={(delta) => updateQuantity(item.id, delta)}
+                                                                        />
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => updateQuantity(item.id, 1)}
@@ -144,44 +148,6 @@ export default function CartDrawer() {
                                                         </li>
                                                     ))}
                                                 </ul>
-                                            </div>
-
-                                            {/* Delivery Partner Tip */}
-                                            <div className="bg-white rounded-xl border border-slate-100 p-4">
-                                                <div className="flex items-center justify-between mb-1.5">
-                                                    <h3 className="font-semibold text-slate-900 text-xs flex items-center gap-1.5">
-                                                        <span>Delivery Partner Tip</span>
-                                                        <span className="text-rose-500 text-xs">❤️</span>
-                                                    </h3>
-                                                    {tip > 0 && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => setTip(0)}
-                                                            className="text-[11px] text-purple-600 font-semibold"
-                                                        >
-                                                            Clear
-                                                        </button>
-                                                    )}
-                                                </div>
-                                                <p className="text-[11px] text-slate-400 mb-2.5">
-                                                    The entire tip goes directly to your delivery partner.
-                                                </p>
-                                                <div className="flex gap-2">
-                                                    {[10, 20, 30, 50].map((amount) => (
-                                                        <button
-                                                            key={amount}
-                                                            type="button"
-                                                            onClick={() => setTip(tip === amount ? 0 : amount)}
-                                                            className={`flex-1 py-1.5 rounded-lg text-xs font-medium border transition ${
-                                                                tip === amount
-                                                                    ? 'bg-purple-50 border-purple-300 text-purple-700 font-semibold'
-                                                                    : 'bg-white border-slate-200/80 text-slate-700 hover:border-slate-300'
-                                                            }`}
-                                                        >
-                                                            ₹{amount}
-                                                        </button>
-                                                    ))}
-                                                </div>
                                             </div>
 
                                             {/* Bill Details */}
@@ -207,12 +173,6 @@ export default function CartDrawer() {
                                                             {deliveryCharge === 0 ? 'FREE' : `₹${deliveryCharge}`}
                                                         </span>
                                                     </div>
-                                                    {tip > 0 && (
-                                                        <div className="flex justify-between text-purple-600 font-medium">
-                                                            <span>Delivery Tip</span>
-                                                            <span>₹{tip}</span>
-                                                        </div>
-                                                    )}
                                                     <div className="pt-2.5 flex justify-between text-sm font-bold text-slate-900 border-t border-slate-100 mt-2">
                                                         <span>Grand total</span>
                                                         <span>₹{grandTotal.toLocaleString()}</span>

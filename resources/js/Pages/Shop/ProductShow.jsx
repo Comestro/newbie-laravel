@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import ShopLayout from '../../Layouts/ShopLayout';
 import ProductCard from '../../Components/ProductCard';
+import DirectQtyInput from '../../Components/DirectQtyInput';
 import { useCart } from '../../Context/CartContext';
 import { ArrowRight, CheckCircle2, Clock, Heart } from 'lucide-react';
 
 export default function ProductShow({ product, relatedProducts = [] }) {
     const { auth, wishlistProductIds = [] } = usePage().props;
     const isWishlisted = Array.isArray(wishlistProductIds) && wishlistProductIds.includes(product.id);
-    const { addToCart } = useCart();
+    const { items = [], addToCart, updateQuantity, openCart } = useCart();
     const variants = product.variants || [];
     const firstVariant = variants[0] || {};
 
@@ -185,13 +186,54 @@ export default function ProductShow({ product, relatedProducts = [] }) {
 
                             {(() => {
                                 const minQty = isRetailer ? Math.max(1, parseInt(selectedVariant?.min_bulk_qty, 10) || 1) : 1;
+                                const cartItem = items.find((item) => Number(item.id) === Number(selectedVariantId));
+
+                                if (cartItem) {
+                                    return (
+                                        <div className="mt-6 flex items-center gap-3">
+                                            <div className="flex items-center bg-purple-600 text-white rounded-xl shadow-xs">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => updateQuantity(selectedVariantId, -1)}
+                                                    className="px-4 py-3 text-sm font-bold hover:bg-purple-700 rounded-l-xl transition cursor-pointer"
+                                                    aria-label="Decrease quantity"
+                                                >
+                                                    -
+                                                </button>
+                                                <DirectQtyInput
+                                                    quantity={cartItem.quantity}
+                                                    min={minQty}
+                                                    max={selectedVariant?.stock}
+                                                    onCommit={(delta) => updateQuantity(selectedVariantId, delta)}
+                                                    className="w-14 bg-purple-700/60 text-white text-center text-sm font-bold py-3 border-x border-purple-500/40 focus:outline-none focus:bg-purple-800/70 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => updateQuantity(selectedVariantId, 1)}
+                                                    className="px-4 py-3 text-sm font-bold hover:bg-purple-700 rounded-r-xl transition cursor-pointer"
+                                                    aria-label="Increase quantity"
+                                                >
+                                                    +
+                                                </button>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={openCart}
+                                                className="flex-1 bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 py-3 rounded-xl font-bold text-sm transition cursor-pointer"
+                                            >
+                                                View Cart
+                                            </button>
+                                        </div>
+                                    );
+                                }
+
                                 return (
                                     <button
                                         type="button"
                                         onClick={() => addToCart(selectedVariantId, minQty)}
                                         className="w-full mt-6 bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-xl font-bold text-sm transition shadow-xs cursor-pointer"
                                     >
-                                        Add to Cart {isRetailer && minQty > 1 ? `(${minQty} units) ` : ''}- ₹{(price * minQty).toLocaleString()}
+                                        Add to Cart{isRetailer && minQty > 1 ? ` (${minQty} units)` : ''}
                                     </button>
                                 );
                             })()}
@@ -206,10 +248,6 @@ export default function ProductShow({ product, relatedProducts = [] }) {
                                 <div className="flex items-center gap-1.5">
                                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                                     <span>Authentic Products</span>
-                                </div>
-                                <div className="flex items-center gap-1.5">
-                                    <Clock className="w-4 h-4 text-blue-600" />
-                                    <span>Fast Delivery (30 mins)</span>
                                 </div>
                             </div>
                         </div>
