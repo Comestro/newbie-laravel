@@ -321,9 +321,9 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                 title="Approve Retailer Application"
                 message="Are you sure you want to approve this retailer account? They will be granted retailer pricing and catalog access."
                 confirmText="Approve Application"
-                confirmStyle="bg-emerald-600 hover:bg-emerald-700 text-white"
+                variant="success"
                 onConfirm={executeApprove}
-                onCancel={() => setConfirmApprove(false)}
+                onClose={() => setConfirmApprove(false)}
                 loading={loading}
             />
         </AdminLayout>

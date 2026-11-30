@@ -370,6 +370,7 @@ class RetailerKycOrderTest extends TestCase
 
         $response = $this->actingAs($customer)->post('/apply-to-retailer', [
             'shop_name' => 'Supreme Kirana Store',
+            'phone' => '9876543210',
             'line1' => 'Shop 10, Crystal Palm Market',
             'city' => 'Jaipur',
             'state' => 'Rajasthan',
@@ -414,6 +415,7 @@ class RetailerKycOrderTest extends TestCase
 
         $response = $this->actingAs($customer)->post('/apply-to-retailer', [
             'shop_name' => 'Modern Retail Hub',
+            'phone' => '9876543210',
             'line1' => 'Shop 24, Gold Souk Mall',
             'line2' => 'Near Central Park',
             'city' => 'Jaipur',

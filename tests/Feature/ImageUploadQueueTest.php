@@ -72,6 +72,7 @@ class ImageUploadQueueTest extends TestCase
         // 4. KYC upload dispatches jobs for shop_image, aadhaar_front, aadhaar_back
         $this->actingAs($customer)->post('/apply-to-retailer', [
             'shop_name' => 'Test Mart',
+            'phone' => '9876543210',
             'line1' => 'Main Road',
             'city' => 'Purnia',
             'state' => 'Bihar',

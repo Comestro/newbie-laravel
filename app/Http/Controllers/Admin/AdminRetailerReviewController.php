@@ -5,13 +5,18 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Mail\KycStatusMail;
+use App\Mail\WelcomeMail;
+use App\Models\Address;
 use App\Models\RetailerProfile;
 use App\Models\User;
 use App\Notifications\KycStatusNotification;
+use App\Services\ImageKitService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -141,6 +146,99 @@ class AdminRetailerReviewController extends Controller
         $this->sendKycStatusMail($user, 'REJECTED', $profile?->shop_name, $reason);
 
         return back()->with('success', "Application for {$user->name} was rejected.");
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('Admin/ReviewRetailerCreate');
+    }
+
+    public function store(Request $request, ImageKitService $imageKitService): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|min:2|max:100',
+            'email' => 'required|email|max:255|unique:users,email',
+            'phone' => ['required', 'string', 'regex:/^[6-9]\d{9}$/'],
+            'password' => 'required|string|min:6|max:100',
+            'shop_name' => 'required|string|max:255',
+            'line1' => 'required|string|max:255',
+            'line2' => 'nullable|string|max:255',
+            'city' => 'required|string|max:100',
+            'state' => 'required|string|max:100',
+            'pincode' => 'required|string|size:6',
+            'gst_number' => 'nullable|string|max:20',
+            'aadhaar_card' => 'nullable|string|size:12',
+            'shop_image' => 'nullable|image|max:4096',
+            'aadhaar_front' => 'nullable|image|max:4096',
+            'aadhaar_back' => 'nullable|image|max:4096',
+            'verify_immediately' => 'nullable|boolean',
+        ]);
+
+        $verifyImmediately = (bool) ($validated['verify_immediately'] ?? false);
+
+        $line1 = Str::title(trim($validated['line1']));
+        $line2 = !empty($validated['line2']) ? Str::title(trim($validated['line2'])) : null;
+        $city = Str::title(trim($validated['city']));
+        $state = Str::title(trim($validated['state']));
+        $pincode = trim($validated['pincode']);
+        $shopAddress = $line1 . ($line2 ? ", {$line2}" : '') . ", {$city}, {$state} - {$pincode}";
+
+        [$user, $profile] = DB::transaction(function () use ($validated, $verifyImmediately, $shopAddress, $line1, $line2, $city, $state, $pincode) {
+            $user = User::create([
+                'name' => Str::title(trim($validated['name'])),
+                'email' => trim($validated['email']),
+                'phone' => !empty($validated['phone']) ? trim($validated['phone']) : null,
+                'password' => $validated['password'],
+                'role' => UserRole::RETAILER,
+                'is_active' => true,
+            ]);
+            $user->forceFill(['email_verified_at' => now()])->save();
+
+            $profile = RetailerProfile::create([
+                'user_id' => $user->id,
+                'shop_name' => Str::title(trim($validated['shop_name'])),
+                'shop_address' => $shopAddress,
+                'gst_number' => !empty($validated['gst_number']) ? strtoupper(trim($validated['gst_number'])) : null,
+                'aadhaar_card' => !empty($validated['aadhaar_card']) ? trim($validated['aadhaar_card']) : null,
+                'status' => $verifyImmediately ? 'VERIFIED' : 'PENDING',
+                'approved_at' => $verifyImmediately ? now() : null,
+                'approved_by' => $verifyImmediately ? auth()->id() : null,
+            ]);
+
+            if ($line1 && $city && $state && $pincode) {
+                Address::create([
+                    'user_id' => $user->id,
+                    'label' => 'Shop',
+                    'line1' => $line1,
+                    'line2' => $line2,
+                    'city' => $city,
+                    'state' => $state,
+                    'pincode' => $pincode,
+                    'phone' => $user->phone ?? '9876543210',
+                    'is_default' => true,
+                ]);
+            }
+
+            return [$user, $profile];
+        });
+
+        if ($request->hasFile('shop_image')) {
+            $imageKitService->queueUpload($request->file('shop_image'), RetailerProfile::class, $profile->id, 'shop_image', '/retailer/shops');
+        }
+        if ($request->hasFile('aadhaar_front')) {
+            $imageKitService->queueUpload($request->file('aadhaar_front'), RetailerProfile::class, $profile->id, 'aadhaar_card_front', '/retailer/aadhaar');
+        }
+        if ($request->hasFile('aadhaar_back')) {
+            $imageKitService->queueUpload($request->file('aadhaar_back'), RetailerProfile::class, $profile->id, 'aadhaar_card_back', '/retailer/aadhaar');
+        }
+
+        try {
+            Mail::to($user->email)->queue(new WelcomeMail($user));
+        } catch (\Throwable $e) {
+            Log::warning('Failed to queue welcome email for admin-created retailer: ' . $e->getMessage());
+        }
+
+        return redirect()->route('admin.reviewretailer')->with('success', "Retailer {$user->name} created successfully.");
     }
 
     private function sendKycStatusMail(User $user, string $status, ?string $shopName = null, ?string $rejectionReason = null): void

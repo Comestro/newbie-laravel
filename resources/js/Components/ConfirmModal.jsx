@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Trash2, AlertTriangle, Info, X } from 'lucide-react';
+import { Trash2, AlertTriangle, Info, CheckCircle2, X } from 'lucide-react';
 
 export default function ConfirmModal({
     isOpen = false,
@@ -7,15 +7,18 @@ export default function ConfirmModal({
     message = 'Are you sure you want to proceed?',
     confirmText = 'Delete',
     cancelText = 'Cancel',
-    variant = 'danger', // 'danger' | 'warning' | 'primary'
+    variant = 'danger', // 'danger' | 'warning' | 'primary' | 'success'
     loading = false,
     onConfirm,
     onClose,
+    onCancel,
 }) {
+    const handleClose = onClose || onCancel;
+
     useEffect(() => {
         const handleKeyDown = (e) => {
             if (e.key === 'Escape' && isOpen && !loading) {
-                onClose?.();
+                handleClose?.();
             }
         };
 
@@ -28,28 +31,32 @@ export default function ConfirmModal({
             window.removeEventListener('keydown', handleKeyDown);
             document.body.style.overflow = 'unset';
         };
-    }, [isOpen, loading, onClose]);
+    }, [isOpen, loading, handleClose]);
 
     if (!isOpen) return null;
 
     const isDanger = variant === 'danger';
     const isWarning = variant === 'warning';
+    const isSuccess = variant === 'success';
 
     const getIcon = () => {
         if (isDanger) return <Trash2 className="w-5 h-5" />;
         if (isWarning) return <AlertTriangle className="w-5 h-5" />;
+        if (isSuccess) return <CheckCircle2 className="w-5 h-5" />;
         return <Info className="w-5 h-5" />;
     };
 
     const getIconClasses = () => {
         if (isDanger) return 'bg-rose-50 text-rose-600 border border-rose-100';
         if (isWarning) return 'bg-amber-50 text-amber-600 border border-amber-100';
+        if (isSuccess) return 'bg-emerald-50 text-emerald-600 border border-emerald-100';
         return 'bg-purple-50 text-purple-600 border border-purple-100';
     };
 
     const getConfirmButtonClasses = () => {
         if (isDanger) return 'bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white';
         if (isWarning) return 'bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white';
+        if (isSuccess) return 'bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white';
         return 'bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white';
     };
 
@@ -58,7 +65,7 @@ export default function ConfirmModal({
             {/* Backdrop */}
             <div
                 className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
-                onClick={!loading ? onClose : undefined}
+                onClick={!loading ? handleClose : undefined}
                 aria-hidden="true"
             />
 
@@ -73,7 +80,7 @@ export default function ConfirmModal({
                     {/* Close 'X' Button */}
                     <button
                         type="button"
-                        onClick={onClose}
+                        onClick={handleClose}
                         disabled={loading}
                         className="absolute right-4 top-4 rounded-lg p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition disabled:opacity-50"
                         aria-label="Close"
@@ -105,7 +112,7 @@ export default function ConfirmModal({
                     <div className="mt-6 flex items-center justify-end gap-2.5">
                         <button
                             type="button"
-                            onClick={onClose}
+                            onClick={handleClose}
                             disabled={loading}
                             className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200/80 rounded-xl transition disabled:opacity-50"
                         >

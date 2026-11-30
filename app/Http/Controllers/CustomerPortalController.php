@@ -296,13 +296,14 @@ class CustomerPortalController extends Controller
 
         $validated = $request->validate([
             'shop_name' => 'required|string|max:255',
+            'phone' => ['required', 'string', 'regex:/^[6-9]\d{9}$/'],
             'line1' => 'required|string|max:255',
             'line2' => 'nullable|string|max:255',
             'city' => 'required|string|max:100',
             'state' => 'required|string|max:100',
             'pincode' => 'required|string|size:6',
             'gst_number' => 'required|string|max:20',
-            'shop_image' => 'nullable|image|max:4096',
+            'shop_image' => ($existingProfile?->shop_image ? 'nullable' : 'required') . '|image|max:4096',
             'avatar' => 'nullable|image|max:2048',
             'aadhaar_card' => 'required|string|size:12',
             'aadhaar_front' => ($existingProfile?->aadhaar_card_front ? 'nullable' : 'required') . '|image|max:4096',
@@ -335,6 +336,11 @@ class CustomerPortalController extends Controller
             ['user_id' => $user->id],
             $profileData
         );
+
+        $phone = trim($validated['phone']);
+        if ($user->phone !== $phone) {
+            $user->update(['phone' => $phone]);
+        }
 
         $this->queueKycImage($request, $imageKitService, 'avatar', User::class, $user->id, 'profile_pic', '/retailer/avatars', $user->profile_pic);
         $this->queueKycImage($request, $imageKitService, 'shop_image', RetailerProfile::class, $profile->id, 'shop_image', '/retailer/shops', $existingProfile?->shop_image);
@@ -381,7 +387,7 @@ class CustomerPortalController extends Controller
             'city' => $city,
             'state' => $state,
             'pincode' => $pincode,
-            'phone' => $user->phone ?? '9876543210',
+            'phone' => $phone,
             'is_default' => !$hasOtherDefault,
         ];
 

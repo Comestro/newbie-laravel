@@ -38,11 +38,13 @@ class KycMailTest extends TestCase
         $this->actingAs($applicant)
             ->post('/apply-to-retailer', [
                 'shop_name' => 'Fresh Mart',
+                'phone' => '9876543210',
                 'line1' => '123 Market Road',
                 'city' => 'Mumbai',
                 'state' => 'Maharashtra',
                 'pincode' => '400001',
                 'gst_number' => '27ABCDE1234F1Z5',
+                'shop_image' => UploadedFile::fake()->image('shop.jpg'),
                 'aadhaar_card' => '123456789012',
                 'aadhaar_front' => UploadedFile::fake()->image('front.jpg'),
                 'aadhaar_back' => UploadedFile::fake()->image('back.jpg'),

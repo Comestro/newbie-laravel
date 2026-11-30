@@ -4,7 +4,7 @@ import AdminLayout from '../../Layouts/AdminLayout';
 import ConfirmModal from '../../Components/ConfirmModal';
 import SearchBar from '../../Components/SearchBar';
 import StatusToggle from '../../Components/StatusToggle';
-import { CheckCircle2, Eye } from 'lucide-react';
+import { CheckCircle2, Eye, Plus } from 'lucide-react';
 
 export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
@@ -56,7 +56,19 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
     };
 
     return (
-        <AdminLayout title="Retailer KYC Reviews" subtitle="Verify store credentials and identity documents">
+        <AdminLayout
+            title="Retailer KYC Reviews"
+            subtitle="Verify store credentials and identity documents"
+            action={
+                <Link
+                    href="/admin/review-retailer/create"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl transition shadow-xs"
+                >
+                    <Plus className="w-4 h-4" />
+                    <span>Add Retailer</span>
+                </Link>
+            }
+        >
             <Head title="Retailer KYC - Admin Console" />
 
             <div className="space-y-4">
@@ -215,9 +227,9 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                 title="Approve Retailer Application"
                 message="Are you sure you want to approve this retailer account? They will be granted retailer pricing and catalog access."
                 confirmText="Approve Application"
-                confirmStyle="bg-emerald-600 hover:bg-emerald-700 text-white"
+                variant="success"
                 onConfirm={executeApprove}
-                onCancel={() => setConfirmApprove({ isOpen: false, userId: null, loading: false })}
+                onClose={() => setConfirmApprove({ isOpen: false, userId: null, loading: false })}
                 loading={confirmApprove.loading}
             />
         </AdminLayout>
