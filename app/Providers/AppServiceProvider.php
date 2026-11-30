@@ -41,6 +41,17 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Event::listen(Login::class, function (Login $event) {
+            $sessionWishlistVariants = (array) session()->pull('wishlist_variants', []);
+            if (!empty($sessionWishlistVariants)) {
+                $variants = \App\Models\ProductVariant::whereIn('id', $sessionWishlistVariants)->get();
+                foreach ($variants as $variant) {
+                    $event->user->wishlists()->firstOrCreate([
+                        'product_id' => $variant->product_id,
+                        'product_variant_id' => $variant->id,
+                    ]);
+                }
+            }
+
             $sessionWishlist = (array) session()->pull('wishlist', []);
             foreach ($sessionWishlist as $productId) {
                 $event->user->wishlists()->firstOrCreate([

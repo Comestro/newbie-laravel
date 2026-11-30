@@ -163,6 +163,65 @@ class ShopCartCheckoutTest extends TestCase
         ]);
     }
 
+    public function test_wishlist_toggles_per_variant_independently(): void
+    {
+        $user = User::where('email', 'user@newbie.com')->first();
+        $product = Product::has('variants', '>=', 2)->firstOrFail();
+        $variants = $product->variants()->take(2)->get();
+        $variant1 = $variants[0];
+        $variant2 = $variants[1];
+
+        // Wishlist only variant 1
+        $this->actingAs($user)->post("/wishlist/{$product->id}/toggle", [
+            'variant_id' => $variant1->id,
+        ]);
+
+        $this->assertDatabaseHas('wishlists', [
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+            'product_variant_id' => $variant1->id,
+        ]);
+        $this->assertDatabaseMissing('wishlists', [
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+            'product_variant_id' => $variant2->id,
+        ]);
+
+        // Inertia shares only variant 1 in wishlistVariantIds
+        $this->actingAs($user)->get('/wishlist')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('wishlists', 1)
+                ->where('wishlistVariantIds', [$variant1->id])
+            );
+
+        // Wishlist variant 2 independently
+        $this->actingAs($user)->post("/wishlist/{$product->id}/toggle", [
+            'variant_id' => $variant2->id,
+        ]);
+
+        $this->actingAs($user)->get('/wishlist')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('wishlists', 2)
+                ->where('wishlistVariantIds', [$variant1->id, $variant2->id])
+            );
+
+        // Remove only variant 1; variant 2 stays
+        $this->actingAs($user)->post("/wishlist/{$product->id}/toggle", [
+            'variant_id' => $variant1->id,
+        ]);
+
+        $this->assertDatabaseMissing('wishlists', [
+            'user_id' => $user->id,
+            'product_variant_id' => $variant1->id,
+        ]);
+        $this->assertDatabaseHas('wishlists', [
+            'user_id' => $user->id,
+            'product_variant_id' => $variant2->id,
+        ]);
+    }
+
     public function test_retailer_adds_product_to_cart_enforces_min_bulk_qty_and_bulk_price(): void
     {
         $retailer = User::where('email', 'retailer@newbie.com')->first();

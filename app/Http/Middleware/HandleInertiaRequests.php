@@ -69,6 +69,9 @@ class HandleInertiaRequests extends Middleware
             'wishlistProductIds' => fn () => $request->user()
                 ? $request->user()->wishlists()->pluck('product_id')->toArray()
                 : (array) $request->session()->get('wishlist', []),
+            'wishlistVariantIds' => fn () => $request->user()
+                ? $request->user()->wishlists()->whereNotNull('product_variant_id')->pluck('product_variant_id')->map(fn ($id) => (int) $id)->values()->toArray()
+                : array_values(array_map('intval', (array) $request->session()->get('wishlist_variants', []))),
             'categories' => fn () => \Illuminate\Support\Facades\Schema::hasTable('categories')
                 ? \App\Models\Category::activeOrdered()
                 : [],

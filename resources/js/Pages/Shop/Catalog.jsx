@@ -208,9 +208,6 @@ export default function Catalog({ products, filters = {}, categories = [] }) {
                                 'All Products'
                             )}
                         </h1>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                            Showing {productList.length} of {totalCount} items
-                        </p>
                     </div>
 
                     {/* Products Grid */}

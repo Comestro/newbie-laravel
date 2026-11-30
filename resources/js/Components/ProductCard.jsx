@@ -10,8 +10,7 @@ export default function ProductCard({ product, variant = null, className = '', c
 
     if (!product || !product.id || !variants.length) return null;
 
-    const { auth, wishlistProductIds = [] } = usePage().props;
-    const isWishlisted = Array.isArray(wishlistProductIds) ? wishlistProductIds.includes(product.id) : false;
+    const { auth, wishlistProductIds = [], wishlistVariantIds = [] } = usePage().props;
     const isRetailer = Boolean(auth?.user?.is_retailer);
     const getVariantPrice = (v) => (
         isRetailer && v?.bulk_price !== undefined && v?.bulk_price !== null
@@ -44,12 +43,15 @@ export default function ProductCard({ product, variant = null, className = '', c
     const hasDiscount = Boolean(mrp && mrp > price);
     const discountPercent = hasDiscount ? Math.round(((mrp - price) / mrp) * 100) : 0;
     const isOutOfStock = Number(selectedVariant?.stock ?? 0) <= 0;
+    const isWishlisted = activeVariantId
+        ? Array.isArray(wishlistVariantIds) && wishlistVariantIds.includes(Number(activeVariantId))
+        : Array.isArray(wishlistProductIds) && wishlistProductIds.includes(product.id);
     const cartItem = items.find((item) => Number(item.id) === Number(activeVariantId));
 
     const toggleWishlist = (e) => {
         e.preventDefault();
         e.stopPropagation();
-        router.post(route('wishlist.toggle', product.id), {}, { preserveScroll: true });
+        router.post(route('wishlist.toggle', product.id), { variant_id: activeVariantId }, { preserveScroll: true });
     };
 
     const getCategoryEmoji = (cat) => {

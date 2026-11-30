@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 
 export default function Navbar() {
-    const { auth, wishlistProductIds = [] } = usePage().props;
+    const { auth, wishlistProductIds = [], wishlistVariantIds = [] } = usePage().props;
     const { url } = usePage();
     const { itemCount, openCart } = useCart();
     const getUrlSearch = (pageUrl) => {
@@ -32,7 +32,9 @@ export default function Navbar() {
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef(null);
 
-    const wishlistCount = Array.isArray(wishlistProductIds) ? wishlistProductIds.length : 0;
+    const wishlistCount = Array.isArray(wishlistVariantIds) && wishlistVariantIds.length > 0
+        ? wishlistVariantIds.length
+        : (Array.isArray(wishlistProductIds) ? wishlistProductIds.length : 0);
     const user = auth?.user;
 
     useEffect(() => {

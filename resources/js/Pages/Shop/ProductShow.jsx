@@ -7,14 +7,16 @@ import { useCart } from '../../Context/CartContext';
 import { ArrowRight, CheckCircle2, Clock, Heart } from 'lucide-react';
 
 export default function ProductShow({ product, relatedProducts = [], initialVariantId = null }) {
-    const { auth, wishlistProductIds = [] } = usePage().props;
-    const isWishlisted = Array.isArray(wishlistProductIds) && wishlistProductIds.includes(product.id);
+    const { auth, wishlistProductIds = [], wishlistVariantIds = [] } = usePage().props;
     const { items = [], addToCart, updateQuantity, openCart } = useCart();
     const variants = product.variants || [];
     const defaultVariant = variants.find((v) => Number(v.id) === Number(initialVariantId)) || variants[0] || {};
 
     const [selectedVariantId, setSelectedVariantId] = useState(defaultVariant.id);
     const selectedVariant = variants.find((v) => Number(v.id) === Number(selectedVariantId)) || defaultVariant;
+    const isWishlisted = selectedVariantId
+        ? Array.isArray(wishlistVariantIds) && wishlistVariantIds.includes(Number(selectedVariantId))
+        : Array.isArray(wishlistProductIds) && wishlistProductIds.includes(product.id);
 
     useEffect(() => {
         const nextVariant = variants.find((v) => Number(v.id) === Number(initialVariantId)) || variants[0] || {};
@@ -118,7 +120,7 @@ export default function ProductShow({ product, relatedProducts = [], initialVari
                                 type="button"
                                 onClick={(e) => {
                                     e.preventDefault();
-                                    router.post(`/wishlist/${product.id}/toggle`, {}, { preserveScroll: true });
+                                    router.post(`/wishlist/${product.id}/toggle`, { variant_id: selectedVariantId }, { preserveScroll: true });
                                 }}
                                 className={`absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded-full border flex items-center justify-center transition shadow-xs cursor-pointer ${
                                     isWishlisted

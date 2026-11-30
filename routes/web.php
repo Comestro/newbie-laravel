@@ -167,9 +167,119 @@ Route::middleware(['auth', 'verified', EnsureUserIsRetailer::class])
 
 
 
-    Route::prefix('artisan')->group(function () {
-        Route::get('/', function () {
+    Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
+        ->prefix('artisan')
+        ->group(function () {
+        $artisanCommands = [
+            'migrate' => [
+                'label' => '🚀 php artisan migrate',
+                'command' => 'migrate',
+                'params' => ['--force' => true],
+                'buttonClass' => '',
+                'color' => '#38bdf8',
+                'title' => '🚀 php artisan migrate Output:',
+                'fallback' => 'Migrations ran successfully. Nothing to migrate.',
+            ],
+            'migrate-fresh' => [
+                'label' => '🔄 migrate:fresh',
+                'command' => 'migrate:fresh',
+                'params' => ['--force' => true],
+                'buttonClass' => 'btn-danger',
+                'color' => '#ef4444',
+                'title' => '🔄 php artisan migrate:fresh Output:',
+                'fallback' => 'Database refreshed successfully.',
+                'confirm' => 'WARNING: This will drop ALL database tables and re-run migrations (without seeding). Are you sure?',
+            ],
+            'migrate-fresh-seed' => [
+                'label' => '⚠️ migrate:fresh --seed',
+                'command' => 'migrate:fresh',
+                'params' => ['--seed' => true, '--force' => true],
+                'buttonClass' => 'btn-danger',
+                'color' => '#ef4444',
+                'title' => '⚠️ php artisan migrate:fresh --seed Output:',
+                'fallback' => 'Database refreshed and seeded successfully.',
+                'confirm' => 'WARNING: This will drop ALL database tables and re-seed everything. Are you sure you want to proceed?',
+            ],
+            'db-seed' => [
+                'label' => '🌱 db:seed',
+                'command' => 'db:seed',
+                'params' => ['--force' => true],
+                'buttonClass' => 'btn-success',
+                'color' => '#10b981',
+                'title' => '🌱 php artisan db:seed Output:',
+                'fallback' => 'Database seeded successfully.',
+            ],
+            'optimize-clear' => [
+                'label' => '🧹 optimize:clear',
+                'command' => 'optimize:clear',
+                'params' => [],
+                'buttonClass' => 'btn-warning',
+                'color' => '#f59e0b',
+                'title' => '🧹 php artisan optimize:clear Output:',
+                'fallback' => 'All caches cleared successfully.',
+            ],
+            'cache-clear' => [
+                'label' => '⚡ cache:clear',
+                'command' => 'cache:clear',
+                'params' => [],
+                'buttonClass' => 'btn-warning',
+                'color' => '#f59e0b',
+                'title' => '⚡ php artisan cache:clear Output:',
+                'fallback' => 'Cache cleared successfully.',
+            ],
+            'route-clear' => [
+                'label' => '🛣️ route:clear',
+                'command' => 'route:clear',
+                'params' => [],
+                'buttonClass' => '',
+                'color' => '#38bdf8',
+                'title' => '🛣️ php artisan route:clear Output:',
+                'fallback' => 'Route cache cleared successfully.',
+            ],
+            'config-clear' => [
+                'label' => '⚙️ config:clear',
+                'command' => 'config:clear',
+                'params' => [],
+                'buttonClass' => '',
+                'color' => '#38bdf8',
+                'title' => '⚙️ php artisan config:clear Output:',
+                'fallback' => 'Config cache cleared successfully.',
+            ],
+            'storage-link' => [
+                'label' => '🔗 storage:link',
+                'command' => 'storage:link',
+                'params' => [],
+                'buttonClass' => 'btn-success',
+                'color' => '#10b981',
+                'title' => '🔗 php artisan storage:link Output:',
+                'fallback' => 'Storage link created successfully.',
+            ],
+        ];
+
+        $renderArtisanOutput = function (string $title, string $color, string $output, string $fallback) {
+            return response(
+                '<div style="background:#0f172a;color:#f8fafc;padding:30px;min-height:100vh;font-family:system-ui;">'
+                . '<div style="max-width:700px;margin:0 auto;">'
+                . '<h2 style="color:' . $color . ';">' . e($title) . '</h2>'
+                . '<pre style="background:#1e293b;color:#4ade80;padding:16px;border-radius:8px;border:1px solid #334155;font-family:monospace;white-space:pre-wrap;">' . e($output ?: $fallback) . '</pre>'
+                . '<br><a href="/artisan" style="color:#38bdf8;text-decoration:none;font-weight:bold;">← Back to Artisan Tools</a>'
+                . '</div></div>'
+            );
+        };
+
+        Route::get('/', function () use ($artisanCommands) {
             $csrf = e(csrf_token());
+            $buttons = '';
+
+            foreach ($artisanCommands as $slug => $cfg) {
+                $onsubmit = isset($cfg['confirm']) ? ' onsubmit="return confirm(\'' . e($cfg['confirm']) . '\')"' : '';
+                $cls = trim('btn ' . ($cfg['buttonClass'] ?? ''));
+                $buttons .= '<form method="POST" action="/artisan/' . e($slug) . '"' . $onsubmit . '>'
+                    . '<input type="hidden" name="_token" value="' . $csrf . '">'
+                    . '<button type="submit" class="' . $cls . '">' . e($cfg['label']) . '</button>'
+                    . '</form>';
+            }
+
             $html = <<<HTML
 <!DOCTYPE html>
 <html lang="en">
@@ -199,16 +309,7 @@ Route::middleware(['auth', 'verified', EnsureUserIsRetailer::class])
     <div class="container">
         <h1>🛠️ Newbie Service - Artisan Utilities</h1>
         <p>Click any action below to safely execute the Artisan command directly from the browser.</p>
-        <div class="btn-grid">
-            <form method="POST" action="/artisan/migrate"><input type="hidden" name="_token" value="{$csrf}"><button type="submit" class="btn">🚀 php artisan migrate</button></form>
-            <form method="POST" action="/artisan/migrate-fresh" onsubmit="return confirm('WARNING: This will drop ALL database tables and re-run migrations (without seeding). Are you sure?')"><input type="hidden" name="_token" value="{$csrf}"><button type="submit" class="btn btn-danger">🔄 migrate:fresh</button></form>
-            <form method="POST" action="/artisan/migrate-fresh-seed" onsubmit="return confirm('WARNING: This will drop ALL database tables and re-seed everything. Are you sure you want to proceed?')"><input type="hidden" name="_token" value="{$csrf}"><button type="submit" class="btn btn-danger">⚠️ migrate:fresh --seed</button></form>
-            <form method="POST" action="/artisan/optimize-clear"><input type="hidden" name="_token" value="{$csrf}"><button type="submit" class="btn btn-warning">🧹 optimize:clear</button></form>
-            <form method="POST" action="/artisan/cache-clear"><input type="hidden" name="_token" value="{$csrf}"><button type="submit" class="btn btn-warning">⚡ cache:clear</button></form>
-            <form method="POST" action="/artisan/route-clear"><input type="hidden" name="_token" value="{$csrf}"><button type="submit" class="btn">🛣️ route:clear</button></form>
-            <form method="POST" action="/artisan/config-clear"><input type="hidden" name="_token" value="{$csrf}"><button type="submit" class="btn">⚙️ config:clear</button></form>
-            <form method="POST" action="/artisan/storage-link"><input type="hidden" name="_token" value="{$csrf}"><button type="submit" class="btn btn-success">🔗 storage:link</button></form>
-        </div>
+        <div class="btn-grid">{$buttons}</div>
         <div class="footer">Newbie Service Environment (Admin Only)</div>
     </div>
 </body>
@@ -218,76 +319,11 @@ HTML;
             return response($html)->header('Content-Type', 'text/html');
         });
 
-        $cleanupStaleMigrations = function (): void {
-            $staleFiles = [
-                'migrations/2025_09_22_145432_add_two_factor_columns_to_users_table.php',
-                'migrations/2026_01_17_174652_add_columns_to_users_table.php',
-            ];
-            foreach ($staleFiles as $file) {
-                $path = database_path($file);
-                if (file_exists($path)) {
-                    @unlink($path);
-                }
-            }
-        };
+        foreach ($artisanCommands as $slug => $cfg) {
+            Route::post("/{$slug}", function () use ($cfg, $renderArtisanOutput) {
+                Artisan::call($cfg['command'], $cfg['params']);
 
-        $renderArtisanOutput = function (string $title, string $color, string $output, string $fallback) {
-            return response('<div style="background:#0f172a;color:#f8fafc;padding:30px;min-height:100vh;font-family:system-ui;"><div style="max-width:700px;margin:0 auto;"><h2 style="color:'.$color.';">'.$title.'</h2><pre style="background:#1e293b;color:#4ade80;padding:16px;border-radius:8px;border:1px solid #334155;font-family:monospace;white-space:pre-wrap;">'.e($output ?: $fallback).'</pre><br><a href="/artisan" style="color:#38bdf8;text-decoration:none;font-weight:bold;">← Back to Artisan Tools</a></div></div>');
-        };
-
-        Route::post('/migrate', function () use ($cleanupStaleMigrations, $renderArtisanOutput) {
-            $cleanupStaleMigrations();
-            Artisan::call('migrate', ['--force' => true]);
-
-            return $renderArtisanOutput('🚀 php artisan migrate Output:', '#38bdf8', Artisan::output(), 'Migrations ran successfully. Nothing to migrate.');
-        });
-
-        Route::post('/migrate-fresh', function () use ($cleanupStaleMigrations, $renderArtisanOutput) {
-            $cleanupStaleMigrations();
-            Artisan::call('migrate:fresh', ['--force' => true]);
-
-            return $renderArtisanOutput('🔄 php artisan migrate:fresh Output:', '#ef4444', Artisan::output(), 'Database refreshed successfully.');
-        });
-
-        Route::post('/migrate-fresh-seed', function () use ($cleanupStaleMigrations, $renderArtisanOutput) {
-            $cleanupStaleMigrations();
-            Artisan::call('migrate:fresh', ['--seed' => true, '--force' => true]);
-
-            return $renderArtisanOutput('⚠️ php artisan migrate:fresh --seed Output:', '#ef4444', Artisan::output(), 'Database refreshed and seeded successfully.');
-        });
-
-        Route::post('/optimize-clear', function () {
-            Artisan::call('optimize:clear');
-            $output = Artisan::output();
-
-            return response('<div style="background:#0f172a;color:#f8fafc;padding:30px;min-height:100vh;font-family:system-ui;"><div style="max-width:700px;margin:0 auto;"><h2 style="color:#f59e0b;">🧹 php artisan optimize:clear Output:</h2><pre style="background:#1e293b;color:#4ade80;padding:16px;border-radius:8px;border:1px solid #334155;font-family:monospace;white-space:pre-wrap;">'.e($output ?: 'All caches cleared successfully.').'</pre><br><a href="/artisan" style="color:#38bdf8;text-decoration:none;font-weight:bold;">← Back to Artisan Tools</a></div></div>');
-        });
-
-        Route::post('/cache-clear', function () {
-            Artisan::call('cache:clear');
-            $output = Artisan::output();
-
-            return response('<div style="background:#0f172a;color:#f8fafc;padding:30px;min-height:100vh;font-family:system-ui;"><div style="max-width:700px;margin:0 auto;"><h2 style="color:#f59e0b;">⚡ php artisan cache:clear Output:</h2><pre style="background:#1e293b;color:#4ade80;padding:16px;border-radius:8px;border:1px solid #334155;font-family:monospace;white-space:pre-wrap;">'.e($output ?: 'Cache cleared successfully.').'</pre><br><a href="/artisan" style="color:#38bdf8;text-decoration:none;font-weight:bold;">← Back to Artisan Tools</a></div></div>');
-        });
-
-        Route::post('/route-clear', function () {
-            Artisan::call('route:clear');
-            $output = Artisan::output();
-
-            return response('<div style="background:#0f172a;color:#f8fafc;padding:30px;min-height:100vh;font-family:system-ui;"><div style="max-width:700px;margin:0 auto;"><h2 style="color:#38bdf8;">🛣️ php artisan route:clear Output:</h2><pre style="background:#1e293b;color:#4ade80;padding:16px;border-radius:8px;border:1px solid #334155;font-family:monospace;white-space:pre-wrap;">'.e($output ?: 'Route cache cleared successfully.').'</pre><br><a href="/artisan" style="color:#38bdf8;text-decoration:none;font-weight:bold;">← Back to Artisan Tools</a></div></div>');
-        });
-
-        Route::post('/config-clear', function () {
-            Artisan::call('config:clear');
-            $output = Artisan::output();
-
-            return response('<div style="background:#0f172a;color:#f8fafc;padding:30px;min-height:100vh;font-family:system-ui;"><div style="max-width:700px;margin:0 auto;"><h2 style="color:#38bdf8;">⚙️ php artisan config:clear Output:</h2><pre style="background:#1e293b;color:#4ade80;padding:16px;border-radius:8px;border:1px solid #334155;font-family:monospace;white-space:pre-wrap;">'.e($output ?: 'Config cache cleared successfully.').'</pre><br><a href="/artisan" style="color:#38bdf8;text-decoration:none;font-weight:bold;">← Back to Artisan Tools</a></div></div>');
-        });
-
-        Route::post('/storage-link', function () {
-            Artisan::call('storage:link');
-            $output = Artisan::output();
-
-            return response('<div style="background:#0f172a;color:#f8fafc;padding:30px;min-height:100vh;font-family:system-ui;"><div style="max-width:700px;margin:0 auto;"><h2 style="color:#10b981;">🔗 php artisan storage:link Output:</h2><pre style="background:#1e293b;color:#4ade80;padding:16px;border-radius:8px;border:1px solid #334155;font-family:monospace;white-space:pre-wrap;">'.e($output ?: 'Storage link created successfully.').'</pre><br><a href="/artisan" style="color:#38bdf8;text-decoration:none;font-weight:bold;">← Back to Artisan Tools</a></div></div>');
-        });
+                return $renderArtisanOutput($cfg['title'], $cfg['color'], Artisan::output(), $cfg['fallback']);
+            });
+        }
     });

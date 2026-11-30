@@ -25,10 +25,20 @@ export default function WishlistGrid({ wishlist = [] }) {
     return (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
             {wishlist.map((item) => {
+                if (item?.variant && item?.product) {
+                    return (
+                        <ProductCard
+                            key={`${item.id}-${item.variant.id}`}
+                            product={item.product}
+                            variant={item.variant}
+                        />
+                    );
+                }
+
                 const product = item?.product || item;
                 if (!product?.id) return null;
 
-                return <ProductCard key={product.id} product={product} />;
+                return <ProductCard key={item?.id || product.id} product={product} />;
             })}
         </div>
     );

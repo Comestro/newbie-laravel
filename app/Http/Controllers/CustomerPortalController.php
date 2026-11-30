@@ -244,13 +244,18 @@ class CustomerPortalController extends Controller
 
     public function wishlist(): Response
     {
-        $wishlists = Product::whereIn('id', Auth::user()->wishlists()->pluck('product_id'))
-            ->where('status', 'active')
+        $wishlists = Auth::user()->wishlists()
             ->with([
-                'category',
-                'variants' => fn($q) => $q->where('status', 'active')->orderBy('retail_price')
+                'product' => fn ($q) => $q->where('status', 'active')->with([
+                    'category',
+                    'variants' => fn ($vq) => $vq->where('status', 'active')->orderBy('retail_price'),
+                ]),
+                'variant' => fn ($q) => $q->where('status', 'active'),
             ])
-            ->get();
+            ->latest()
+            ->get()
+            ->filter(fn ($w) => $w->product !== null && ($w->product_variant_id === null || $w->variant !== null))
+            ->values();
 
         return Inertia::render('Customer/Wishlist', [
             'wishlists' => $wishlists,
