@@ -138,14 +138,17 @@ export default function Home({ groupedProducts = {}, categories = [], banners = 
 
                             {/* Horizontal Scroll */}
                             <div className="flex overflow-x-auto pb-1 -mx-3 px-3 sm:-mx-4 sm:px-4 space-x-2.5 sm:space-x-3.5 scrollbar-none">
-                                {products.map((product) => (
-                                    <ProductCard
-                                        key={product.id}
-                                        product={product}
-                                        categoryName={category}
-                                        className="min-w-[162px] w-[162px] sm:min-w-48 sm:w-[195px] shrink-0"
-                                    />
-                                ))}
+                                {products.flatMap((product) =>
+                                    (product.variants || []).map((variant) => (
+                                        <ProductCard
+                                            key={`${product.id}-${variant.id}`}
+                                            product={product}
+                                            variant={variant}
+                                            categoryName={category}
+                                            className="min-w-[162px] w-[162px] sm:min-w-48 sm:w-[195px] shrink-0"
+                                        />
+                                    ))
+                                )}
                             </div>
                         </div>
                     ))}

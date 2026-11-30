@@ -1,5 +1,5 @@
-import React from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Head, router } from '@inertiajs/react';
 import ShopLayout from '../../Layouts/ShopLayout';
 import ProductCard from '../../Components/ProductCard';
 import CategoryIcon from '../../Components/CategoryIcon';
@@ -14,7 +14,74 @@ export default function Catalog({ products, filters = {}, categories = [] }) {
         }, { preserveState: false });
     };
 
-    const productList = products?.data || (Array.isArray(products) ? products : []);
+    const initialList = products?.data || (Array.isArray(products) ? products : []);
+    const [productList, setProductList] = useState(initialList);
+    const [nextPageUrl, setNextPageUrl] = useState(products?.next_page_url || null);
+    const [totalCount, setTotalCount] = useState(products?.total ?? initialList.length);
+    const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+    const loadMoreRef = useRef(null);
+    const loadingRef = useRef(false);
+
+    useEffect(() => {
+        const list = products?.data || (Array.isArray(products) ? products : []);
+        setProductList(list);
+        setNextPageUrl(products?.next_page_url || null);
+        setTotalCount(products?.total ?? list.length);
+        loadingRef.current = false;
+        setIsLoadingMore(false);
+    }, [products]);
+
+    const fetchNextPage = useCallback(async () => {
+        if (!nextPageUrl || loadingRef.current) return;
+        loadingRef.current = true;
+        setIsLoadingMore(true);
+
+        try {
+            const url = new URL(nextPageUrl, window.location.origin);
+            url.searchParams.set('load_more', '1');
+            const response = await fetch(url.toString(), {
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            if (!response.ok) return;
+            const data = await response.json();
+            const incoming = Array.isArray(data?.data) ? data.data : [];
+
+            setProductList((prev) => {
+                const seen = new Set(prev.map((item) => item.id));
+                const uniqueIncoming = incoming.filter((item) => !seen.has(item.id));
+                return [...prev, ...uniqueIncoming];
+            });
+            setNextPageUrl(data?.next_page_url || null);
+            if (typeof data?.total === 'number') {
+                setTotalCount(data.total);
+            }
+        } finally {
+            loadingRef.current = false;
+            setIsLoadingMore(false);
+        }
+    }, [nextPageUrl]);
+
+    useEffect(() => {
+        const target = loadMoreRef.current;
+        if (!target || !nextPageUrl) return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0]?.isIntersecting) {
+                    fetchNextPage();
+                }
+            },
+            { rootMargin: '250px' }
+        );
+
+        observer.observe(target);
+        return () => observer.disconnect();
+    }, [nextPageUrl, fetchNextPage]);
 
     return (
         <ShopLayout>
@@ -125,7 +192,7 @@ export default function Catalog({ products, filters = {}, categories = [] }) {
                             )}
                         </h1>
                         <p className="text-xs text-slate-500 mt-0.5">
-                            Showing {productList.length} items
+                            Showing {productList.length} of {totalCount} items
                         </p>
                     </div>
 
@@ -137,27 +204,31 @@ export default function Catalog({ products, filters = {}, categories = [] }) {
                         </div>
                     ) : (
                         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
-                            {productList.map((product) => (
-                                <ProductCard key={product.id} product={product} />
+                            {productList.map((item) => (
+                                item?.product ? (
+                                    <ProductCard
+                                        key={item.id}
+                                        product={item.product}
+                                        variant={item}
+                                    />
+                                ) : (
+                                    <ProductCard key={item.id} product={item} />
+                                )
                             ))}
                         </div>
                     )}
 
-                    {/* Pagination */}
-                    {products?.links && products.links.length > 3 && (
-                        <div className="mt-8 flex flex-wrap justify-center gap-1">
-                            {products.links.map((link, i) => (
-                                <Link
-                                    key={i}
-                                    href={link.url || '#'}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
-                                    className={`px-3 py-1 text-xs font-semibold rounded-lg border ${
-                                        link.active
-                                            ? 'bg-purple-600 text-white border-purple-600'
-                                            : 'bg-white text-slate-700 hover:bg-slate-50 border-slate-200'
-                                    } ${!link.url ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                />
-                            ))}
+                    {/* Infinite Scroll Sentinel */}
+                    {nextPageUrl && (
+                        <div ref={loadMoreRef} className="mt-8 flex justify-center py-4">
+                            {isLoadingMore ? (
+                                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-600 shadow-xs">
+                                    <span className="w-3.5 h-3.5 border-2 border-purple-600 border-t-transparent rounded-full animate-spin" />
+                                    <span>Loading more items...</span>
+                                </div>
+                            ) : (
+                                <span className="text-xs text-slate-400">Scroll for more</span>
+                            )}
                         </div>
                     )}
                 </div>

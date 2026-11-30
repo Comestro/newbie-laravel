@@ -7,6 +7,7 @@ use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\RetailerProfile;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -71,51 +72,40 @@ class ShopController extends Controller
         ]);
     }
 
-    public function catalog(Request $request): Response
+    public function catalog(Request $request): Response|\Illuminate\Http\JsonResponse
     {
         $category = $request->query('category');
         $search = $request->query('search');
         $sort = $request->query('sort', 'newest');
 
-        $query = Product::query()
+        $query = ProductVariant::query()
             ->where('status', 'active')
-            ->whereHas('variants', fn($q) => $q->where('status', 'active'))
-            ->with([
-                'category',
-                'variants' => fn($q) => $q->where('status', 'active')->orderBy('retail_price')
-            ])
-            ->when($category, fn($q) => $q->whereIn('category_id', Category::matchingIdsForFilter((string) $category)))
+            ->whereHas('product', function ($q) use ($category) {
+                $q->where('status', 'active')
+                    ->when($category, fn($pq) => $pq->whereIn('category_id', Category::matchingIdsForFilter((string) $category)));
+            })
             ->when($search, function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
-                    $sub->where('name', 'like', '%' . $search . '%')
-                        ->orWhere('brand', 'like', '%' . $search . '%')
-                        ->orWhere('description', 'like', '%' . $search . '%');
+                    $sub->where('unit_size', 'like', '%' . $search . '%')
+                        ->orWhere('sku', 'like', '%' . $search . '%')
+                        ->orWhereHas('product', function ($pq) use ($search) {
+                            $pq->where('name', 'like', '%' . $search . '%')
+                                ->orWhere('brand', 'like', '%' . $search . '%')
+                                ->orWhere('description', 'like', '%' . $search . '%');
+                        });
                 });
-            });
+            })
+            ->with(['product.category']);
 
         switch ($sort) {
             case 'price_low':
-                $query->orderBy(
-                    \App\Models\ProductVariant::select('retail_price')
-                        ->whereColumn('product_variants.product_id', 'products.id')
-                        ->where('status', 'active')
-                        ->orderBy('retail_price', 'asc')
-                        ->limit(1),
-                    'asc'
-                );
+                $query->orderBy('retail_price', 'asc');
                 break;
             case 'price_high':
-                $query->orderBy(
-                    \App\Models\ProductVariant::select('retail_price')
-                        ->whereColumn('product_variants.product_id', 'products.id')
-                        ->where('status', 'active')
-                        ->orderBy('retail_price', 'desc')
-                        ->limit(1),
-                    'desc'
-                );
+                $query->orderBy('retail_price', 'desc');
                 break;
             case 'popular':
-                $query->withCount('variants')->orderByDesc('variants_count');
+                $query->orderByDesc('is_default')->latest();
                 break;
             case 'newest':
             default:
@@ -123,7 +113,11 @@ class ShopController extends Controller
                 break;
         }
 
-        $products = $query->paginate(12)->withQueryString();
+        $products = $query->paginate(8)->withQueryString();
+
+        if (!$request->header('X-Inertia') && ($request->wantsJson() || $request->boolean('load_more'))) {
+            return response()->json($products);
+        }
 
         $categories = Category::activeOrdered();
 
@@ -138,7 +132,7 @@ class ShopController extends Controller
         ]);
     }
 
-    public function show(Product $product): Response
+    public function show(Request $request, Product $product): Response
     {
         abort_unless($product->status === 'active', 404);
 
@@ -163,9 +157,12 @@ class ShopController extends Controller
             ->take(4)
             ->get();
 
+        $initialVariantId = $request->query('variant') ? (int) $request->query('variant') : null;
+
         return Inertia::render('Shop/ProductShow', [
             'product' => $product,
             'relatedProducts' => $relatedProducts,
+            'initialVariantId' => $initialVariantId,
         ]);
     }
 

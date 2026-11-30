@@ -4,8 +4,11 @@ import { useCart } from '../Context/CartContext';
 import DirectQtyInput from './DirectQtyInput';
 import { Heart } from 'lucide-react';
 
-export default function ProductCard({ product, className = '', categoryName = '' }) {
-    if (!product || !product.id || !product.variants?.length) return null;
+export default function ProductCard({ product, variant = null, className = '', categoryName = '' }) {
+    const isStandaloneVariant = Boolean(variant && variant.id);
+    const variants = isStandaloneVariant ? [variant] : (product?.variants || []);
+
+    if (!product || !product.id || !variants.length) return null;
 
     const { auth, wishlistProductIds = [] } = usePage().props;
     const isWishlisted = Array.isArray(wishlistProductIds) ? wishlistProductIds.includes(product.id) : false;
@@ -17,29 +20,30 @@ export default function ProductCard({ product, className = '', categoryName = ''
     );
 
     const { items = [], addToCart, updateQuantity } = useCart();
-    const variants = product.variants || [];
     const firstVariant = variants.find((v) => v.is_default) || variants[0] || {};
 
     const [selectedVariantId, setSelectedVariantId] = useState(firstVariant.id);
-    const [selectedVariant, setSelectedVariant] = useState(firstVariant);
-    const [price, setPrice] = useState(getVariantPrice(firstVariant));
-    const [unit, setUnit] = useState(firstVariant.unit_size || '');
-    const [image, setImage] = useState(firstVariant.image_url || '');
+    const [imageError, setImageError] = useState(false);
+
+    const selectedVariant = isStandaloneVariant
+        ? variant
+        : (variants.find((v) => Number(v.id) === Number(selectedVariantId)) || firstVariant);
+    const activeVariantId = selectedVariant.id;
+    const price = getVariantPrice(selectedVariant);
+    const image = !imageError ? (selectedVariant.image_url || '') : '';
+    const productHref = isStandaloneVariant
+        ? route('product.show', { product: product.slug || product.id, variant: activeVariantId })
+        : route('product.show', product.slug || product.id);
 
     const handleSelectVariant = (v) => {
         setSelectedVariantId(v.id);
-        setSelectedVariant(v);
-        setPrice(getVariantPrice(v));
-        setUnit(v.unit_size);
-        if (v.image_url) {
-            setImage(v.image_url);
-        }
+        setImageError(false);
     };
 
     const mrp = selectedVariant?.mrp ? Number(selectedVariant.mrp) : null;
     const hasDiscount = Boolean(mrp && mrp > price);
     const discountPercent = hasDiscount ? Math.round(((mrp - price) / mrp) * 100) : 0;
-    const cartItem = items.find((item) => Number(item.id) === Number(selectedVariantId));
+    const cartItem = items.find((item) => Number(item.id) === Number(activeVariantId));
 
     const toggleWishlist = (e) => {
         e.preventDefault();
@@ -82,15 +86,17 @@ export default function ProductCard({ product, className = '', categoryName = ''
 
             {/* Image Area */}
             <Link
-                href={route('product.show', product.slug || product.id)}
+                href={productHref}
                 className="h-40 w-full flex items-center justify-center relative bg-slate-50 overflow-hidden"
             >
                 {image ? (
                     <img
                         src={image}
                         alt={product.name}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-contain p-2 transition duration-300 group-hover:scale-105"
-                        onError={() => setImage('')}
+                        onError={() => setImageError(true)}
                     />
                 ) : (
                     <span className="text-4xl filter grayscale opacity-60 transition duration-300 group-hover:scale-110">
@@ -107,7 +113,7 @@ export default function ProductCard({ product, className = '', categoryName = ''
                     </span>
                 )}
                 <Link
-                    href={route('product.show', product.slug || product.id)}
+                    href={productHref}
                     className="block group-hover:text-purple-600 transition-colors"
                 >
                     <h3 className="text-xs font-bold text-slate-900 leading-snug mb-2 line-clamp-2 min-h-[2.4em]">
@@ -134,7 +140,7 @@ export default function ProductCard({ product, className = '', categoryName = ''
                             <div className="bg-purple-600 text-white rounded-lg flex items-center shadow-xs">
                                 <button
                                     type="button"
-                                    onClick={() => updateQuantity(selectedVariantId, -1)}
+                                    onClick={() => updateQuantity(activeVariantId, -1)}
                                     className="px-2 py-1 text-[11px] font-bold hover:bg-purple-700 rounded-l-lg transition cursor-pointer"
                                     aria-label="Decrease quantity"
                                 >
@@ -144,12 +150,12 @@ export default function ProductCard({ product, className = '', categoryName = ''
                                     quantity={cartItem.quantity}
                                     min={isRetailer && selectedVariant?.min_bulk_qty > 1 ? selectedVariant.min_bulk_qty : 1}
                                     max={selectedVariant?.stock}
-                                    onCommit={(delta) => updateQuantity(selectedVariantId, delta)}
+                                    onCommit={(delta) => updateQuantity(activeVariantId, delta)}
                                     className="w-9 bg-purple-700/60 text-white text-center text-[11px] font-bold py-1 border-x border-purple-500/40 focus:outline-none focus:bg-purple-800/70 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                 />
                                 <button
                                     type="button"
-                                    onClick={() => updateQuantity(selectedVariantId, 1)}
+                                    onClick={() => updateQuantity(activeVariantId, 1)}
                                     className="px-2 py-1 text-[11px] font-bold hover:bg-purple-700 rounded-r-lg transition cursor-pointer"
                                     aria-label="Increase quantity"
                                 >
@@ -161,7 +167,7 @@ export default function ProductCard({ product, className = '', categoryName = ''
                                 type="button"
                                 onClick={() => {
                                     const minQty = isRetailer ? Math.max(1, parseInt(selectedVariant.min_bulk_qty, 10) || 1) : 1;
-                                    addToCart(selectedVariantId, minQty);
+                                    addToCart(activeVariantId, minQty);
                                 }}
                                 className="px-3.5 py-1 bg-purple-50/70 border border-purple-200 text-purple-700 hover:bg-purple-600 hover:text-white font-bold text-[11px] rounded-lg transition uppercase tracking-wide shadow-xs active:scale-95 cursor-pointer"
                             >
@@ -170,27 +176,27 @@ export default function ProductCard({ product, className = '', categoryName = ''
                         )}
                     </div>
 
-                    {variants.length > 1 ? (
+                    {!isStandaloneVariant && variants.length > 1 ? (
                         <div className="flex gap-1 mt-2 overflow-x-auto scrollbar-none py-0.5">
-                            {variants.map((variant) => (
+                            {variants.map((v) => (
                                 <button
-                                    key={variant.id}
+                                    key={v.id}
                                     type="button"
-                                    onClick={() => handleSelectVariant(variant)}
+                                    onClick={() => handleSelectVariant(v)}
                                     className={`px-1.5 py-0.5 rounded text-[9px] font-semibold whitespace-nowrap transition cursor-pointer border ${
-                                        selectedVariantId === variant.id
+                                        activeVariantId === v.id
                                             ? 'bg-purple-50 border-purple-300 text-purple-700'
                                             : 'bg-slate-50 border-slate-100 text-slate-500 hover:border-slate-200'
                                     }`}
                                 >
-                                    {variant.unit_size}
+                                    {v.unit_size}
                                 </button>
                             ))}
                         </div>
-                    ) : firstVariant.unit_size ? (
+                    ) : selectedVariant.unit_size ? (
                         <div className="mt-2 h-5 flex items-center">
                             <span className="text-[10px] font-medium bg-slate-50 border border-slate-100 text-slate-500 px-1.5 py-0.2 rounded">
-                                {firstVariant.unit_size}
+                                {selectedVariant.unit_size}
                             </span>
                         </div>
                     ) : null}

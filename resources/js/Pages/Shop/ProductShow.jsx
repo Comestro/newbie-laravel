@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import ShopLayout from '../../Layouts/ShopLayout';
 import ProductCard from '../../Components/ProductCard';
@@ -6,15 +6,21 @@ import DirectQtyInput from '../../Components/DirectQtyInput';
 import { useCart } from '../../Context/CartContext';
 import { ArrowRight, CheckCircle2, Clock, Heart } from 'lucide-react';
 
-export default function ProductShow({ product, relatedProducts = [] }) {
+export default function ProductShow({ product, relatedProducts = [], initialVariantId = null }) {
     const { auth, wishlistProductIds = [] } = usePage().props;
     const isWishlisted = Array.isArray(wishlistProductIds) && wishlistProductIds.includes(product.id);
     const { items = [], addToCart, updateQuantity, openCart } = useCart();
     const variants = product.variants || [];
-    const firstVariant = variants[0] || {};
+    const defaultVariant = variants.find((v) => Number(v.id) === Number(initialVariantId)) || variants[0] || {};
 
-    const [selectedVariantId, setSelectedVariantId] = useState(firstVariant.id);
-    const selectedVariant = variants.find((v) => v.id === selectedVariantId) || firstVariant;
+    const [selectedVariantId, setSelectedVariantId] = useState(defaultVariant.id);
+    const selectedVariant = variants.find((v) => Number(v.id) === Number(selectedVariantId)) || defaultVariant;
+
+    useEffect(() => {
+        const nextVariant = variants.find((v) => Number(v.id) === Number(initialVariantId)) || variants[0] || {};
+        setSelectedVariantId(nextVariant.id);
+        setActiveImageIndex(0);
+    }, [product.id, initialVariantId]);
 
     const variantImagesList = (selectedVariant?.images && selectedVariant.images.length > 0)
         ? selectedVariant.images
@@ -302,13 +308,16 @@ export default function ProductShow({ product, relatedProducts = [] }) {
                         </div>
 
                         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-                            {relatedProducts.map((related) => (
-                                <ProductCard
-                                    key={related.id}
-                                    product={related}
-                                    categoryName={related.category?.name || product.category?.name}
-                                />
-                            ))}
+                            {relatedProducts.flatMap((related) =>
+                                (related.variants || []).map((variant) => (
+                                    <ProductCard
+                                        key={`${related.id}-${variant.id}`}
+                                        product={related}
+                                        variant={variant}
+                                        categoryName={related.category?.name || product.category?.name}
+                                    />
+                                ))
+                            )}
                         </div>
                     </div>
                 )}

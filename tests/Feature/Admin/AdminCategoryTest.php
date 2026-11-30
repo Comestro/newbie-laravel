@@ -193,7 +193,7 @@ class AdminCategoryTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->has('products.data', 1)
-                ->where('products.data.0.name', 'Mango Juice')
+                ->where('products.data.0.product.name', 'Mango Juice')
             );
     }
 
@@ -252,7 +252,7 @@ class AdminCategoryTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->has('products.data', 1)
-                ->where('products.data.0.name', 'Deep Nested Item')
+                ->where('products.data.0.product.name', 'Deep Nested Item')
             );
     }
 
