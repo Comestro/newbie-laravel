@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Head, Link } from '@inertiajs/react';
 import ShopLayout from '../../Layouts/ShopLayout';
 import ProductCard from '../../Components/ProductCard';
 import CategoryIcon from '../../Components/CategoryIcon';
 import { resolveImageUrl } from '../../utils/media';
+import { CheckCircle2, MapPin, Phone, Store, User, X } from 'lucide-react';
 
-export default function Home({ groupedProducts = {}, categories = [], banners = [] }) {
+export default function Home({ groupedProducts = {}, categories = [], banners = [], registeredShops = [] }) {
+    const [selectedShop, setSelectedShop] = useState(null);
     const getCategorySlug = (cat, productsList = []) => {
         const firstSlug = productsList[0]?.category?.slug;
         if (firstSlug) return firstSlug;
@@ -147,7 +150,132 @@ export default function Home({ groupedProducts = {}, categories = [], banners = 
                         </div>
                     ))}
                 </div>
+
+                {/* Registered Partner Shops */}
+                {registeredShops.length > 0 && (
+                    <div className="pt-2">
+                        <div className="flex items-center justify-between mb-2.5 sm:mb-3.5">
+                            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <Store className="w-4 h-4 text-purple-600" />
+                                <span>Registered Partner Shops</span>
+                            </h2>
+                            <span className="text-[11px] font-semibold text-slate-400">
+                                Click a shop to view details
+                            </span>
+                        </div>
+
+                        <div className="flex overflow-x-auto pb-2 -mx-3 px-3 sm:-mx-4 sm:px-4 space-x-3 sm:space-x-4 scrollbar-none">
+                            {registeredShops.map((shop) => {
+                                const imgUrl = resolveImageUrl(shop.shop_image);
+                                return (
+                                    <button
+                                        key={shop.id}
+                                        type="button"
+                                        onClick={() => setSelectedShop(shop)}
+                                        className="min-w-[220px] w-[220px] sm:min-w-[260px] sm:w-[260px] shrink-0 bg-white rounded-2xl border border-slate-100 hover:border-purple-200 shadow-xs overflow-hidden text-left transition group cursor-pointer"
+                                    >
+                                        <div className="h-36 sm:h-40 w-full bg-slate-100 relative overflow-hidden flex items-center justify-center">
+                                            {imgUrl ? (
+                                                <img
+                                                    src={imgUrl}
+                                                    alt={shop.shop_name}
+                                                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                                                />
+                                            ) : (
+                                                <Store className="w-8 h-8 text-slate-300" />
+                                            )}
+                                            <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50/95 text-emerald-700 border border-emerald-200">
+                                                <CheckCircle2 className="w-2.5 h-2.5" />
+                                                <span>Verified</span>
+                                            </span>
+                                        </div>
+                                        <div className="p-3 space-y-0.5">
+                                            <p className="text-xs font-bold text-slate-900 truncate group-hover:text-purple-700 transition">
+                                                {shop.shop_name}
+                                            </p>
+                                            {shop.shop_address && (
+                                                <p className="text-[11px] text-slate-400 truncate">
+                                                    {shop.shop_address}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
             </div>
+
+            {/* Shop Detail Modal */}
+            {selectedShop && typeof document !== 'undefined' && createPortal(
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
+                    onClick={() => setSelectedShop(null)}
+                >
+                    <div
+                        className="bg-white rounded-2xl border border-slate-100 shadow-xl w-full max-w-md overflow-hidden"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="relative h-48 w-full bg-slate-100 flex items-center justify-center">
+                            {resolveImageUrl(selectedShop.shop_image) ? (
+                                <img
+                                    src={resolveImageUrl(selectedShop.shop_image)}
+                                    alt={selectedShop.shop_name}
+                                    className="w-full h-full object-cover"
+                                />
+                            ) : (
+                                <Store className="w-12 h-12 text-slate-300" />
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => setSelectedShop(null)}
+                                className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-700 flex items-center justify-center shadow-sm cursor-pointer"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        </div>
+
+                        <div className="p-5 space-y-4">
+                            <div className="flex items-start justify-between gap-2">
+                                <div>
+                                    <h3 className="text-base font-bold text-slate-900">{selectedShop.shop_name}</h3>
+                                    <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        <CheckCircle2 className="w-3 h-3" />
+                                        <span>Verified Partner Shop</span>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="space-y-2.5 text-xs text-slate-600 pt-2 border-t border-slate-100">
+                                {selectedShop.owner_name && (
+                                    <div className="flex items-center gap-2.5">
+                                        <User className="w-4 h-4 text-purple-600 shrink-0" />
+                                        <span>
+                                            <strong className="text-slate-800">Proprietor:</strong> {selectedShop.owner_name}
+                                        </span>
+                                    </div>
+                                )}
+                                {selectedShop.shop_address && (
+                                    <div className="flex items-start gap-2.5">
+                                        <MapPin className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
+                                        <span>{selectedShop.shop_address}</span>
+                                    </div>
+                                )}
+                                {selectedShop.phone && (
+                                    <div className="flex items-center gap-2.5">
+                                        <Phone className="w-4 h-4 text-purple-600 shrink-0" />
+                                        <span className="font-mono font-semibold text-slate-800">
+                                            {selectedShop.phone}
+                                        </span>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>,
+                document.body
+            )}
         </ShopLayout>
     );
 }

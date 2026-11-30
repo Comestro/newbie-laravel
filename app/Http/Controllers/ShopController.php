@@ -7,6 +7,7 @@ use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\RetailerProfile;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -37,11 +38,36 @@ class ShopController extends Controller
             ->orderBy('id')
             ->get();
 
+        $registeredShops = RetailerProfile::with('user:id,name,phone,is_active')
+            ->where('status', 'VERIFIED')
+            ->whereNotNull('shop_image')
+            ->where('shop_image', '!=', '')
+            ->whereHas('user', fn ($q) => $q->where('is_active', true))
+            ->latest('approved_at')
+            ->get()
+            ->map(function (RetailerProfile $profile) {
+                $rawPhone = preg_replace('/\D/', '', (string) ($profile->user?->phone ?? ''));
+                $maskedPhone = $rawPhone !== ''
+                    ? substr($rawPhone, 0, 5) . str_repeat('*', max(0, strlen($rawPhone) - 5))
+                    : null;
+
+                return [
+                    'id' => $profile->id,
+                    'shop_name' => $profile->shop_name,
+                    'shop_address' => $profile->shop_address,
+                    'shop_image' => $profile->shop_image,
+                    'owner_name' => $profile->user?->name,
+                    'phone' => $maskedPhone,
+                ];
+            })
+            ->values();
+
         return Inertia::render('Shop/Home', [
             'groupedProducts' => $products,
             'selectedCategory' => $selectedCategory,
             'categories' => $categories,
             'banners' => $banners,
+            'registeredShops' => $registeredShops,
         ]);
     }
 
