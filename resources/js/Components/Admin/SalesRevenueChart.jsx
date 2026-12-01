@@ -1,7 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { TrendingUp } from 'lucide-react';
 
-export default function SalesRevenueChart({ charts = {} }) {
+export default function SalesRevenueChart({
+    charts = {},
+    title = 'Sales & Revenue',
+    metricLabel = 'Revenue',
+    countLabel = 'Sales',
+    accent = 'purple',
+}) {
+    const isEmerald = accent === 'emerald';
+    const primaryHex = isEmerald ? '#059669' : '#7c3aed';
     const [range, setRange] = useState('7d');
     const [hoveredIdx, setHoveredIdx] = useState(null);
 
@@ -74,20 +82,24 @@ export default function SalesRevenueChart({ charts = {} }) {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                     <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+                        <div
+                            className={`w-7 h-7 rounded-lg flex items-center justify-center ${
+                                isEmerald ? 'bg-emerald-50 text-emerald-600' : 'bg-purple-50 text-purple-600'
+                            }`}
+                        >
                             <TrendingUp className="w-4 h-4" />
                         </div>
-                        <h3 className="text-sm font-bold text-slate-900">Sales &amp; Revenue</h3>
+                        <h3 className="text-sm font-bold text-slate-900">{title}</h3>
                     </div>
                     <div className="flex flex-wrap items-center gap-4 mt-1.5 text-xs">
                         <span className="text-slate-500">
-                            Revenue:{' '}
+                            {metricLabel}:{' '}
                             <span className="font-extrabold text-slate-900">
                                 ₹{periodRevenue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                             </span>
                         </span>
                         <span className="text-slate-500">
-                            Sales:{' '}
+                            {countLabel}:{' '}
                             <span className="font-extrabold text-slate-900">
                                 {periodOrders.toLocaleString('en-IN')} orders
                             </span>
@@ -111,7 +123,7 @@ export default function SalesRevenueChart({ charts = {} }) {
                             }}
                             className={`px-3 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
                                 range === tab.key
-                                    ? 'bg-white text-purple-700 shadow-2xs'
+                                    ? `bg-white shadow-2xs ${isEmerald ? 'text-emerald-700' : 'text-purple-700'}`
                                     : 'text-slate-500 hover:text-slate-800'
                             }`}
                         >
@@ -124,8 +136,8 @@ export default function SalesRevenueChart({ charts = {} }) {
             {/* Legend */}
             <div className="flex items-center gap-5 text-[11px] font-semibold text-slate-500">
                 <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-purple-600" />
-                    Revenue (₹)
+                    <span className={`w-2.5 h-2.5 rounded-full ${isEmerald ? 'bg-emerald-600' : 'bg-purple-600'}`} />
+                    {metricLabel} (₹)
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-sm bg-blue-200 border border-blue-400" />
@@ -142,8 +154,8 @@ export default function SalesRevenueChart({ charts = {} }) {
                 >
                     <defs>
                         <linearGradient id="revAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#7c3aed" stopOpacity="0.22" />
-                            <stop offset="100%" stopColor="#7c3aed" stopOpacity="0.01" />
+                            <stop offset="0%" stopColor={primaryHex} stopOpacity="0.22" />
+                            <stop offset="100%" stopColor={primaryHex} stopOpacity="0.01" />
                         </linearGradient>
                     </defs>
 
@@ -194,7 +206,7 @@ export default function SalesRevenueChart({ charts = {} }) {
                         <path
                             d={linePath}
                             fill="none"
-                            stroke="#7c3aed"
+                            stroke={primaryHex}
                             strokeWidth="2.5"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -216,7 +228,7 @@ export default function SalesRevenueChart({ charts = {} }) {
                                 cx={activePoint.x}
                                 cy={activePoint.revY}
                                 r="5"
-                                fill="#7c3aed"
+                                fill={primaryHex}
                                 stroke="#ffffff"
                                 strokeWidth="2.5"
                             />

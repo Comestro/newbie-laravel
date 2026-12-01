@@ -16,9 +16,11 @@ class LoginResponse implements LoginResponseContract
     {
         $user = $request->user();
 
-        $redirectRoute = $user->canAccessAdmin()
-            ? $user->firstAdminRoute()
-            : route('home');
+        $redirectRoute = match (true) {
+            $user->canAccessAdmin() => $user->firstAdminRoute(),
+            $user->isRetailer() => route('retailer.dashboard'),
+            default => route('home'),
+        };
 
         return $request->wantsJson()
             ? response()->json(['two_factor' => false])

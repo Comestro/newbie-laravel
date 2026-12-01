@@ -51,9 +51,15 @@ class RetailerController extends Controller
             ->take(5)
             ->get();
 
+        $analytics = Order::analyticsFor($user->id);
+
         return Inertia::render('Retailer/Dashboard', [
             'stats' => $stats,
             'recentOrders' => $recentOrders,
+            'charts' => $analytics['charts'],
+            'statusCounts' => $analytics['statusCounts'],
+            'categoryBreakdown' => $analytics['categoryBreakdown'],
+            'loyaltyPoints' => (int) ($user->loyalty_points ?? 0),
             'shopName' => $user->retailerProfile?->shop_name,
             'kycStatus' => $user->retailerProfile?->status ?? 'PENDING',
             'canPlaceOrder' => $user->canPlaceOrder(),
