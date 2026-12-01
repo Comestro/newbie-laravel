@@ -577,7 +577,11 @@ export default function Checkout({ addresses = [], deliveryCharge = 15 }) {
 
                                 <div className="flex justify-between">
                                     <span>Delivery Fee</span>
-                                    <span className="font-semibold text-slate-900">₹{deliveryCharge}</span>
+                                    {Number(deliveryCharge) <= 0 ? (
+                                        <span className="font-bold text-emerald-600">FREE</span>
+                                    ) : (
+                                        <span className="font-semibold text-slate-900">₹{deliveryCharge}</span>
+                                    )}
                                 </div>
 
                                 {couponDiscount > 0 && (

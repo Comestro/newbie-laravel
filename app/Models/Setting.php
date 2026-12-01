@@ -69,5 +69,35 @@ class Setting extends Model
             'store_address' => !empty($all['store_address']) ? $all['store_address'] : 'Shop No 11, Station Road Khushkibagh Purnea',
         ];
     }
+
+    public static function getDeliveryConfig(): array
+    {
+        $all = static::whereIn('key', [
+            'delivery_charge_enabled',
+            'delivery_charge_amount',
+            'free_delivery_min_order',
+        ])->pluck('value', 'key');
+
+        return [
+            'delivery_charge_enabled' => filter_var($all['delivery_charge_enabled'] ?? '1', FILTER_VALIDATE_BOOLEAN),
+            'delivery_charge_amount' => max(0, (float) ($all['delivery_charge_amount'] ?? 40)),
+            'free_delivery_min_order' => max(0, (float) ($all['free_delivery_min_order'] ?? 499)),
+        ];
+    }
+
+    public static function calculateDeliveryFee(float $itemsTotal): float
+    {
+        $config = static::getDeliveryConfig();
+
+        if (!$config['delivery_charge_enabled']) {
+            return 0.0;
+        }
+
+        if ($config['free_delivery_min_order'] > 0 && $itemsTotal >= $config['free_delivery_min_order']) {
+            return 0.0;
+        }
+
+        return round($config['delivery_charge_amount'], 2);
+    }
 }
 

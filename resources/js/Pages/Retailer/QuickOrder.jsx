@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import RetailerLayout from '../../Layouts/RetailerLayout';
 import PosProductPicker from '../../Components/Orders/PosProductPicker';
 import { openRazorpayCheckout } from '../../utils/razorpay';
+import { clearDraft, loadDraft, saveDraft } from '../../utils/draftStorage';
 import {
     Banknote,
     CreditCard,
@@ -24,9 +25,11 @@ export default function QuickOrder({
     products = [],
     addresses = [],
     shopProfile = {},
+    deliveryConfig = {},
     canPlaceOrder = false,
     needsMembership = false,
 }) {
+    const DRAFT_KEY = 'newbie_retailer_quick_order_draft';
     const { auth } = usePage().props;
     const defaultAddr = addresses.find((a) => a.is_default) || addresses[0] || null;
     const [couponInput, setCouponInput] = useState('');
@@ -34,13 +37,19 @@ export default function QuickOrder({
     const [applyingCoupon, setApplyingCoupon] = useState(false);
     const [payingOnline, setPayingOnline] = useState(false);
 
-    const { data, setData, post, transform, processing, errors } = useForm({
-        address_id: defaultAddr ? defaultAddr.id : '',
-        items: [],
-        payment_method: 'COD',
-        coupon_code: '',
-        notes: '',
-    });
+    const { data, setData, post, transform, processing, errors } = useForm(() =>
+        loadDraft(DRAFT_KEY, {
+            address_id: defaultAddr ? defaultAddr.id : '',
+            items: [],
+            payment_method: 'COD',
+            coupon_code: '',
+            notes: '',
+        })
+    );
+
+    useEffect(() => {
+        saveDraft(DRAFT_KEY, data);
+    }, [data]);
 
     const addItemToBill = (product, variant, qty) => {
         const unitPrice = Number(variant.bulk_price ?? variant.retail_price ?? 0);
@@ -99,8 +108,14 @@ export default function QuickOrder({
         () => data.items.reduce((sum, item) => sum + item.price * item.quantity, 0),
         [data.items]
     );
+    const deliveryFee = useMemo(() => {
+        if (subtotal <= 0 || !deliveryConfig?.delivery_charge_enabled) return 0;
+        const minFree = Number(deliveryConfig?.free_delivery_min_order ?? 499);
+        if (minFree > 0 && subtotal >= minFree) return 0;
+        return Number(deliveryConfig?.delivery_charge_amount ?? 40);
+    }, [subtotal, deliveryConfig]);
     const couponDiscount = appliedCoupon ? Number(appliedCoupon.discount || 0) : 0;
-    const grandTotal = Math.max(0, subtotal - couponDiscount);
+    const grandTotal = Math.max(0, subtotal + deliveryFee - couponDiscount);
 
     const handleApplyCoupon = async () => {
         const code = couponInput.trim();
@@ -171,6 +186,7 @@ export default function QuickOrder({
                             razorpay_payment_id: paymentResponse.razorpay_payment_id,
                             razorpay_signature: paymentResponse.razorpay_signature,
                         }, {
+                            onSuccess: () => clearDraft(DRAFT_KEY),
                             onFinish: () => setPayingOnline(false),
                         });
                     },
@@ -187,7 +203,9 @@ export default function QuickOrder({
             ...current,
             coupon_code: appliedCoupon?.code || '',
         }));
-        post('/retailer/quick-order');
+        post('/retailer/quick-order', {
+            onSuccess: () => clearDraft(DRAFT_KEY),
+        });
     };
 
     return (
@@ -432,6 +450,14 @@ export default function QuickOrder({
                             <div className="flex justify-between text-slate-600">
                                 <span>Subtotal</span>
                                 <span className="tabular-nums font-medium">₹{subtotal.toFixed(2)}</span>
+                            </div>
+                            <div className="flex justify-between text-slate-600">
+                                <span>Delivery Fee</span>
+                                {deliveryFee <= 0 ? (
+                                    <span className="font-bold text-emerald-600">FREE</span>
+                                ) : (
+                                    <span className="tabular-nums font-medium">₹{deliveryFee.toFixed(2)}</span>
+                                )}
                             </div>
                             {couponDiscount > 0 && (
                                 <div className="flex justify-between text-emerald-600 font-medium">

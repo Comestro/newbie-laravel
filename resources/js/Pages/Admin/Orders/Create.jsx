@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import PosProductPicker from '../../../Components/Orders/PosProductPicker';
+import { clearDraft, loadDraft, saveDraft } from '../../../utils/draftStorage';
 import {
     ArrowLeft,
     Check,
@@ -22,20 +23,27 @@ export default function Create({
     paymentStatuses = ['PENDING', 'PAID'],
     paymentMethods = ['COD', 'ONLINE'],
 }) {
+    const DRAFT_KEY = 'newbie_admin_pos_draft';
     const [retailerQuery, setRetailerQuery] = useState('');
     const [retailerDropdownOpen, setRetailerDropdownOpen] = useState(false);
 
-    const { data, setData, post, transform, processing, errors } = useForm({
-        user_id: '',
-        address_id: '',
-        items: [],
-        delivery_fee: 0,
-        discount: 0,
-        status: 'CONFIRMED',
-        payment_status: 'PAID',
-        payment_method: 'COD',
-        admin_notes: '',
-    });
+    const { data, setData, post, transform, processing, errors } = useForm(() =>
+        loadDraft(DRAFT_KEY, {
+            user_id: '',
+            address_id: '',
+            items: [],
+            delivery_fee: 0,
+            discount: 0,
+            status: 'CONFIRMED',
+            payment_status: 'PAID',
+            payment_method: 'COD',
+            admin_notes: '',
+        })
+    );
+
+    useEffect(() => {
+        saveDraft(DRAFT_KEY, data);
+    }, [data]);
 
     const selectedRetailer = useMemo(
         () => retailers.find((r) => String(r.id) === String(data.user_id)) || null,
@@ -128,7 +136,9 @@ export default function Create({
 
     const submitBill = (quickBill = true) => {
         transform((current) => ({ ...current, quick_bill: quickBill }));
-        post('/admin/orders');
+        post('/admin/orders', {
+            onSuccess: () => clearDraft(DRAFT_KEY),
+        });
     };
 
     const handleSubmit = (e) => {
@@ -463,11 +473,23 @@ export default function Create({
                             </div>
                         </div>
 
-                        <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                            {data.items.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setData('items', []);
+                                        clearDraft(DRAFT_KEY);
+                                    }}
+                                    className="px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition"
+                                >
+                                    Clear
+                                </button>
+                            )}
                             <button
                                 type="submit"
                                 disabled={processing || !data.user_id || data.items.length === 0}
-                                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold shadow-xs transition"
+                                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold shadow-xs transition"
                             >
                                 <Printer className="w-4 h-4" />
                                 <span>
@@ -476,26 +498,6 @@ export default function Create({
                                         : `Quick Bill & Print • ₹${grandTotal.toFixed(2)}`}
                                 </span>
                             </button>
-
-                            <div className="flex items-center gap-2">
-                                <button
-                                    type="button"
-                                    disabled={processing || !data.user_id || data.items.length === 0}
-                                    onClick={() => submitBill(false)}
-                                    className="flex-1 py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 disabled:bg-slate-100 disabled:text-slate-400 text-slate-700 text-xs font-semibold transition"
-                                >
-                                    Save Order Only
-                                </button>
-                                {data.items.length > 0 && (
-                                    <button
-                                        type="button"
-                                        onClick={() => setData('items', [])}
-                                        className="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition"
-                                    >
-                                        Clear
-                                    </button>
-                                )}
-                            </div>
                         </div>
                     </div>
                 </div>

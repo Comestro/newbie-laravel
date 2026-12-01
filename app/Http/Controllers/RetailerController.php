@@ -12,6 +12,7 @@ use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\NewOrderReceivedNotification;
 use Illuminate\Http\JsonResponse;
@@ -80,6 +81,7 @@ class RetailerController extends Controller
                 'shop_address' => $user->retailerProfile?->shop_address,
                 'status' => $user->retailerProfile?->status ?? 'PENDING',
             ],
+            'deliveryConfig' => Setting::getDeliveryConfig(),
             'canPlaceOrder' => $user->canPlaceOrder(),
             'needsMembership' => $user->needsMembershipToOrder(),
         ]);
@@ -249,7 +251,7 @@ class RetailerController extends Controller
                     'discount' => $summary['coupon_discount'],
                     'coupon_code' => $summary['coupon']?->code,
                     'coupon_discount' => $summary['coupon_discount'],
-                    'delivery_fee' => 0,
+                    'delivery_fee' => $summary['delivery_fee'],
                     'order_number' => 'TMP-' . Str::uuid(),
                     'address' => $addressSnapshot,
                     'status' => OrderStatus::PENDING,
@@ -368,11 +370,13 @@ class RetailerController extends Controller
             $couponDiscount = $coupon->calculateDiscount($subtotal);
         }
 
-        $payableTotal = max(0, round($subtotal - $couponDiscount, 2));
+        $deliveryFee = Setting::calculateDeliveryFee($subtotal);
+        $payableTotal = max(0, round($subtotal + $deliveryFee - $couponDiscount, 2));
 
         return [
             'line_items' => $lineItems,
             'subtotal' => $subtotal,
+            'delivery_fee' => $deliveryFee,
             'coupon' => $coupon,
             'coupon_discount' => $couponDiscount,
             'payable_total' => $payableTotal,

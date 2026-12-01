@@ -158,6 +158,7 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
             Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings');
             Route::post('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
             Route::post('/settings/business', [AdminSettingsController::class, 'updateBusiness'])->name('settings.business.update');
+            Route::post('/settings/delivery', [AdminSettingsController::class, 'updateDelivery'])->name('settings.delivery.update');
         });
 
         Route::middleware(EnsureUserIsAdmin::class . ':banners')->group(function () {

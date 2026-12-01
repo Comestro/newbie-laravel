@@ -57,5 +57,50 @@ class AdminBusinessSettingsTest extends TestCase
             ])
             ->assertForbidden();
     }
+
+    public function test_admin_can_update_delivery_settings_and_calculate_fee(): void
+    {
+        // Default: ₹40 below ₹499, FREE at/above ₹499
+        $this->assertSame(40.0, Setting::calculateDeliveryFee(498));
+        $this->assertSame(0.0, Setting::calculateDeliveryFee(499));
+        $this->assertSame(0.0, Setting::calculateDeliveryFee(750));
+
+        $admin = User::factory()->create(['role' => UserRole::ADMIN]);
+
+        $this->actingAs($admin)
+            ->post('/admin/settings/delivery', [
+                'delivery_charge_enabled' => true,
+                'delivery_charge_amount' => 50,
+                'free_delivery_min_order' => 1000,
+            ])
+            ->assertRedirect();
+
+        $this->assertSame(50.0, Setting::calculateDeliveryFee(999));
+        $this->assertSame(0.0, Setting::calculateDeliveryFee(1000));
+
+        // Disable delivery charge -> always ₹0
+        $this->actingAs($admin)
+            ->post('/admin/settings/delivery', [
+                'delivery_charge_enabled' => false,
+                'delivery_charge_amount' => 50,
+                'free_delivery_min_order' => 1000,
+            ])
+            ->assertRedirect();
+
+        $this->assertSame(0.0, Setting::calculateDeliveryFee(100));
+    }
+
+    public function test_non_admin_cannot_update_delivery_settings(): void
+    {
+        $user = User::factory()->create(['role' => UserRole::USER]);
+
+        $this->actingAs($user)
+            ->post('/admin/settings/delivery', [
+                'delivery_charge_enabled' => false,
+                'delivery_charge_amount' => 0,
+                'free_delivery_min_order' => 0,
+            ])
+            ->assertForbidden();
+    }
 }
 

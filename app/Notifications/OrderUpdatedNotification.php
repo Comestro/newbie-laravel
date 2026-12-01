@@ -24,6 +24,8 @@ class OrderUpdatedNotification extends Notification implements ShouldBroadcastNo
     public function toArray(object $notifiable): array
     {
         $orderNumber = $this->order->order_number;
+        $orderStatus = Str::headline(strtolower($this->order->status?->value ?? (string) $this->order->status));
+        $paymentStatus = Str::headline(strtolower($this->order->payment_status?->value ?? (string) $this->order->payment_status));
 
         [$title, $message] = match ($this->event) {
             'created' => [
@@ -31,12 +33,12 @@ class OrderUpdatedNotification extends Notification implements ShouldBroadcastNo
                 "An order #{$orderNumber} has been created for your account by Admin.",
             ],
             'status_changed' => [
-                "Order #{$orderNumber} " . Str::headline($this->order->status?->value ?? (string) $this->order->status),
-                "Your order #{$orderNumber} status has been updated to " . Str::headline($this->order->status?->value ?? (string) $this->order->status) . '.',
+                "Order #{$orderNumber} {$orderStatus}",
+                "Your order #{$orderNumber} status has been updated to {$orderStatus}.",
             ],
             'payment_status_changed' => [
                 "Payment Updated for #{$orderNumber}",
-                "Payment status for order #{$orderNumber} is now " . Str::headline($this->order->payment_status?->value ?? (string) $this->order->payment_status) . '.',
+                "Payment status for order #{$orderNumber} is now {$paymentStatus}.",
             ],
             'invoice_generated' => [
                 "Invoice Ready for #{$orderNumber}",

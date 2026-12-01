@@ -16,6 +16,7 @@ class AdminSettingsController extends Controller
         return Inertia::render('Admin/Settings/Index', [
             'settings' => Setting::getLoyaltyConfig(),
             'business' => Setting::getBusinessConfig(),
+            'delivery' => Setting::getDeliveryConfig(),
         ]);
     }
 
@@ -69,6 +70,21 @@ class AdminSettingsController extends Controller
         }
 
         return back()->with('success', 'Business & tax details updated.');
+    }
+
+    public function updateDelivery(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'delivery_charge_enabled' => 'required|boolean',
+            'delivery_charge_amount' => 'required|numeric|min:0',
+            'free_delivery_min_order' => 'required|numeric|min:0',
+        ]);
+
+        foreach ($validated as $key => $value) {
+            Setting::setValue($key, $value);
+        }
+
+        return back()->with('success', 'Delivery charge settings updated.');
     }
 }
 

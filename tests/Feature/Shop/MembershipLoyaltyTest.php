@@ -170,7 +170,7 @@ class MembershipLoyaltyTest extends TestCase
         [$user, $address, $cart] = $this->createNewCustomer();
         $user->update(['is_member' => true, 'loyalty_points' => 5000]);
 
-        // Order total: (50*2) + 15 delivery = 115. Redeem 3000 pts = ₹30 discount -> payable ₹85
+        // Order total: (50*2) + 40 delivery = 140. Redeem 3000 pts = ₹30 discount -> payable ₹110
         $this->actingAs($user)
             ->withSession(['cart' => $cart])
             ->post(route('checkout.place-order'), [
@@ -183,7 +183,7 @@ class MembershipLoyaltyTest extends TestCase
         $order = Order::where('user_id', $user->id)->latest('id')->first();
         $this->assertEquals(3000, $order->points_used);
         $this->assertEquals(30.00, (float) $order->discount);
-        $this->assertEquals(85.00, (float) $order->total_amount);
+        $this->assertEquals(110.00, (float) $order->total_amount);
         $this->assertEquals(2000, $user->fresh()->loyalty_points);
 
         // Admin cancels order -> 3000 points refunded back to user (total 5000)

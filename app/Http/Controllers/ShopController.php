@@ -199,7 +199,8 @@ class ShopController extends Controller
 
         return Inertia::render('Shop/Checkout', [
             'addresses' => $addresses,
-            'deliveryCharge' => 15,
+            'deliveryCharge' => \App\Models\Setting::calculateDeliveryFee((float) $itemsTotal),
+            'deliveryConfig' => \App\Models\Setting::getDeliveryConfig(),
         ]);
     }
 

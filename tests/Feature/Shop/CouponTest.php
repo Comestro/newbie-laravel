@@ -120,7 +120,7 @@ class CouponTest extends TestCase
             ->postJson(route('checkout.coupon'), ['code' => 'EXPIRED'])
             ->assertStatus(422);
 
-        // 3. Place order with FLAT30 -> subtotal 200 + 15 delivery - 30 coupon = 185
+        // 3. Place order with FLAT30 -> subtotal 200 + 40 delivery - 30 coupon = 210
         $this->actingAs($this->customer)
             ->withSession(['cart' => $cart])
             ->post(route('checkout.place-order'), [
@@ -133,7 +133,7 @@ class CouponTest extends TestCase
         $order = Order::where('user_id', $this->customer->id)->latest('id')->first();
         $this->assertEquals('FLAT30', $order->coupon_code);
         $this->assertEquals(30.00, (float) $order->coupon_discount);
-        $this->assertEquals(185.00, (float) $order->total_amount);
+        $this->assertEquals(210.00, (float) $order->total_amount);
         $this->assertEquals(1, $coupon->fresh()->used_count);
 
         // 4. Same user cannot reuse FLAT30

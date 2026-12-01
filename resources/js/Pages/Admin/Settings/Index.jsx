@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
-import { Building2, Coins, Save, ShieldCheck } from 'lucide-react';
+import { Building2, Coins, Save, ShieldCheck, Truck } from 'lucide-react';
 
-export default function Index({ settings, business = {} }) {
+export default function Index({ settings, business = {}, delivery = {} }) {
     const [activeTab, setActiveTab] = useState(() => {
         if (typeof window === 'undefined') return 'business';
-        return new URLSearchParams(window.location.search).get('tab') === 'loyalty' ? 'loyalty' : 'business';
+        const t = new URLSearchParams(window.location.search).get('tab');
+        return ['loyalty', 'delivery'].includes(t) ? t : 'business';
     });
 
     const switchTab = (tab) => {
@@ -30,6 +31,17 @@ export default function Index({ settings, business = {} }) {
     const handleBusinessSubmit = (e) => {
         e.preventDefault();
         businessForm.post('/admin/settings/business', { preserveScroll: true });
+    };
+
+    const deliveryForm = useForm({
+        delivery_charge_enabled: Boolean(delivery.delivery_charge_enabled ?? true),
+        delivery_charge_amount: delivery.delivery_charge_amount ?? 40,
+        free_delivery_min_order: delivery.free_delivery_min_order ?? 499,
+    });
+
+    const handleDeliverySubmit = (e) => {
+        e.preventDefault();
+        deliveryForm.post('/admin/settings/delivery', { preserveScroll: true });
     };
 
     const { data, setData, post, processing, errors } = useForm({
@@ -83,6 +95,18 @@ export default function Index({ settings, business = {} }) {
                     >
                         <Coins className="w-3.5 h-3.5" />
                         <span>Loyalty Points</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => switchTab('delivery')}
+                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                            activeTab === 'delivery'
+                                ? 'bg-white text-purple-700 shadow-xs'
+                                : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                    >
+                        <Truck className="w-3.5 h-3.5" />
+                        <span>Delivery Charges</span>
                     </button>
                 </div>
 
@@ -427,6 +451,126 @@ export default function Index({ settings, business = {} }) {
                     </button>
                 </div>
                 </form>
+                )}
+
+                {activeTab === 'delivery' && (
+                    <form onSubmit={handleDeliverySubmit} className="space-y-6">
+                        <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5">
+                            <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+                                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                    <Truck className="w-5 h-5" />
+                                </div>
+                                <div>
+                                    <h2 className="text-sm font-bold text-slate-900">Delivery Charge Rules</h2>
+                                    <p className="text-[11px] text-slate-400">
+                                        Configure whether delivery fees apply and the minimum order for free delivery
+                                    </p>
+                                </div>
+                            </div>
+
+                            <label className="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={deliveryForm.data.delivery_charge_enabled}
+                                    onChange={(e) =>
+                                        deliveryForm.setData('delivery_charge_enabled', e.target.checked)
+                                    }
+                                    className="mt-0.5 rounded accent-purple-600"
+                                />
+                                <div>
+                                    <span className="text-xs font-bold text-slate-900 block">
+                                        Charge Delivery Fee on Orders
+                                    </span>
+                                    <span className="text-[11px] text-slate-500">
+                                        Disable this option to offer free delivery on every order regardless of order value.
+                                    </span>
+                                </div>
+                            </label>
+
+                            {deliveryForm.data.delivery_charge_enabled && (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                                            Delivery Charge (₹)
+                                        </label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            step="0.01"
+                                            value={deliveryForm.data.delivery_charge_amount}
+                                            onChange={(e) =>
+                                                deliveryForm.setData('delivery_charge_amount', e.target.value)
+                                            }
+                                            className="w-full rounded-xl border border-slate-200 text-xs py-2.5 px-3 font-mono"
+                                        />
+                                        {deliveryForm.errors.delivery_charge_amount && (
+                                            <p className="text-xs text-rose-500 mt-1">
+                                                {deliveryForm.errors.delivery_charge_amount}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                                            Free Delivery Min. Order (₹)
+                                        </label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            step="0.01"
+                                            value={deliveryForm.data.free_delivery_min_order}
+                                            onChange={(e) =>
+                                                deliveryForm.setData('free_delivery_min_order', e.target.value)
+                                            }
+                                            className="w-full rounded-xl border border-slate-200 text-xs py-2.5 px-3 font-mono"
+                                        />
+                                        <p className="text-[10px] text-slate-400 mt-1">
+                                            Set 0 to charge delivery fee on all orders.
+                                        </p>
+                                        {deliveryForm.errors.free_delivery_min_order && (
+                                            <p className="text-xs text-rose-500 mt-1">
+                                                {deliveryForm.errors.free_delivery_min_order}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100 text-xs text-emerald-900">
+                                {!deliveryForm.data.delivery_charge_enabled ? (
+                                    <span className="font-semibold">
+                                        Delivery is FREE on all orders.
+                                    </span>
+                                ) : Number(deliveryForm.data.free_delivery_min_order || 0) > 0 ? (
+                                    <span>
+                                        Orders below{' '}
+                                        <strong>₹{Number(deliveryForm.data.free_delivery_min_order || 0)}</strong>{' '}
+                                        pay{' '}
+                                        <strong>₹{Number(deliveryForm.data.delivery_charge_amount || 0)}</strong>{' '}
+                                        delivery fee; orders{' '}
+                                        <strong>₹{Number(deliveryForm.data.free_delivery_min_order || 0)}+</strong>{' '}
+                                        get <strong>FREE delivery</strong>.
+                                    </span>
+                                ) : (
+                                    <span>
+                                        Flat <strong>₹{Number(deliveryForm.data.delivery_charge_amount || 0)}</strong>{' '}
+                                        delivery fee applies on all orders.
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="flex justify-end">
+                            <button
+                                type="submit"
+                                disabled={deliveryForm.processing}
+                                className="inline-flex items-center gap-2 px-5 py-2.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer"
+                            >
+                                <Save className="w-4 h-4" />
+                                <span>{deliveryForm.processing ? 'Saving...' : 'Save Delivery Settings'}</span>
+                            </button>
+                        </div>
+                    </form>
                 )}
             </div>
         </AdminLayout>

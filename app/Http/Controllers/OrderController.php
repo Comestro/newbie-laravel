@@ -298,7 +298,7 @@ class OrderController extends Controller
     private function calculateOrderPricing(array $cart, User $user, int $requestedPoints, ?string $couponCode = null, bool $lockCoupon = false): array
     {
         $itemsTotal = (float) collect($cart)->sum(fn($i) => $i['price'] * $i['quantity']);
-        $deliveryFee = 15.0;
+        $deliveryFee = Setting::calculateDeliveryFee($itemsTotal);
 
         $coupon = null;
         $couponDiscount = 0.0;
