@@ -28,6 +28,7 @@ export default function RetailerSidebar() {
             brandHref="/retailer/dashboard"
             badge="Retailer"
             badgeClassName="text-emerald-600"
+            badgeBelow={true}
             rootPath="/retailer/dashboard"
             links={links}
             accent="emerald"
