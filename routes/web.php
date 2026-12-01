@@ -39,6 +39,7 @@ Route::middleware('guest')->group(function () {
         ->name('password.otp.reset');
 });
 Route::get('/catalog', [ShopController::class, 'catalog'])->name('catalog');
+Route::get('/search/suggestions', [ShopController::class, 'liveSearch'])->name('search.suggestions');
 Route::get('/product/{product:slug}', [ShopController::class, 'show'])->name('product.show');
 Route::get('/pincode/{pincode}', [CustomerPortalController::class, 'lookupPincode'])
     ->where('pincode', '\d{6}')

@@ -374,5 +374,22 @@ class ShopCartCheckoutTest extends TestCase
             'gateway_payment_id' => 'pay_test_456',
         ]);
     }
+
+    public function test_live_search_suggestions_returns_matching_variants(): void
+    {
+        $product = Product::where('status', 'active')->firstOrFail();
+
+        $this->getJson('/search/suggestions?q=' . urlencode($product->name))
+            ->assertOk()
+            ->assertJsonStructure([
+                'items' => [
+                    ['id', 'product_id', 'name', 'unit_size', 'price', 'stock', 'url'],
+                ],
+            ]);
+
+        $this->getJson('/search/suggestions?q=')
+            ->assertOk()
+            ->assertExactJson(['items' => []]);
+    }
 }
 

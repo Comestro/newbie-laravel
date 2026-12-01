@@ -78,23 +78,7 @@ class ShopController extends Controller
         $search = $request->query('search');
         $sort = $request->query('sort', 'newest');
 
-        $query = ProductVariant::query()
-            ->where('status', 'active')
-            ->whereHas('product', function ($q) use ($category) {
-                $q->where('status', 'active')
-                    ->when($category, fn($pq) => $pq->whereIn('category_id', Category::matchingIdsForFilter((string) $category)));
-            })
-            ->when($search, function ($q) use ($search) {
-                $q->where(function ($sub) use ($search) {
-                    $sub->where('unit_size', 'like', '%' . $search . '%')
-                        ->orWhere('sku', 'like', '%' . $search . '%')
-                        ->orWhereHas('product', function ($pq) use ($search) {
-                            $pq->where('name', 'like', '%' . $search . '%')
-                                ->orWhere('brand', 'like', '%' . $search . '%')
-                                ->orWhere('description', 'like', '%' . $search . '%');
-                        });
-                });
-            })
+        $query = $this->activeVariantSearchQuery($search, $category)
             ->with(['product.category']);
 
         switch ($sort) {
@@ -130,6 +114,66 @@ class ShopController extends Controller
                 'sort' => $sort,
             ],
         ]);
+    }
+
+    public function liveSearch(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $q = trim((string) $request->query('q', ''));
+        if ($q === '') {
+            return response()->json(['items' => []]);
+        }
+
+        $isRetailer = (bool) $request->user()?->isRetailer();
+
+        $variants = $this->activeVariantSearchQuery($q)
+            ->with(['product:id,name,slug,brand'])
+            ->orderByDesc('is_default')
+            ->orderBy('retail_price')
+            ->take(8)
+            ->get();
+
+        $items = $variants->map(function (ProductVariant $variant) use ($isRetailer) {
+            $price = $isRetailer && $variant->bulk_price !== null
+                ? (float) $variant->bulk_price
+                : (float) $variant->retail_price;
+            $slug = $variant->product?->slug ?: $variant->product_id;
+
+            return [
+                'id' => $variant->id,
+                'product_id' => $variant->product_id,
+                'name' => $variant->product?->name ?? '',
+                'brand' => $variant->product?->brand ?? '',
+                'unit_size' => $variant->unit_size,
+                'image_url' => $variant->image_url,
+                'price' => $price,
+                'mrp' => $variant->mrp !== null ? (float) $variant->mrp : null,
+                'stock' => (int) ($variant->stock ?? 0),
+                'url' => route('product.show', ['product' => $slug, 'variant' => $variant->id]),
+            ];
+        })->values();
+
+        return response()->json(['items' => $items]);
+    }
+
+    private function activeVariantSearchQuery(?string $search = null, ?string $category = null)
+    {
+        return ProductVariant::query()
+            ->where('status', 'active')
+            ->whereHas('product', function ($q) use ($category) {
+                $q->where('status', 'active')
+                    ->when($category, fn ($pq) => $pq->whereIn('category_id', Category::matchingIdsForFilter((string) $category)));
+            })
+            ->when($search, function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('unit_size', 'like', '%' . $search . '%')
+                        ->orWhere('sku', 'like', '%' . $search . '%')
+                        ->orWhereHas('product', function ($pq) use ($search) {
+                            $pq->where('name', 'like', '%' . $search . '%')
+                                ->orWhere('brand', 'like', '%' . $search . '%')
+                                ->orWhere('description', 'like', '%' . $search . '%');
+                        });
+                });
+            });
     }
 
     public function show(Request $request, Product $product): Response

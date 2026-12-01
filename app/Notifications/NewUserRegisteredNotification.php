@@ -19,7 +19,8 @@ class NewUserRegisteredNotification extends Notification implements ShouldBroadc
      */
     public static function notifyAdmins(User $user, ?string $shopName = null): void
     {
-        User::notifyAdmins(new self($user, $shopName));
+        $module = ($user->isRetailer() || !empty($shopName)) ? 'retailers' : 'customers';
+        User::notifyAdmins(new self($user, $shopName), $module);
     }
 
     public function via(object $notifiable): array

@@ -296,13 +296,23 @@ class User extends Authenticatable
     }
 
     /**
-     * Notify all admin users safely.
+     * Notify all admin users and active staff members permitted for the given module.
      */
-    public static function notifyAdmins(BaseNotification $notification): void
+    public static function notifyAdmins(BaseNotification $notification, ?string $module = null): void
     {
-        $admins = static::where('role', UserRole::ADMIN)->get();
-        if ($admins->isNotEmpty()) {
-            static::sendNotificationSafely($admins, $notification);
+        $recipients = static::where('role', UserRole::ADMIN)->get();
+
+        if ($module !== null) {
+            $permittedStaff = static::where('role', UserRole::STAFF)
+                ->where('is_active', true)
+                ->get()
+                ->filter(fn (User $staff) => $staff->hasAdminPermission($module));
+
+            $recipients = $recipients->merge($permittedStaff)->unique('id')->values();
+        }
+
+        if ($recipients->isNotEmpty()) {
+            static::sendNotificationSafely($recipients, $notification);
         }
     }
 

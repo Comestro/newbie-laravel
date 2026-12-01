@@ -1,11 +1,38 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
-import { ArrowLeft, Check, Save, Shield } from 'lucide-react';
+import { ArrowLeft, Check, Eye, EyeOff, Save, Shield } from 'lucide-react';
+
+function PasswordField({ label, value, onChange, visible, onToggle, error, toggleLabel }) {
+    return (
+        <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">{label}</label>
+            <div className="relative">
+                <input
+                    type={visible ? 'text' : 'password'}
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 pr-10 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                />
+                <button
+                    type="button"
+                    onClick={onToggle}
+                    className="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                    aria-label={toggleLabel}
+                >
+                    {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+            </div>
+            {error && <p className="text-xs text-rose-500 mt-1">{error}</p>}
+        </div>
+    );
+}
 
 export default function Form({ staff = null, availableModules = {} }) {
     const isEdit = Boolean(staff?.id);
     const moduleEntries = Object.entries(availableModules);
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
     const { data, setData, post, put, processing, errors } = useForm({
         name: staff?.name || '',
@@ -68,7 +95,7 @@ export default function Form({ staff = null, availableModules = {} }) {
                                 type="text"
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 capitalize"
                             />
                             {errors.name && <p className="text-xs text-rose-500 mt-1">{errors.name}</p>}
                         </div>
@@ -110,28 +137,24 @@ export default function Form({ staff = null, availableModules = {} }) {
                             </label>
                         </div>
 
-                        <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                                {isEdit ? 'New Password (leave blank to keep current)' : 'Password'}
-                            </label>
-                            <input
-                                type="password"
-                                value={data.password}
-                                onChange={(e) => setData('password', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
-                            />
-                            {errors.password && <p className="text-xs text-rose-500 mt-1">{errors.password}</p>}
-                        </div>
+                        <PasswordField
+                            label={isEdit ? 'New Password (leave blank to keep current)' : 'Password'}
+                            value={data.password}
+                            onChange={(val) => setData('password', val)}
+                            visible={showPassword}
+                            onToggle={() => setShowPassword((prev) => !prev)}
+                            error={errors.password}
+                            toggleLabel={showPassword ? 'Hide password' : 'Show password'}
+                        />
 
-                        <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Confirm Password</label>
-                            <input
-                                type="password"
-                                value={data.password_confirmation}
-                                onChange={(e) => setData('password_confirmation', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
-                            />
-                        </div>
+                        <PasswordField
+                            label="Confirm Password"
+                            value={data.password_confirmation}
+                            onChange={(val) => setData('password_confirmation', val)}
+                            visible={showConfirmPassword}
+                            onToggle={() => setShowConfirmPassword((prev) => !prev)}
+                            toggleLabel={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                        />
                     </div>
                 </div>
 

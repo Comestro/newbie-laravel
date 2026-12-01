@@ -16,6 +16,7 @@ export default function SearchBar({
     const isMd = size === 'md';
     const hasValue = Boolean(value);
     const timerRef = useRef(null);
+    const lastTypedRef = useRef(value);
 
     useEffect(() => {
         return () => {
@@ -23,16 +24,18 @@ export default function SearchBar({
         };
     }, []);
 
-    // Cancel any pending debounce when value is cleared externally (e.g., page navigation)
+    // Cancel any pending debounce only when value is cleared externally (e.g., page navigation)
     useEffect(() => {
-        if (!value && timerRef.current) {
+        if (!value && lastTypedRef.current !== value && timerRef.current) {
             clearTimeout(timerRef.current);
             timerRef.current = null;
         }
+        lastTypedRef.current = value;
     }, [value]);
 
     const handleChange = (e) => {
         const nextValue = e.target.value;
+        lastTypedRef.current = nextValue;
         onChange?.(nextValue);
 
         if (onSearch) {
@@ -45,6 +48,7 @@ export default function SearchBar({
 
     const handleClear = () => {
         if (timerRef.current) clearTimeout(timerRef.current);
+        lastTypedRef.current = '';
         onChange?.('');
         onSearch?.('');
         onClear?.();

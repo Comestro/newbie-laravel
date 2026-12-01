@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Mail\StaffWelcomeMail;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -49,16 +51,25 @@ class AdminStaffController extends Controller
     {
         $validated = $this->validateStaff($request);
 
-        User::create([
+        $permissions = array_values(array_unique($validated['staff_permissions']));
+
+        $staff = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],
             'password' => $validated['password'],
             'role' => UserRole::STAFF,
-            'staff_permissions' => array_values(array_unique($validated['staff_permissions'])),
+            'staff_permissions' => $permissions,
             'is_active' => $validated['is_active'] ?? true,
             'email_verified_at' => now(),
         ]);
+
+        $moduleLabels = collect($permissions)
+            ->map(fn (string $key) => User::ADMIN_MODULES[$key]['label'] ?? $key)
+            ->values()
+            ->all();
+
+        Mail::to($staff->email)->queue(new StaffWelcomeMail($staff, $moduleLabels));
 
         return redirect()->route('admin.staff.index')->with('success', 'Staff member created successfully.');
     }

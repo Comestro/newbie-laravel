@@ -133,8 +133,10 @@ export default function Navbar() {
                         <SearchBar
                             value={searchQuery}
                             onChange={setSearchQuery}
+                            onSearch={handleSearch}
                             onSubmit={() => handleSearch(searchQuery)}
                             onClear={() => handleSearch('')}
+                            debounceMs={300}
                             placeholder="Search 'milk'..."
                             size="md"
                             className="hidden md:block w-72 lg:w-80"
@@ -282,8 +284,10 @@ export default function Navbar() {
                 <SearchBar
                     value={searchQuery}
                     onChange={setSearchQuery}
+                    onSearch={handleSearch}
                     onSubmit={() => handleSearch(searchQuery)}
                     onClear={() => handleSearch('')}
+                    debounceMs={300}
                     placeholder="Search 'milk'..."
                     size="sm"
                     className="w-full"

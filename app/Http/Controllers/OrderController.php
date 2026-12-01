@@ -290,7 +290,7 @@ class OrderController extends Controller
 
         session()->forget('cart');
 
-        User::notifyAdmins(new NewOrderReceivedNotification($order, $user));
+        User::notifyAdmins(new NewOrderReceivedNotification($order, $user), 'orders');
 
         return redirect()->route('ordersuccess', ['order' => $order->order_number]);
     }
