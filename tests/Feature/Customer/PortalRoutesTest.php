@@ -52,11 +52,29 @@ class PortalRoutesTest extends TestCase
     public function test_retailer_can_access_retailer_portal(): void
     {
         $retailer = User::where('email', 'retailer@newbie.com')->first();
+        $this->actingAs($retailer)->get('/retailer/dashboard')->assertStatus(200);
+        $this->actingAs($retailer)->get('/retailer/quick-order')->assertStatus(200);
         $this->actingAs($retailer)->get('/retailer/orders')->assertStatus(200);
         $this->actingAs($retailer)->get('/retailer/addresses')->assertStatus(200);
         $this->actingAs($retailer)->get('/retailer/wishlist')->assertStatus(200);
         $this->actingAs($retailer)->get('/retailer/profile')->assertStatus(200);
         $this->actingAs($retailer)->get('/retailer/kyc')->assertStatus(200);
+    }
+
+    public function test_customer_cannot_access_retailer_panel_routes(): void
+    {
+        $customer = User::where('email', 'user@newbie.com')->firstOrFail();
+
+        $this->actingAs($customer)->get('/retailer/dashboard')->assertForbidden();
+        $this->actingAs($customer)->get('/retailer/quick-order')->assertForbidden();
+        $this->actingAs($customer)->get('/retailer/orders')->assertForbidden();
+        $this->actingAs($customer)->get('/retailer/addresses')->assertForbidden();
+        $this->actingAs($customer)->get('/retailer/wishlist')->assertForbidden();
+        $this->actingAs($customer)->get('/retailer/profile')->assertForbidden();
+        $this->actingAs($customer)->get('/retailer/kyc')->assertForbidden();
+        $this->actingAs($customer)->post('/retailer/quick-order', [])->assertForbidden();
+        $this->actingAs($customer)->postJson('/retailer/quick-order/apply-coupon', [])->assertForbidden();
+        $this->actingAs($customer)->postJson('/retailer/quick-order/razorpay', [])->assertForbidden();
     }
 
     public function test_store_address_validates_required_fields(): void

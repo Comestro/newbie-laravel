@@ -1,0 +1,167 @@
+<?php
+
+namespace Tests\Feature\Retailer;
+
+use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
+use App\Models\Coupon;
+use App\Models\Order;
+use App\Models\ProductVariant;
+use App\Models\User;
+use App\Notifications\NewOrderReceivedNotification;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use Tests\TestCase;
+
+class RetailerQuickOrderTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected User $retailer;
+    protected User $customer;
+    protected User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(DatabaseSeeder::class);
+        $this->retailer = User::where('email', 'retailer@newbie.com')->firstOrFail();
+        $this->customer = User::where('email', 'user@newbie.com')->firstOrFail();
+        $this->admin = User::where('email', 'admin@newbie.com')->firstOrFail();
+    }
+
+    public function test_retailer_can_view_dashboard_and_quick_order_page(): void
+    {
+        $this->actingAs($this->retailer)
+            ->get(route('retailer.dashboard'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Retailer/Dashboard')
+                ->has('stats')
+            );
+
+        $this->actingAs($this->retailer)
+            ->get(route('retailer.quick-order'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Retailer/QuickOrder')
+                ->has('products', 13)
+                ->where('canPlaceOrder', true)
+            );
+    }
+
+    public function test_verified_retailer_can_place_quick_order(): void
+    {
+        Notification::fake();
+
+        $variant = ProductVariant::where('stock', '>=', 5)->firstOrFail();
+        $initialStock = $variant->stock;
+        $expectedPrice = $variant->bulk_price !== null
+            ? (float) $variant->bulk_price
+            : (float) $variant->retail_price;
+
+        $response = $this->actingAs($this->retailer)->post(route('retailer.quick-order.store'), [
+            'items' => [
+                ['variant_id' => $variant->id, 'quantity' => 4],
+            ],
+            'notes' => 'Morning milk dispatch',
+        ]);
+
+        $response->assertRedirect(route('retailer.orders'));
+
+        $order = Order::latest('id')->firstOrFail();
+        $expectedTotal = round($expectedPrice * 4, 2);
+
+        $this->assertSame($this->retailer->id, $order->user_id);
+        $this->assertEquals($expectedTotal, (float) $order->total_amount);
+        $this->assertSame(OrderStatus::PENDING, $order->status);
+        $this->assertSame(PaymentMethod::COD, $order->payment_method);
+        $this->assertSame(PaymentStatus::PENDING, $order->payment_status);
+        $this->assertSame('Morning milk dispatch', $order->notes);
+
+        $this->assertDatabaseHas('order_items', [
+            'order_id' => $order->id,
+            'variant_id' => $variant->id,
+            'quantity' => 4,
+        ]);
+
+        $variant->refresh();
+        $this->assertSame($initialStock - 4, $variant->stock);
+
+        Notification::assertSentTo(
+            $this->admin,
+            NewOrderReceivedNotification::class,
+            fn ($notification) => $notification->order->id === $order->id
+        );
+    }
+
+    public function test_pending_kyc_retailer_cannot_place_quick_order(): void
+    {
+        $pendingRetailer = User::where('email', 'manoj.bhandar@example.com')->firstOrFail();
+        $variant = ProductVariant::firstOrFail();
+
+        $this->actingAs($pendingRetailer)
+            ->post(route('retailer.quick-order.store'), [
+                'items' => [['variant_id' => $variant->id, 'quantity' => 1]],
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('orders', [
+            'user_id' => $pendingRetailer->id,
+        ]);
+    }
+
+    public function test_non_retailer_cannot_access_retailer_quick_order(): void
+    {
+        $this->actingAs($this->customer)
+            ->get(route('retailer.quick-order'))
+            ->assertForbidden();
+    }
+
+    public function test_retailer_can_apply_coupon_and_place_quick_order_with_discount(): void
+    {
+        Notification::fake();
+
+        $variant = ProductVariant::where('stock', '>=', 5)->firstOrFail();
+        $unitPrice = $variant->bulk_price !== null
+            ? (float) $variant->bulk_price
+            : (float) $variant->retail_price;
+        $subtotal = round($unitPrice * 2, 2);
+
+        $coupon = Coupon::create([
+            'code' => 'BULK50',
+            'type' => 'FIXED',
+            'value' => 50,
+            'min_order_amount' => 100,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($this->retailer)
+            ->postJson(route('retailer.quick-order.apply-coupon'), [
+                'code' => 'bulk50',
+                'subtotal' => $subtotal,
+            ])
+            ->assertOk()
+            ->assertJson([
+                'code' => 'BULK50',
+                'discount' => 50,
+            ]);
+
+        $this->actingAs($this->retailer)
+            ->post(route('retailer.quick-order.store'), [
+                'items' => [['variant_id' => $variant->id, 'quantity' => 2]],
+                'payment_method' => PaymentMethod::COD->value,
+                'coupon_code' => 'BULK50',
+            ])
+            ->assertRedirect(route('retailer.orders'));
+
+        $order = Order::latest('id')->firstOrFail();
+        $this->assertSame('BULK50', $order->coupon_code);
+        $this->assertEquals(50, (float) $order->coupon_discount);
+        $this->assertEquals(max(0, round($subtotal - 50, 2)), (float) $order->total_amount);
+        $this->assertSame(1, $coupon->fresh()->used_count);
+    }
+}
+

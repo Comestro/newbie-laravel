@@ -3,6 +3,7 @@ import { Head, router, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import CustomerLayout from '../../Layouts/CustomerLayout';
+import RetailerLayout from '../../Layouts/RetailerLayout';
 import { openRazorpayCheckout } from '../../utils/razorpay';
 import { ArrowDownLeft, ArrowUpRight, CheckCircle2, Clock, Coins, Crown, PlusCircle, ShieldAlert } from 'lucide-react';
 
@@ -99,8 +100,10 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0 }
         }
     };
 
+    const Layout = user?.is_retailer ? RetailerLayout : CustomerLayout;
+
     return (
-        <CustomerLayout
+        <Layout
             title="Membership & Loyalty Wallet"
             subtitle="Manage your membership plan, top up loyalty points, and redeem points on orders"
         >
@@ -309,7 +312,7 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0 }
                     )}
                 </div>
             </div>
-        </CustomerLayout>
+        </Layout>
     );
 }
 

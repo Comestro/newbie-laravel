@@ -81,39 +81,7 @@ class AdminOrderController extends Controller
                 ])->values(),
             ]);
 
-        $products = Product::query()
-            ->active()
-            ->with([
-                'category',
-                'images',
-                'variants' => fn ($q) => $q->active()->orderByDesc('is_default')->orderBy('id'),
-            ])
-            ->orderBy('name')
-            ->get()
-            ->map(function (Product $p) {
-                $fallbackImage = $p->images->first()?->image_url;
-
-                return [
-                    'id' => $p->id,
-                    'name' => $p->name,
-                    'brand' => $p->brand,
-                    'category_id' => $p->category_id,
-                    'category_name' => $p->category?->name ?? 'Other',
-                    'variants' => $p->variants->map(fn (ProductVariant $v) => [
-                        'id' => $v->id,
-                        'sku' => $v->sku,
-                        'variant_name' => $v->variant_name,
-                        'unit_size' => $v->unit_size,
-                        'image_url' => $v->image_url ?: $fallbackImage,
-                        'mrp' => (float) $v->mrp,
-                        'retail_price' => (float) $v->retail_price,
-                        'bulk_price' => $v->bulk_price !== null ? (float) $v->bulk_price : (float) $v->retail_price,
-                        'stock' => (int) $v->stock,
-                    ])->values(),
-                ];
-            })
-            ->filter(fn (array $p) => $p['variants']->isNotEmpty())
-            ->values();
+        $products = Product::posCatalog();
 
         return Inertia::render('Admin/Orders/Create', [
             'retailers' => $retailers,

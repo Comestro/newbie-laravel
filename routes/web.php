@@ -186,7 +186,11 @@ Route::middleware(['auth', 'verified', EnsureUserIsRetailer::class])
     ->prefix('retailer')
     ->name('retailer.')
     ->group(function () {
-        Route::redirect('/dashboard', '/retailer/kyc')->name('dashboard');
+        Route::get('/dashboard', [RetailerController::class, 'dashboard'])->name('dashboard');
+        Route::get('/quick-order', [RetailerController::class, 'quickOrder'])->name('quick-order');
+        Route::post('/quick-order', [RetailerController::class, 'storeQuickOrder'])->name('quick-order.store');
+        Route::post('/quick-order/apply-coupon', [RetailerController::class, 'applyQuickCoupon'])->name('quick-order.apply-coupon');
+        Route::post('/quick-order/razorpay', [RetailerController::class, 'createQuickRazorpayOrder'])->name('quick-order.razorpay');
         Route::get('/orders', [RetailerController::class, 'orders'])->name('orders');
         Route::get('/addresses', [RetailerController::class, 'addresses'])->name('addresses');
         Route::get('/wishlist', [RetailerController::class, 'wishlist'])->name('wishlist');
