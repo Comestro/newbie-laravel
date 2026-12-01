@@ -26,6 +26,10 @@ class OrderUpdatedNotification extends Notification implements ShouldBroadcastNo
         $orderNumber = $this->order->order_number;
 
         [$title, $message] = match ($this->event) {
+            'created' => [
+                "Order #{$orderNumber} Created",
+                "An order #{$orderNumber} has been created for your account by Admin.",
+            ],
             'status_changed' => [
                 "Order #{$orderNumber} " . Str::headline($this->order->status?->value ?? (string) $this->order->status),
                 "Your order #{$orderNumber} status has been updated to " . Str::headline($this->order->status?->value ?? (string) $this->order->status) . '.',

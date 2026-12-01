@@ -273,5 +273,130 @@ class AdminOrderTest extends TestCase
                 ->where('order.invoice.invoice_number', $expectedInvoiceNumber)
             );
     }
+
+    public function test_admin_can_view_create_order_page(): void
+    {
+        $this->actingAs($this->admin)
+            ->get(route('admin.orders.create'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/Orders/Create')
+                ->has('retailers')
+                ->has('products', 13)
+            );
+    }
+
+    public function test_admin_can_create_order_for_retailer(): void
+    {
+        Notification::fake();
+
+        $retailer = User::where('email', 'retailer@newbie.com')->firstOrFail();
+        $variant = ProductVariant::where('stock', '>=', 5)->firstOrFail();
+        $initialStock = $variant->stock;
+        $expectedUnitPrice = $variant->bulk_price !== null
+            ? (float) $variant->bulk_price
+            : (float) $variant->retail_price;
+
+        $response = $this->actingAs($this->admin)->post(route('admin.orders.store'), [
+            'user_id' => $retailer->id,
+            'items' => [
+                ['variant_id' => $variant->id, 'quantity' => 3],
+            ],
+            'delivery_fee' => 15,
+            'discount' => 10,
+            'status' => OrderStatus::CONFIRMED->value,
+            'payment_status' => PaymentStatus::PAID->value,
+            'payment_method' => PaymentMethod::ONLINE->value,
+            'admin_notes' => 'phone order placed by admin',
+        ]);
+
+        $order = Order::latest('id')->firstOrFail();
+        $response->assertRedirect(route('admin.orders.show', $order->id));
+
+        $expectedSubtotal = round($expectedUnitPrice * 3, 2);
+        $expectedTotal = max(0, round($expectedSubtotal - 10 + 15, 2));
+
+        $this->assertSame($retailer->id, $order->user_id);
+        $this->assertEquals($expectedSubtotal, (float) $order->subtotal);
+        $this->assertEquals($expectedTotal, (float) $order->total_amount);
+        $this->assertSame(OrderStatus::CONFIRMED, $order->status);
+        $this->assertSame(PaymentStatus::PAID, $order->payment_status);
+        $this->assertNotNull($order->confirmed_at);
+        $this->assertSame('Phone order placed by admin', $order->admin_notes);
+
+        $this->assertDatabaseHas('order_items', [
+            'order_id' => $order->id,
+            'variant_id' => $variant->id,
+            'quantity' => 3,
+        ]);
+        $this->assertDatabaseHas('payments', [
+            'order_id' => $order->id,
+            'user_id' => $retailer->id,
+            'status' => PaymentStatus::PAID->value,
+        ]);
+
+        $variant->refresh();
+        $this->assertSame($initialStock - 3, $variant->stock);
+
+        Notification::assertSentTo(
+            $retailer,
+            OrderUpdatedNotification::class,
+            fn ($notification) => $notification->event === 'created'
+                && $notification->order->id === $order->id
+        );
+    }
+
+    public function test_non_admin_cannot_create_order_via_admin_route(): void
+    {
+        $retailer = User::where('email', 'retailer@newbie.com')->firstOrFail();
+        $variant = ProductVariant::firstOrFail();
+
+        $this->actingAs($this->customer)
+            ->post(route('admin.orders.store'), [
+                'user_id' => $retailer->id,
+                'items' => [['variant_id' => $variant->id, 'quantity' => 1]],
+            ])
+            ->assertForbidden();
+    }
+
+    public function test_admin_create_order_rejects_insufficient_stock(): void
+    {
+        $retailer = User::where('email', 'retailer@newbie.com')->firstOrFail();
+        $variant = ProductVariant::firstOrFail();
+        $variant->update(['stock' => 2]);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.orders.store'), [
+                'user_id' => $retailer->id,
+                'items' => [['variant_id' => $variant->id, 'quantity' => 5]],
+            ])
+            ->assertSessionHasErrors('items');
+    }
+
+    public function test_admin_quick_bill_creates_order_and_invoice_and_redirects_to_invoice(): void
+    {
+        Notification::fake();
+
+        $retailer = User::where('email', 'retailer@newbie.com')->firstOrFail();
+        $variant = ProductVariant::where('stock', '>=', 2)->firstOrFail();
+
+        $response = $this->actingAs($this->admin)->post(route('admin.orders.store'), [
+            'user_id' => $retailer->id,
+            'items' => [['variant_id' => $variant->id, 'quantity' => 2]],
+            'delivery_fee' => 0,
+            'status' => OrderStatus::DELIVERED->value,
+            'payment_status' => PaymentStatus::PAID->value,
+            'payment_method' => PaymentMethod::COD->value,
+            'quick_bill' => true,
+        ]);
+
+        $order = Order::latest('id')->firstOrFail();
+        $response->assertRedirect(route('admin.orders.invoice', $order->id));
+
+        $this->assertDatabaseHas('invoices', [
+            'order_id' => $order->id,
+            'invoice_number' => 'INV-' . $order->order_number,
+        ]);
+    }
 }
 

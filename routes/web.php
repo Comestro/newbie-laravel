@@ -118,6 +118,8 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
 
         Route::middleware(EnsureUserIsAdmin::class . ':orders')->group(function () {
             Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+            Route::get('/orders/create', [AdminOrderController::class, 'create'])->name('orders.create');
+            Route::post('/orders', [AdminOrderController::class, 'store'])->name('orders.store');
             Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
             Route::put('/orders/{order}', [AdminOrderController::class, 'update'])->name('orders.update');
             Route::post('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');

@@ -3,11 +3,19 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\Address;
 use App\Models\Invoice;
 use App\Models\LoyaltyTransaction;
 use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Payment;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\User;
 use App\Notifications\OrderUpdatedNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,6 +50,235 @@ class AdminOrderController extends Controller
                 'search' => $search,
             ],
         ]);
+    }
+
+    public function create(): Response
+    {
+        $retailers = User::query()
+            ->where('role', UserRole::RETAILER)
+            ->where('is_active', true)
+            ->with(['retailerProfile', 'addresses' => fn ($q) => $q->orderByDesc('is_default')])
+            ->orderBy('name')
+            ->get()
+            ->map(fn (User $u) => [
+                'id' => $u->id,
+                'name' => $u->name,
+                'email' => $u->email,
+                'phone' => $u->phone,
+                'shop_name' => $u->retailerProfile?->shop_name,
+                'shop_address' => $u->retailerProfile?->shop_address,
+                'kyc_status' => $u->retailerProfile?->status,
+                'addresses' => $u->addresses->map(fn (Address $a) => [
+                    'id' => $a->id,
+                    'label' => $a->label,
+                    'line1' => $a->line1,
+                    'line2' => $a->line2,
+                    'city' => $a->city,
+                    'state' => $a->state,
+                    'pincode' => $a->pincode,
+                    'phone' => $a->phone,
+                    'is_default' => (bool) $a->is_default,
+                ])->values(),
+            ]);
+
+        $products = Product::query()
+            ->active()
+            ->with([
+                'category',
+                'images',
+                'variants' => fn ($q) => $q->active()->orderByDesc('is_default')->orderBy('id'),
+            ])
+            ->orderBy('name')
+            ->get()
+            ->map(function (Product $p) {
+                $fallbackImage = $p->images->first()?->image_url;
+
+                return [
+                    'id' => $p->id,
+                    'name' => $p->name,
+                    'brand' => $p->brand,
+                    'category_id' => $p->category_id,
+                    'category_name' => $p->category?->name ?? 'Other',
+                    'variants' => $p->variants->map(fn (ProductVariant $v) => [
+                        'id' => $v->id,
+                        'sku' => $v->sku,
+                        'variant_name' => $v->variant_name,
+                        'unit_size' => $v->unit_size,
+                        'image_url' => $v->image_url ?: $fallbackImage,
+                        'mrp' => (float) $v->mrp,
+                        'retail_price' => (float) $v->retail_price,
+                        'bulk_price' => $v->bulk_price !== null ? (float) $v->bulk_price : (float) $v->retail_price,
+                        'stock' => (int) $v->stock,
+                    ])->values(),
+                ];
+            })
+            ->filter(fn (array $p) => $p['variants']->isNotEmpty())
+            ->values();
+
+        return Inertia::render('Admin/Orders/Create', [
+            'retailers' => $retailers,
+            'products' => $products,
+            'statuses' => OrderStatus::cases(),
+            'paymentStatuses' => [PaymentStatus::PENDING->value, PaymentStatus::PAID->value],
+            'paymentMethods' => [PaymentMethod::COD->value, PaymentMethod::ONLINE->value],
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|integer|exists:users,id',
+            'address_id' => 'nullable|integer|exists:addresses,id',
+            'items' => 'required|array|min:1',
+            'items.*.variant_id' => 'required|integer|exists:product_variants,id',
+            'items.*.quantity' => 'required|integer|min:1',
+            'delivery_fee' => 'nullable|numeric|min:0',
+            'discount' => 'nullable|numeric|min:0',
+            'status' => ['nullable', Rule::enum(OrderStatus::class)],
+            'payment_status' => ['nullable', Rule::in([PaymentStatus::PENDING->value, PaymentStatus::PAID->value])],
+            'payment_method' => ['nullable', Rule::in([PaymentMethod::COD->value, PaymentMethod::ONLINE->value])],
+            'admin_notes' => 'nullable|string|max:1000',
+            'quick_bill' => 'nullable|boolean',
+        ]);
+
+        $retailer = User::with(['retailerProfile', 'addresses'])->findOrFail($validated['user_id']);
+        if ($retailer->role !== UserRole::RETAILER) {
+            return back()->withErrors(['user_id' => 'Please select a valid retailer account.']);
+        }
+
+        $mergedItems = collect($validated['items'])
+            ->groupBy('variant_id')
+            ->map(fn ($group, $variantId) => [
+                'variant_id' => (int) $variantId,
+                'quantity' => (int) $group->sum('quantity'),
+            ])
+            ->values();
+
+        try {
+            $order = DB::transaction(function () use ($retailer, $validated, $mergedItems) {
+                $variants = ProductVariant::with('product')
+                    ->whereIn('id', $mergedItems->pluck('variant_id'))
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
+
+                $lineItems = [];
+                $subtotal = 0.0;
+
+                foreach ($mergedItems as $entry) {
+                    $variant = $variants->get($entry['variant_id']);
+                    if (!$variant || !$variant->is_active) {
+                        throw new \RuntimeException('One or more selected product variants are unavailable.');
+                    }
+                    if ($variant->stock < $entry['quantity']) {
+                        $label = ($variant->product?->name ?? 'Product') . ($variant->unit_size ? " ({$variant->unit_size})" : '');
+                        throw new \RuntimeException("Insufficient stock for {$label}. Available: {$variant->stock}.");
+                    }
+
+                    $unitPrice = $variant->bulk_price !== null ? (float) $variant->bulk_price : (float) $variant->retail_price;
+                    $lineTotal = round($unitPrice * $entry['quantity'], 2);
+                    $subtotal += $lineTotal;
+
+                    $lineItems[] = [
+                        'variant' => $variant,
+                        'quantity' => $entry['quantity'],
+                        'price' => $unitPrice,
+                        'total' => $lineTotal,
+                    ];
+                }
+
+                $subtotal = round($subtotal, 2);
+                $deliveryFee = isset($validated['delivery_fee']) ? (float) $validated['delivery_fee'] : 0.0;
+                $discount = isset($validated['discount']) ? (float) $validated['discount'] : 0.0;
+                $totalAmount = max(0, round($subtotal - $discount + $deliveryFee, 2));
+
+                $address = !empty($validated['address_id'])
+                    ? Address::where('user_id', $retailer->id)->find($validated['address_id'])
+                    : null;
+
+                if (!$address) {
+                    $address = $retailer->addresses->sortByDesc('is_default')->first();
+                }
+
+                $addressSnapshot = $address ? $address->toArray() : [
+                    'label' => 'Shop',
+                    'line1' => $retailer->retailerProfile?->shop_address ?? ($retailer->retailerProfile?->shop_name ?? $retailer->name),
+                    'line2' => null,
+                    'city' => '',
+                    'state' => '',
+                    'pincode' => '',
+                    'phone' => $retailer->phone ?? '',
+                ];
+
+                $status = OrderStatus::tryFrom($validated['status'] ?? OrderStatus::CONFIRMED->value) ?? OrderStatus::CONFIRMED;
+                $paymentStatus = PaymentStatus::tryFrom($validated['payment_status'] ?? PaymentStatus::PENDING->value) ?? PaymentStatus::PENDING;
+                $paymentMethod = PaymentMethod::tryFrom($validated['payment_method'] ?? PaymentMethod::COD->value) ?? PaymentMethod::COD;
+                $isPaid = $paymentStatus === PaymentStatus::PAID;
+
+                $order = Order::create([
+                    'user_id' => $retailer->id,
+                    'address_id' => $address?->id,
+                    'total_amount' => $totalAmount,
+                    'subtotal' => $subtotal,
+                    'discount' => $discount,
+                    'delivery_fee' => $deliveryFee,
+                    'order_number' => 'TMP-' . Str::uuid(),
+                    'address' => $addressSnapshot,
+                    'status' => $status,
+                    'payment_status' => $paymentStatus,
+                    'payment_method' => $paymentMethod,
+                    'confirmed_at' => in_array($status, [OrderStatus::CONFIRMED, OrderStatus::PROCESSING, OrderStatus::SHIPPED, OrderStatus::DELIVERED], true) ? now() : null,
+                    'admin_notes' => !empty($validated['admin_notes']) ? Str::ucfirst(trim($validated['admin_notes'])) : null,
+                ]);
+
+                $orderNumber = 'ORD' . str_pad((string) $order->id, 8, '0', STR_PAD_LEFT);
+                $order->update(['order_number' => $orderNumber]);
+
+                Payment::create([
+                    'order_id' => $order->id,
+                    'user_id' => $retailer->id,
+                    'gateway' => $paymentMethod === PaymentMethod::ONLINE ? 'manual_online' : 'cod',
+                    'method' => $paymentMethod,
+                    'status' => $paymentStatus,
+                    'amount' => $totalAmount,
+                    'currency' => 'INR',
+                    'paid_at' => $isPaid ? now() : null,
+                ]);
+
+                foreach ($lineItems as $item) {
+                    $variant = $item['variant'];
+                    OrderItem::create([
+                        'order_id' => $order->id,
+                        'product_id' => $variant->product_id,
+                        'variant_id' => $variant->id,
+                        'product_name' => $variant->product?->name ?? 'Product',
+                        'variant_name' => $variant->unit_size ?: $variant->variant_name,
+                        'quantity' => $item['quantity'],
+                        'price' => $item['price'],
+                        'total' => $item['total'],
+                    ]);
+
+                    $variant->decrement('stock', $item['quantity']);
+                }
+
+                return $order;
+            });
+        } catch (\RuntimeException $e) {
+            return back()->withErrors(['items' => $e->getMessage()])->withInput();
+        }
+
+        if ($request->boolean('quick_bill')) {
+            Invoice::generateFromOrder($order);
+            $retailer->notifySafely(new OrderUpdatedNotification($order->fresh('invoice'), 'created'));
+
+            return redirect()->route('admin.orders.invoice', $order->id)
+                ->with('success', "Quick bill #{$order->order_number} generated.");
+        }
+
+        $retailer->notifySafely(new OrderUpdatedNotification($order, 'created'));
+
+        return redirect()->route('admin.orders.show', $order->id)
+            ->with('success', "Order #{$order->order_number} created successfully.");
     }
 
     public function show(Order $order): Response

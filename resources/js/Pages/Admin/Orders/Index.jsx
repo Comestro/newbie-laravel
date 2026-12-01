@@ -3,7 +3,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import SearchBar from '../../../Components/SearchBar';
 import { getOrderStatusClass, getPaymentStatusClass } from '../../../utils/orderStatus';
-import { Eye, Receipt, FilePlus2, RefreshCw } from 'lucide-react';
+import { Eye, Receipt, FilePlus2, RefreshCw, Plus } from 'lucide-react';
 
 export default function Index({ orders, statuses = [], filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
@@ -37,7 +37,7 @@ export default function Index({ orders, statuses = [], filters = {} }) {
                         className="w-full sm:w-72"
                     />
 
-                    <div className="flex items-center gap-2 w-full sm:w-auto">
+                    <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
                         <select
                             value={status}
                             onChange={(e) => {
@@ -51,6 +51,14 @@ export default function Index({ orders, statuses = [], filters = {} }) {
                                 <option key={s.value || s} value={s.value || s}>{s.value || s}</option>
                             ))}
                         </select>
+
+                        <Link
+                            href="/admin/orders/create"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-xs transition whitespace-nowrap"
+                        >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Quick Bill</span>
+                        </Link>
                     </div>
                 </div>
 
