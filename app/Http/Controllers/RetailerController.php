@@ -2,15 +2,376 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Models\Address;
+use App\Models\Coupon;
 use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Payment;
 use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\User;
+use App\Notifications\NewOrderReceivedNotification;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class RetailerController extends Controller
 {
+    public function dashboard(): Response
+    {
+        /** @var User $user */
+        $user = Auth::user()->load('retailerProfile');
+
+        $ordersQuery = Order::where('user_id', $user->id);
+
+        $stats = [
+            'totalOrders' => (clone $ordersQuery)->count(),
+            'pendingOrders' => (clone $ordersQuery)->whereIn('status', [
+                OrderStatus::PENDING->value,
+                OrderStatus::CONFIRMED->value,
+                OrderStatus::PROCESSING->value,
+                OrderStatus::SHIPPED->value,
+            ])->count(),
+            'deliveredOrders' => (clone $ordersQuery)->where('status', OrderStatus::DELIVERED->value)->count(),
+            'totalSpent' => (float) (clone $ordersQuery)->where('status', '!=', OrderStatus::CANCELLED->value)->sum('total_amount'),
+        ];
+
+        $recentOrders = Order::where('user_id', $user->id)
+            ->with('items')
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return Inertia::render('Retailer/Dashboard', [
+            'stats' => $stats,
+            'recentOrders' => $recentOrders,
+            'shopName' => $user->retailerProfile?->shop_name,
+            'kycStatus' => $user->retailerProfile?->status ?? 'PENDING',
+            'canPlaceOrder' => $user->canPlaceOrder(),
+            'needsMembership' => $user->needsMembershipToOrder(),
+        ]);
+    }
+
+    public function quickOrder(): Response
+    {
+        /** @var User $user */
+        $user = Auth::user()->load(['retailerProfile', 'addresses' => fn ($q) => $q->orderByDesc('is_default')->latest()]);
+
+        return Inertia::render('Retailer/QuickOrder', [
+            'products' => Product::posCatalog(),
+            'addresses' => $user->addresses,
+            'shopProfile' => [
+                'shop_name' => $user->retailerProfile?->shop_name,
+                'shop_address' => $user->retailerProfile?->shop_address,
+                'status' => $user->retailerProfile?->status ?? 'PENDING',
+            ],
+            'canPlaceOrder' => $user->canPlaceOrder(),
+            'needsMembership' => $user->needsMembershipToOrder(),
+        ]);
+    }
+
+    public function applyQuickCoupon(Request $request): JsonResponse
+    {
+        $request->validate([
+            'code' => 'required|string|max:50',
+            'subtotal' => 'required|numeric|min:0',
+        ]);
+
+        $code = strtoupper(trim($request->input('code')));
+        $coupon = Coupon::where('code', $code)->first();
+
+        if (!$coupon) {
+            return response()->json(['message' => 'Invalid coupon code.'], 422);
+        }
+
+        $subtotal = (float) $request->input('subtotal');
+        if ($error = $coupon->isValidForAmount($subtotal, Auth::user())) {
+            return response()->json(['message' => $error], 422);
+        }
+
+        return response()->json([
+            'code' => $coupon->code,
+            'type' => $coupon->type,
+            'value' => (float) $coupon->value,
+            'discount' => $coupon->calculateDiscount($subtotal),
+            'message' => "Coupon {$coupon->code} applied!",
+        ]);
+    }
+
+    public function createQuickRazorpayOrder(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        if ($user->needsMembershipToOrder()) {
+            return response()->json(['message' => 'Membership plan is required before placing orders.'], 403);
+        }
+        if (!$user->canPlaceOrder()) {
+            return response()->json(['message' => 'Retailer KYC approval is required before placing orders.'], 403);
+        }
+
+        $validated = $request->validate([
+            'items' => 'required|array|min:1',
+            'items.*.variant_id' => 'required|integer|exists:product_variants,id',
+            'items.*.quantity' => 'required|integer|min:1',
+            'coupon_code' => 'nullable|string|max:50',
+        ]);
+
+        try {
+            $summary = $this->resolveQuickOrderItems($validated['items'], $user, $validated['coupon_code'] ?? null, false);
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if ($summary['payable_total'] <= 0) {
+            return response()->json(['free' => true, 'payable' => 0]);
+        }
+
+        $amountInPaise = (int) round($summary['payable_total'] * 100);
+        $key = config('services.razorpay.key');
+        $secret = config('services.razorpay.secret');
+
+        $response = Http::withBasicAuth($key, $secret)
+            ->post('https://api.razorpay.com/v1/orders', [
+                'amount' => $amountInPaise,
+                'currency' => 'INR',
+                'receipt' => 'qord_' . Str::random(12),
+            ]);
+
+        if ($response->failed()) {
+            return response()->json([
+                'message' => $response->json('error.description') ?? 'Unable to initiate Razorpay payment.',
+            ], 502);
+        }
+
+        return response()->json([
+            'order_id' => $response->json('id'),
+            'amount' => $response->json('amount'),
+            'currency' => $response->json('currency', 'INR'),
+            'key' => $key,
+        ]);
+    }
+
+    public function storeQuickOrder(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = Auth::user()->load(['retailerProfile', 'addresses']);
+
+        if ($user->needsMembershipToOrder()) {
+            return back()->with('error', 'Membership plan is required before placing orders.');
+        }
+
+        if (!$user->canPlaceOrder()) {
+            return back()->with('error', 'Retailer KYC approval is required before placing orders.');
+        }
+
+        $validated = $request->validate([
+            'address_id' => 'nullable|integer|exists:addresses,id',
+            'items' => 'required|array|min:1',
+            'items.*.variant_id' => 'required|integer|exists:product_variants,id',
+            'items.*.quantity' => 'required|integer|min:1',
+            'payment_method' => 'nullable|in:COD,ONLINE',
+            'coupon_code' => 'nullable|string|max:50',
+            'razorpay_order_id' => 'nullable|string',
+            'razorpay_payment_id' => 'nullable|string',
+            'razorpay_signature' => 'nullable|string',
+            'notes' => 'nullable|string|max:500',
+        ]);
+
+        $paymentMethod = $validated['payment_method'] ?? PaymentMethod::COD->value;
+
+        try {
+            $order = DB::transaction(function () use ($user, $validated, $paymentMethod, $request) {
+                $summary = $this->resolveQuickOrderItems(
+                    $validated['items'],
+                    $user,
+                    $validated['coupon_code'] ?? null,
+                    true
+                );
+
+                $isOnline = $paymentMethod === PaymentMethod::ONLINE->value && $summary['payable_total'] > 0;
+
+                if ($isOnline) {
+                    $expectedSignature = hash_hmac(
+                        'sha256',
+                        $request->input('razorpay_order_id') . '|' . $request->input('razorpay_payment_id'),
+                        config('services.razorpay.secret')
+                    );
+
+                    if (
+                        !$request->filled('razorpay_order_id') ||
+                        !$request->filled('razorpay_payment_id') ||
+                        !hash_equals($expectedSignature, (string) $request->input('razorpay_signature'))
+                    ) {
+                        throw new \RuntimeException('Payment verification failed. Please try again.');
+                    }
+                }
+
+                $isPaid = $isOnline || $summary['payable_total'] <= 0;
+
+                $address = !empty($validated['address_id'])
+                    ? Address::where('user_id', $user->id)->find($validated['address_id'])
+                    : null;
+
+                if (!$address) {
+                    $address = $user->addresses->sortByDesc('is_default')->first();
+                }
+
+                $addressSnapshot = $address ? $address->toArray() : [
+                    'label' => 'Shop',
+                    'line1' => $user->retailerProfile?->shop_address ?? ($user->retailerProfile?->shop_name ?? $user->name),
+                    'line2' => null,
+                    'city' => '',
+                    'state' => '',
+                    'pincode' => '',
+                    'phone' => $user->phone ?? '',
+                ];
+
+                $order = Order::create([
+                    'user_id' => $user->id,
+                    'address_id' => $address?->id,
+                    'total_amount' => $summary['payable_total'],
+                    'subtotal' => $summary['subtotal'],
+                    'discount' => $summary['coupon_discount'],
+                    'coupon_code' => $summary['coupon']?->code,
+                    'coupon_discount' => $summary['coupon_discount'],
+                    'delivery_fee' => 0,
+                    'order_number' => 'TMP-' . Str::uuid(),
+                    'address' => $addressSnapshot,
+                    'status' => OrderStatus::PENDING,
+                    'payment_status' => $isPaid ? PaymentStatus::PAID : PaymentStatus::PENDING,
+                    'payment_method' => $isOnline ? PaymentMethod::ONLINE : PaymentMethod::COD,
+                    'notes' => !empty($validated['notes']) ? trim($validated['notes']) : null,
+                ]);
+
+                $orderNumber = 'ORD' . str_pad((string) $order->id, 8, '0', STR_PAD_LEFT);
+                $order->update(['order_number' => $orderNumber]);
+
+                Payment::create([
+                    'order_id' => $order->id,
+                    'user_id' => $user->id,
+                    'gateway' => $isOnline ? 'razorpay' : 'cod',
+                    'method' => $isOnline ? PaymentMethod::ONLINE : PaymentMethod::COD,
+                    'status' => $isPaid ? PaymentStatus::PAID : PaymentStatus::PENDING,
+                    'amount' => $summary['payable_total'],
+                    'currency' => 'INR',
+                    'gateway_order_id' => $isOnline ? $request->input('razorpay_order_id') : null,
+                    'gateway_payment_id' => $isOnline ? $request->input('razorpay_payment_id') : null,
+                    'gateway_signature' => $isOnline ? $request->input('razorpay_signature') : null,
+                    'paid_at' => $isPaid ? now() : null,
+                ]);
+
+                if ($summary['coupon']) {
+                    $summary['coupon']->increment('used_count');
+                }
+
+                foreach ($summary['line_items'] as $item) {
+                    $variant = $item['variant'];
+                    OrderItem::create([
+                        'order_id' => $order->id,
+                        'product_id' => $variant->product_id,
+                        'variant_id' => $variant->id,
+                        'product_name' => $variant->product?->name ?? 'Product',
+                        'variant_name' => $variant->unit_size ?: $variant->variant_name,
+                        'quantity' => $item['quantity'],
+                        'price' => $item['price'],
+                        'total' => $item['total'],
+                    ]);
+
+                    $variant->decrement('stock', $item['quantity']);
+                }
+
+                return $order;
+            });
+        } catch (\RuntimeException $e) {
+            return back()->withErrors(['items' => $e->getMessage()])->withInput();
+        }
+
+        User::notifyAdmins(new NewOrderReceivedNotification($order, $user), 'orders');
+
+        return redirect()->route('retailer.orders')
+            ->with('success', "Quick order #{$order->order_number} placed successfully!");
+    }
+
+    private function resolveQuickOrderItems(array $rawItems, User $user, ?string $couponCode, bool $lockForUpdate): array
+    {
+        $mergedItems = collect($rawItems)
+            ->groupBy('variant_id')
+            ->map(fn ($group, $variantId) => [
+                'variant_id' => (int) $variantId,
+                'quantity' => (int) $group->sum('quantity'),
+            ])
+            ->values();
+
+        $variantQuery = ProductVariant::with('product')->whereIn('id', $mergedItems->pluck('variant_id'));
+        if ($lockForUpdate) {
+            $variantQuery->lockForUpdate();
+        }
+        $variants = $variantQuery->get()->keyBy('id');
+
+        $lineItems = [];
+        $subtotal = 0.0;
+
+        foreach ($mergedItems as $entry) {
+            $variant = $variants->get($entry['variant_id']);
+            if (!$variant || !$variant->is_active) {
+                throw new \RuntimeException('One or more selected products are unavailable.');
+            }
+            if ($variant->stock < $entry['quantity']) {
+                $label = ($variant->product?->name ?? 'Product') . ($variant->unit_size ? " ({$variant->unit_size})" : '');
+                throw new \RuntimeException("Insufficient stock for {$label}. Available: {$variant->stock}.");
+            }
+
+            $unitPrice = $variant->bulk_price !== null ? (float) $variant->bulk_price : (float) $variant->retail_price;
+            $lineTotal = round($unitPrice * $entry['quantity'], 2);
+            $subtotal += $lineTotal;
+
+            $lineItems[] = [
+                'variant' => $variant,
+                'quantity' => $entry['quantity'],
+                'price' => $unitPrice,
+                'total' => $lineTotal,
+            ];
+        }
+
+        $subtotal = round($subtotal, 2);
+        $coupon = null;
+        $couponDiscount = 0.0;
+
+        if ($couponCode && trim($couponCode) !== '') {
+            $couponQuery = Coupon::where('code', strtoupper(trim($couponCode)));
+            if ($lockForUpdate) {
+                $couponQuery->lockForUpdate();
+            }
+            $coupon = $couponQuery->first();
+
+            if (!$coupon) {
+                throw new \RuntimeException('Invalid coupon code.');
+            }
+            if ($error = $coupon->isValidForAmount($subtotal, $user)) {
+                throw new \RuntimeException($error);
+            }
+            $couponDiscount = $coupon->calculateDiscount($subtotal);
+        }
+
+        $payableTotal = max(0, round($subtotal - $couponDiscount, 2));
+
+        return [
+            'line_items' => $lineItems,
+            'subtotal' => $subtotal,
+            'coupon' => $coupon,
+            'coupon_discount' => $couponDiscount,
+            'payable_total' => $payableTotal,
+        ];
+    }
     public function orders(): Response
     {
         $orders = Order::where('user_id', Auth::id())

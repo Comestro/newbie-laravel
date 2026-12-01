@@ -6,6 +6,7 @@ export default function PanelSidebar({
     brandHref = '/',
     badge = '',
     badgeClassName = 'text-slate-400',
+    badgeBelow = false,
     links = [],
     rootPath = '/',
     accent = 'purple',
@@ -29,10 +30,17 @@ export default function PanelSidebar({
         <aside className="w-60 bg-white border-r border-slate-100 flex flex-col shrink-0 h-full">
             {/* Brand */}
             <div className="h-16 flex items-center justify-between px-6 border-b border-slate-100 shrink-0">
-                <Link href={brandHref} className="flex items-center gap-2">
-                    <img src="/logo.png" className="h-8 w-auto" alt={badge || 'Newbie'} />
+                <Link
+                    href={brandHref}
+                    className={badgeBelow ? 'flex flex-col items-start leading-none' : 'flex items-center gap-2'}
+                >
+                    <img src="/logo.png" className={badgeBelow ? 'h-7 w-auto' : 'h-8 w-auto'} alt={badge || 'Newbie'} />
                     {badge && (
-                        <span className={`text-xs uppercase tracking-wider font-bold ${badgeClassName}`}>
+                        <span
+                            className={`uppercase tracking-wider font-bold ${
+                                badgeBelow ? 'text-[10px] mt-1' : 'text-xs'
+                            } ${badgeClassName}`}
+                        >
                             {badge}
                         </span>
                     )}

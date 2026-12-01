@@ -21,8 +21,8 @@ import {
 
 export default function ProfileEditor({ user: propUser }) {
     const { auth } = usePage().props;
-    const user = propUser || auth?.user || {};
-    const isRetailer = Boolean(user?.is_retailer);
+    const user = { ...(auth?.user || {}), ...(propUser || {}) };
+    const isRetailer = Boolean(user?.is_retailer || user?.role === 'retailer');
     const [showPassword, setShowPassword] = useState(false);
     const [avatarPreview, setAvatarPreview] = useState(null);
 
@@ -159,7 +159,7 @@ export default function ProfileEditor({ user: propUser }) {
                                     <p className="text-[11px] text-slate-500 font-mono">GSTIN: {user.gst_number}</p>
                                 )}
                                 <Link
-                                    href={route('applytoretailer')}
+                                    href={isRetailer ? route('retailer.kyc') : route('applytoretailer')}
                                     className="inline-flex items-center gap-1 text-[11px] font-semibold text-purple-600 hover:text-purple-700"
                                 >
                                     <BadgeCheck className="w-3.5 h-3.5" />

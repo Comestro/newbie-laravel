@@ -1,0 +1,489 @@
+import React, { useMemo, useState } from 'react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import axios from 'axios';
+import toast from 'react-hot-toast';
+import RetailerLayout from '../../Layouts/RetailerLayout';
+import PosProductPicker from '../../Components/Orders/PosProductPicker';
+import { openRazorpayCheckout } from '../../utils/razorpay';
+import {
+    Banknote,
+    CreditCard,
+    MapPin,
+    Minus,
+    Plus,
+    Receipt,
+    ShieldAlert,
+    ShoppingBag,
+    Tag,
+    Trash2,
+    X,
+    Zap,
+} from 'lucide-react';
+
+export default function QuickOrder({
+    products = [],
+    addresses = [],
+    shopProfile = {},
+    canPlaceOrder = false,
+    needsMembership = false,
+}) {
+    const { auth } = usePage().props;
+    const defaultAddr = addresses.find((a) => a.is_default) || addresses[0] || null;
+    const [couponInput, setCouponInput] = useState('');
+    const [appliedCoupon, setAppliedCoupon] = useState(null);
+    const [applyingCoupon, setApplyingCoupon] = useState(false);
+    const [payingOnline, setPayingOnline] = useState(false);
+
+    const { data, setData, post, transform, processing, errors } = useForm({
+        address_id: defaultAddr ? defaultAddr.id : '',
+        items: [],
+        payment_method: 'COD',
+        coupon_code: '',
+        notes: '',
+    });
+
+    const addItemToBill = (product, variant, qty) => {
+        const unitPrice = Number(variant.bulk_price ?? variant.retail_price ?? 0);
+        setData((prev) => {
+            const existingIndex = prev.items.findIndex(
+                (item) => Number(item.variant_id) === Number(variant.id)
+            );
+            if (existingIndex !== -1) {
+                const updated = [...prev.items];
+                const nextQty = Math.min(Number(variant.stock), updated[existingIndex].quantity + qty);
+                updated[existingIndex] = { ...updated[existingIndex], quantity: nextQty };
+                return { ...prev, items: updated };
+            }
+
+            return {
+                ...prev,
+                items: [
+                    ...prev.items,
+                    {
+                        product_id: product.id,
+                        variant_id: variant.id,
+                        product_name: product.name,
+                        unit_size: variant.unit_size || variant.variant_name,
+                        price: unitPrice,
+                        stock: Number(variant.stock),
+                        quantity: qty,
+                    },
+                ],
+            };
+        });
+    };
+
+    const updateQty = (variantId, nextQty) => {
+        setData((prev) => ({
+            ...prev,
+            items: prev.items.map((item) => {
+                if (Number(item.variant_id) !== Number(variantId)) return item;
+                const clamped = Math.max(1, Math.min(item.stock, Number(nextQty) || 1));
+                return { ...item, quantity: clamped };
+            }),
+        }));
+    };
+
+    const removeItem = (variantId) => {
+        setData((prev) => ({
+            ...prev,
+            items: prev.items.filter((item) => Number(item.variant_id) !== Number(variantId)),
+        }));
+    };
+
+    const totalUnits = useMemo(
+        () => data.items.reduce((sum, item) => sum + item.quantity, 0),
+        [data.items]
+    );
+    const subtotal = useMemo(
+        () => data.items.reduce((sum, item) => sum + item.price * item.quantity, 0),
+        [data.items]
+    );
+    const couponDiscount = appliedCoupon ? Number(appliedCoupon.discount || 0) : 0;
+    const grandTotal = Math.max(0, subtotal - couponDiscount);
+
+    const handleApplyCoupon = async () => {
+        const code = couponInput.trim();
+        if (!code || subtotal <= 0) return;
+        setApplyingCoupon(true);
+        try {
+            const res = await axios.post('/retailer/quick-order/apply-coupon', {
+                code,
+                subtotal,
+            });
+            setAppliedCoupon(res.data);
+            setData('coupon_code', res.data.code);
+            toast.success(res.data.message || 'Coupon applied!');
+        } catch (err) {
+            toast.error(err?.response?.data?.message || 'Unable to apply coupon.');
+        } finally {
+            setApplyingCoupon(false);
+        }
+    };
+
+    const removeCoupon = () => {
+        setAppliedCoupon(null);
+        setCouponInput('');
+        setData('coupon_code', '');
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (data.items.length === 0 || !canPlaceOrder) return;
+
+        if (data.payment_method === 'ONLINE' && grandTotal > 0) {
+            setPayingOnline(true);
+            try {
+                const res = await axios.post('/retailer/quick-order/razorpay', {
+                    items: data.items.map((i) => ({
+                        variant_id: i.variant_id,
+                        quantity: i.quantity,
+                    })),
+                    coupon_code: appliedCoupon?.code || '',
+                });
+
+                if (res.data?.free) {
+                    transform((current) => ({
+                        ...current,
+                        coupon_code: appliedCoupon?.code || '',
+                    }));
+                    post('/retailer/quick-order');
+                    return;
+                }
+
+                await openRazorpayCheckout({
+                    orderData: res.data,
+                    description: 'Retailer Wholesale Quick Order',
+                    prefill: {
+                        name: auth?.user?.name || '',
+                        email: auth?.user?.email || '',
+                        contact: auth?.user?.phone || '',
+                    },
+                    onFailure: (msg) => {
+                        toast.error(msg);
+                        setPayingOnline(false);
+                    },
+                    onSuccess: (paymentResponse) => {
+                        router.post('/retailer/quick-order', {
+                            ...data,
+                            coupon_code: appliedCoupon?.code || '',
+                            razorpay_order_id: paymentResponse.razorpay_order_id,
+                            razorpay_payment_id: paymentResponse.razorpay_payment_id,
+                            razorpay_signature: paymentResponse.razorpay_signature,
+                        }, {
+                            onFinish: () => setPayingOnline(false),
+                        });
+                    },
+                    onDismiss: () => setPayingOnline(false),
+                });
+            } catch (err) {
+                toast.error(err?.response?.data?.message || 'Unable to start online payment.');
+                setPayingOnline(false);
+            }
+            return;
+        }
+
+        transform((current) => ({
+            ...current,
+            coupon_code: appliedCoupon?.code || '',
+        }));
+        post('/retailer/quick-order');
+    };
+
+    return (
+        <RetailerLayout
+            title="Quick Order"
+            subtitle="Fast bulk ordering with wholesale retailer pricing"
+        >
+            <Head title="Quick Order - Retailer Console" />
+
+            {!canPlaceOrder && (
+                <div className="mb-4 p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 text-xs text-amber-900 font-medium">
+                        <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
+                        <span>
+                            {needsMembership
+                                ? 'Active membership is required before placing orders.'
+                                : `KYC verification (${shopProfile.status || 'PENDING'}) is required before placing orders.`}
+                        </span>
+                    </div>
+                    <Link
+                        href={needsMembership ? '/loyalty' : '/retailer/kyc'}
+                        className="shrink-0 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition"
+                    >
+                        {needsMembership ? 'Activate Membership' : 'View KYC'}
+                    </Link>
+                </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:h-[calc(100vh-152px)]">
+                {/* LEFT: Shared POS Product Picker (no stock, emerald theme) */}
+                <div className="lg:col-span-7 lg:h-full min-h-0">
+                    <PosProductPicker
+                        products={products}
+                        items={data.items}
+                        onAddItem={addItemToBill}
+                        showStock={false}
+                        accent="emerald"
+                    />
+                </div>
+
+                {/* RIGHT: Retailer Quick Order Cart */}
+                <div className="lg:col-span-5 bg-white rounded-2xl border border-emerald-200/70 shadow-sm overflow-hidden flex flex-col lg:h-full min-h-0">
+                    <div className="shrink-0 p-3.5 bg-gradient-to-r from-emerald-700 to-teal-700 text-white space-y-2.5">
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                                <Receipt className="w-4 h-4 text-emerald-200" />
+                                <span className="text-xs font-bold uppercase tracking-wider">
+                                    Wholesale Order Cart
+                                </span>
+                            </div>
+                            <span className="px-2 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold text-white">
+                                {data.items.length} items • {totalUnits} units
+                            </span>
+                        </div>
+
+                        <div className="flex items-center gap-2 text-[11px] text-emerald-50">
+                            <MapPin className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
+                            {addresses.length > 0 ? (
+                                <select
+                                    value={data.address_id}
+                                    onChange={(e) => setData('address_id', e.target.value)}
+                                    className="w-full text-xs rounded-lg border border-white/20 bg-white/10 text-white py-1.5 px-2.5 focus:border-white focus:ring-0"
+                                >
+                                    {addresses.map((addr) => (
+                                        <option key={addr.id} value={addr.id} className="text-slate-900">
+                                            [{addr.label || 'Address'}] {addr.line1}, {addr.city}
+                                        </option>
+                                    ))}
+                                </select>
+                            ) : (
+                                <span className="truncate">
+                                    {shopProfile.shop_address || 'Default shop address'}
+                                </span>
+                            )}
+                        </div>
+                    </div>
+
+                    {errors.items && (
+                        <div className="px-3.5 py-2 bg-rose-50 border-b border-rose-100 text-xs text-rose-700 font-medium">
+                            {errors.items}
+                        </div>
+                    )}
+
+                    {/* Bill Line Items */}
+                    <div className="px-4 py-2.5 flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100 max-h-60 lg:max-h-none">
+                        {data.items.length === 0 ? (
+                            <div className="py-10 text-center text-slate-400">
+                                <ShoppingBag className="w-7 h-7 mx-auto mb-1.5 opacity-40" />
+                                <p className="text-xs">Select a product on the left to add to order</p>
+                            </div>
+                        ) : (
+                            data.items.map((item) => (
+                                <div
+                                    key={item.variant_id}
+                                    className="py-2.5 first:pt-0 last:pb-0 flex items-center gap-2.5"
+                                >
+                                    <div className="min-w-0 flex-1">
+                                        <p className="text-xs font-semibold text-slate-900 truncate">
+                                            {item.product_name}
+                                        </p>
+                                        <p className="text-[11px] text-slate-500">
+                                            {item.unit_size} • ₹{item.price.toFixed(2)}
+                                        </p>
+                                    </div>
+
+                                    <div className="inline-flex items-center border border-slate-200 rounded-lg bg-slate-50 shrink-0">
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                item.quantity <= 1
+                                                    ? removeItem(item.variant_id)
+                                                    : updateQty(item.variant_id, item.quantity - 1)
+                                            }
+                                            className="px-2 py-1 text-slate-600 hover:text-purple-700"
+                                        >
+                                            <Minus className="w-3 h-3" />
+                                        </button>
+                                        <input
+                                            type="number"
+                                            min="1"
+                                            max={item.stock}
+                                            value={item.quantity}
+                                            onChange={(e) => updateQty(item.variant_id, e.target.value)}
+                                            className="w-10 text-center text-xs font-bold bg-transparent border-0 py-0.5 px-0 focus:ring-0 tabular-nums"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => updateQty(item.variant_id, item.quantity + 1)}
+                                            className="px-2 py-1 text-slate-600 hover:text-purple-700"
+                                        >
+                                            <Plus className="w-3 h-3" />
+                                        </button>
+                                    </div>
+
+                                    <div className="text-right shrink-0 min-w-[72px]">
+                                        <p className="text-xs font-bold text-slate-900 tabular-nums">
+                                            ₹{(item.price * item.quantity).toFixed(2)}
+                                        </p>
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => removeItem(item.variant_id)}
+                                        className="p-1 text-slate-400 hover:text-rose-600 shrink-0 transition"
+                                        title="Remove"
+                                    >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                </div>
+                            ))
+                        )}
+                    </div>
+
+                    {/* Footer */}
+                    <div className="shrink-0 p-3.5 bg-slate-50/90 border-t border-slate-200/80 space-y-2.5">
+                        {/* Payment Method */}
+                        <div>
+                            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                Payment Method
+                            </label>
+                            <div className="grid grid-cols-2 gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setData('payment_method', 'COD')}
+                                    className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border text-xs font-semibold transition ${
+                                        data.payment_method === 'COD'
+                                            ? 'border-emerald-600 bg-emerald-50 text-emerald-700 shadow-xs'
+                                            : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                                    }`}
+                                >
+                                    <Banknote className="w-3.5 h-3.5" />
+                                    <span>Cash on Delivery</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setData('payment_method', 'ONLINE')}
+                                    className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border text-xs font-semibold transition ${
+                                        data.payment_method === 'ONLINE'
+                                            ? 'border-emerald-600 bg-emerald-50 text-emerald-700 shadow-xs'
+                                            : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                                    }`}
+                                >
+                                    <CreditCard className="w-3.5 h-3.5" />
+                                    <span>Pay Online</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Coupon Code */}
+                        <div>
+                            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                Coupon Code
+                            </label>
+                            {appliedCoupon ? (
+                                <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+                                    <div className="flex items-center gap-1.5 text-emerald-800 font-semibold">
+                                        <Tag className="w-3.5 h-3.5 text-emerald-600" />
+                                        <span>{appliedCoupon.code}</span>
+                                        <span className="text-emerald-600">
+                                            (-₹{Number(appliedCoupon.discount).toFixed(2)})
+                                        </span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={removeCoupon}
+                                        className="text-emerald-700 hover:text-rose-600"
+                                        title="Remove coupon"
+                                    >
+                                        <X className="w-3.5 h-3.5" />
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="flex gap-2">
+                                    <input
+                                        type="text"
+                                        value={couponInput}
+                                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                                        placeholder="Enter coupon code..."
+                                        className="flex-1 text-xs rounded-xl border border-slate-200 bg-white py-1.5 px-3 uppercase"
+                                    />
+                                    <button
+                                        type="button"
+                                        disabled={applyingCoupon || !couponInput.trim() || subtotal <= 0}
+                                        onClick={handleApplyCoupon}
+                                        className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-semibold transition"
+                                    >
+                                        {applyingCoupon ? '...' : 'Apply'}
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+
+                        <input
+                            type="text"
+                            value={data.notes}
+                            onChange={(e) => setData('notes', e.target.value)}
+                            placeholder="Optional order note..."
+                            className="w-full text-xs rounded-lg border border-slate-200 bg-white py-1.5 px-2.5"
+                        />
+
+                        <div className="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1.5 text-xs">
+                            <div className="flex justify-between text-slate-600">
+                                <span>Subtotal</span>
+                                <span className="tabular-nums font-medium">₹{subtotal.toFixed(2)}</span>
+                            </div>
+                            {couponDiscount > 0 && (
+                                <div className="flex justify-between text-emerald-600 font-medium">
+                                    <span>Coupon ({appliedCoupon.code})</span>
+                                    <span className="tabular-nums">-₹{couponDiscount.toFixed(2)}</span>
+                                </div>
+                            )}
+                            <div className="flex justify-between items-center text-sm font-extrabold text-slate-900 pt-1.5 border-t border-dashed border-slate-200">
+                                <span>Order Total ({data.payment_method})</span>
+                                <span className="text-base text-emerald-700 tabular-nums">
+                                    ₹{grandTotal.toFixed(2)}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            {data.items.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setData('items', []);
+                                        removeCoupon();
+                                    }}
+                                    className="px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition"
+                                >
+                                    Clear
+                                </button>
+                            )}
+                            <button
+                                type="submit"
+                                disabled={
+                                    processing ||
+                                    payingOnline ||
+                                    !canPlaceOrder ||
+                                    data.items.length === 0
+                                }
+                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold shadow-xs transition"
+                            >
+                                <Zap className="w-4 h-4" />
+                                <span>
+                                    {processing || payingOnline
+                                        ? 'Processing...'
+                                        : data.payment_method === 'ONLINE' && grandTotal > 0
+                                        ? `Pay & Place Order • ₹${grandTotal.toFixed(2)}`
+                                        : `Place Quick Order • ₹${grandTotal.toFixed(2)}`}
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </RetailerLayout>
+    );
+}
+
