@@ -32,6 +32,16 @@ class RetailerQuickOrderTest extends TestCase
         $this->admin = User::where('email', 'admin@newbie.com')->firstOrFail();
     }
 
+    public function test_retailer_login_redirects_to_retailer_dashboard(): void
+    {
+        $response = $this->post('/login', [
+            'email' => $this->retailer->email,
+            'password' => 'password',
+        ]);
+
+        $response->assertRedirect(route('retailer.dashboard'));
+    }
+
     public function test_retailer_can_view_dashboard_and_quick_order_page(): void
     {
         $this->actingAs($this->retailer)
