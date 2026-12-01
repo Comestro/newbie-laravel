@@ -93,7 +93,7 @@ export default function Index({ banners = [] }) {
                                             </td>
                                             <td className="py-3 px-4">
                                                 <span className="text-[11px] text-slate-600 font-mono">
-                                                    {banner.cta_link || '/catalog'}
+                                                    {banner.cta_link || '/'}
                                                 </span>
                                             </td>
                                             <td className="py-3 px-4 text-center font-mono text-slate-600">

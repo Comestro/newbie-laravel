@@ -43,7 +43,7 @@
                                 <p style="margin:0 0 24px;font-size:14px;line-height:1.6;color:#475569;">
                                     Explore farm-fresh milk, curd, paneer, mineral water, and beverages—and earn loyalty points on your orders.
                                 </p>
-                                <a href="{{ url('/catalog') }}" style="display:inline-block;background-color:#7c3aed;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;padding:12px 24px;border-radius:10px;">
+                                <a href="{{ url('/') }}" style="display:inline-block;background-color:#7c3aed;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;padding:12px 24px;border-radius:10px;">
                                     Start Shopping &rarr;
                                 </a>
                             @endif

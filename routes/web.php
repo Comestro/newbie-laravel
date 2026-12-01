@@ -38,7 +38,6 @@ Route::middleware('guest')->group(function () {
     Route::post('/forgot-password/reset', [ForgotPasswordOtpController::class, 'resetPassword'])
         ->name('password.otp.reset');
 });
-Route::get('/catalog', [ShopController::class, 'catalog'])->name('catalog');
 Route::get('/search/suggestions', [ShopController::class, 'liveSearch'])->name('search.suggestions');
 Route::get('/product/{product:slug}', [ShopController::class, 'show'])->name('product.show');
 Route::get('/pincode/{pincode}', [CustomerPortalController::class, 'lookupPincode'])
@@ -132,6 +131,7 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
             Route::get('/review-retailer/create', [AdminRetailerReviewController::class, 'create'])->name('reviewretailer.create');
             Route::post('/review-retailer', [AdminRetailerReviewController::class, 'store'])->name('reviewretailer.store');
             Route::get('/review-retailer/{user}', [AdminRetailerReviewController::class, 'show'])->name('reviewretailer.show');
+            Route::match(['put', 'patch', 'post'], '/review-retailer/{user}', [AdminRetailerReviewController::class, 'update'])->name('reviewretailer.update');
             Route::post('/review-retailer/{user}/approve', [AdminRetailerReviewController::class, 'approve'])->name('reviewretailer.approve');
             Route::post('/review-retailer/{user}/reject', [AdminRetailerReviewController::class, 'reject'])->name('reviewretailer.reject');
         });

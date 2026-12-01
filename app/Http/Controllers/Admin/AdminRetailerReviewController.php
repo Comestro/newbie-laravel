@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -222,15 +223,7 @@ class AdminRetailerReviewController extends Controller
             return [$user, $profile];
         });
 
-        if ($request->hasFile('shop_image')) {
-            $imageKitService->queueUpload($request->file('shop_image'), RetailerProfile::class, $profile->id, 'shop_image', '/retailer/shops');
-        }
-        if ($request->hasFile('aadhaar_front')) {
-            $imageKitService->queueUpload($request->file('aadhaar_front'), RetailerProfile::class, $profile->id, 'aadhaar_card_front', '/retailer/aadhaar');
-        }
-        if ($request->hasFile('aadhaar_back')) {
-            $imageKitService->queueUpload($request->file('aadhaar_back'), RetailerProfile::class, $profile->id, 'aadhaar_card_back', '/retailer/aadhaar');
-        }
+        $this->queueProfileImages($request, $profile, $imageKitService);
 
         try {
             Mail::to($user->email)->queue(new WelcomeMail($user));
@@ -239,6 +232,66 @@ class AdminRetailerReviewController extends Controller
         }
 
         return redirect()->route('admin.reviewretailer')->with('success', "Retailer {$user->name} created successfully.");
+    }
+
+    public function update(Request $request, User $user, ImageKitService $imageKitService): RedirectResponse
+    {
+        $profile = RetailerProfile::where('user_id', $user->id)->firstOrFail();
+
+        if ($request->boolean('document_only')) {
+            $request->validate([
+                'shop_image' => 'nullable|image|max:4096',
+                'aadhaar_front' => 'nullable|image|max:4096',
+                'aadhaar_back' => 'nullable|image|max:4096',
+            ]);
+        } else {
+            $validated = $request->validate([
+                'name' => ['required', 'string', 'min:2', 'max:100', 'regex:/^[\pL\s\.\'\-]+$/u'],
+                'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+                'phone' => ['required', 'string', 'regex:/^[6-9]\d{9}$/'],
+                'shop_name' => 'required|string|max:255',
+                'shop_address' => 'required|string|max:500',
+                'gst_number' => 'nullable|string|max:20',
+                'aadhaar_card' => 'nullable|string|size:12',
+                'shop_image' => 'nullable|image|max:4096',
+                'aadhaar_front' => 'nullable|image|max:4096',
+                'aadhaar_back' => 'nullable|image|max:4096',
+            ]);
+
+            DB::transaction(function () use ($user, $profile, $validated) {
+                $user->update([
+                    'name' => Str::title(trim($validated['name'])),
+                    'email' => trim($validated['email']),
+                    'phone' => trim($validated['phone']),
+                ]);
+
+                $profile->update([
+                    'shop_name' => Str::title(trim($validated['shop_name'])),
+                    'shop_address' => trim($validated['shop_address']),
+                    'gst_number' => !empty($validated['gst_number']) ? strtoupper(trim($validated['gst_number'])) : null,
+                    'aadhaar_card' => !empty($validated['aadhaar_card']) ? trim($validated['aadhaar_card']) : null,
+                ]);
+            });
+        }
+
+        $this->queueProfileImages($request, $profile, $imageKitService);
+
+        return back()->with('success', 'Retailer details & KYC updated successfully.');
+    }
+
+    private function queueProfileImages(Request $request, RetailerProfile $profile, ImageKitService $imageKitService): void
+    {
+        $map = [
+            'shop_image' => ['shop_image', '/retailer/shops'],
+            'aadhaar_front' => ['aadhaar_card_front', '/retailer/aadhaar'],
+            'aadhaar_back' => ['aadhaar_card_back', '/retailer/aadhaar'],
+        ];
+
+        foreach ($map as $input => [$column, $folder]) {
+            if ($request->hasFile($input)) {
+                $imageKitService->queueUpload($request->file($input), RetailerProfile::class, $profile->id, $column, $folder);
+            }
+        }
     }
 
     private function sendKycStatusMail(User $user, string $status, ?string $shopName = null, ?string $rejectionReason = null): void

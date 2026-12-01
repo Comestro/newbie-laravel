@@ -795,13 +795,13 @@ class AdminProductTest extends TestCase
                 ->where('product.variants.0.id', $v1->id)
             );
 
-        // If all variants are inactive, product should not appear in catalog or detail page
+        // If all variants are inactive, product should not appear on home or detail page
         $v1->update(['status' => 'inactive']);
 
-        $this->get('/catalog')
+        $this->get('/')
             ->assertStatus(200)
             ->assertInertia(fn ($page) => $page
-                ->component('Shop/Catalog')
+                ->component('Shop/Home')
                 ->has('products.data', 0)
             );
 

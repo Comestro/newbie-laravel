@@ -310,7 +310,7 @@ export default function ProductShow({ product, relatedProducts = [], initialVari
                             </h2>
                             {product.category?.slug && (
                                 <Link
-                                    href={`/catalog?category=${product.category.slug}`}
+                                    href={`/?category=${product.category.slug}`}
                                     className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 hover:text-purple-700 transition"
                                 >
                                     <span>See all</span>

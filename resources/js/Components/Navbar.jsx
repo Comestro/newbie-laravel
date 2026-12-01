@@ -54,13 +54,17 @@ export default function Navbar() {
 
     const handleSearch = (queryValue) => {
         const q = (queryValue ?? searchQuery).trim();
+        const currentParams = new URLSearchParams(url.split('?')[1] || '');
+        const cat = currentParams.get('category');
+
         if (q) {
-            router.get('/catalog', { search: q }, { preserveState: true, replace: true });
-        } else if (url.startsWith('/catalog')) {
-            // When clearing search, preserve the current category filter
-            const currentParams = new URLSearchParams(url.split('?')[1] || '');
-            const cat = currentParams.get('category');
-            router.get('/catalog', cat ? { category: cat } : {}, { preserveState: true, replace: true });
+            const query = { search: q };
+            if (cat && (url === '/' || url.startsWith('/?'))) {
+                query.category = cat;
+            }
+            router.get('/', query, { preserveState: true, replace: true });
+        } else if (url === '/' || url.startsWith('/?')) {
+            router.get('/', cat ? { category: cat } : {}, { preserveState: true, replace: true });
         }
     };
 
@@ -120,7 +124,7 @@ export default function Navbar() {
                         </div>
                         <div className="hidden sm:flex items-center space-x-6">
                             <Link
-                                href="/catalog"
+                                href="/"
                                 className="text-sm font-medium text-slate-600 hover:text-slate-900 transition"
                             >
                                 Shop

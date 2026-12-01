@@ -96,4 +96,48 @@ class AdminCreateRetailerTest extends TestCase
             ])
             ->assertForbidden();
     }
+
+    public function test_admin_can_edit_verified_retailer_details_and_kyc(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN]);
+        $retailer = User::factory()->create([
+            'role' => UserRole::RETAILER,
+            'name' => 'Old Name',
+            'email' => 'old.retailer@example.com',
+            'phone' => '9876543210',
+        ]);
+
+        \App\Models\RetailerProfile::create([
+            'user_id' => $retailer->id,
+            'shop_name' => 'Old Shop',
+            'shop_address' => 'Old Address',
+            'gst_number' => '10OLD00001Z5',
+            'aadhaar_card' => '111122223333',
+            'status' => 'VERIFIED',
+            'approved_at' => now(),
+            'approved_by' => $admin->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->post("/admin/review-retailer/{$retailer->id}", [
+                'name' => 'Updated Retailer',
+                'email' => 'updated.retailer@example.com',
+                'phone' => '9123456789',
+                'shop_name' => 'Updated Dairy Mart',
+                'shop_address' => 'New Station Road, Purnea, Bihar - 854301',
+                'gst_number' => '10abcde1234f1z5',
+                'aadhaar_card' => '999988887777',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $retailer->refresh();
+        $this->assertSame('Updated Retailer', $retailer->name);
+        $this->assertSame('updated.retailer@example.com', $retailer->email);
+        $this->assertSame('9123456789', $retailer->phone);
+        $this->assertSame('VERIFIED', $retailer->retailerProfile->status);
+        $this->assertSame('Updated Dairy Mart', $retailer->retailerProfile->shop_name);
+        $this->assertSame('10ABCDE1234F1Z5', $retailer->retailerProfile->gst_number);
+        $this->assertSame('999988887777', $retailer->retailerProfile->aadhaar_card);
+    }
 }

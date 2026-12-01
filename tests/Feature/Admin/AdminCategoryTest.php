@@ -189,7 +189,7 @@ class AdminCategoryTest extends TestCase
             'status' => 'active',
         ]);
 
-        $this->get('/catalog?category=beverages-main')
+        $this->get('/?category=beverages-main')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->has('products.data', 1)
@@ -248,7 +248,7 @@ class AdminCategoryTest extends TestCase
             'status' => 'active',
         ]);
 
-        $this->get('/catalog?category=abc')
+        $this->get('/?category=abc')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->has('products.data', 1)

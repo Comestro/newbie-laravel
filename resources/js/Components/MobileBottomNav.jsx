@@ -58,9 +58,9 @@ export default function MobileBottomNav() {
                 </Link>
 
                 <Link
-                    href="/catalog"
+                    href="/"
                     className={`flex flex-col items-center justify-center w-full h-full ${
-                        isCurrent('/catalog') || isCurrent('/product') ? 'text-purple-600 font-semibold' : 'text-slate-500 hover:text-slate-800'
+                        isCurrent('/product') ? 'text-purple-600 font-semibold' : 'text-slate-500 hover:text-slate-800'
                     }`}
                 >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

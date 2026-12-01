@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import ConfirmModal from '../../Components/ConfirmModal';
 import UserOrderHistory from '../../Components/Admin/UserOrderHistory';
@@ -13,10 +13,14 @@ import {
     FileText,
     Mail,
     MapPin,
+    Pencil,
     Phone,
+    Save,
     ShieldAlert,
     ShieldCheck,
+    Upload,
     User,
+    X,
     XCircle,
 } from 'lucide-react';
 
@@ -25,6 +29,40 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
     const [showRejectForm, setShowRejectForm] = useState(false);
     const [confirmApprove, setConfirmApprove] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
+    const [uploadingDocField, setUploadingDocField] = useState(null);
+
+    const editForm = useForm({
+        name: applicant.name || '',
+        email: applicant.email || '',
+        phone: applicant.phone || '',
+        shop_name: applicant.shop_name || '',
+        shop_address: applicant.shop_address || '',
+        gst_number: applicant.gst_number || '',
+        aadhaar_card: applicant.aadhaar_card || '',
+    });
+
+    const handleSaveEdit = (e) => {
+        e.preventDefault();
+        editForm.post(route('admin.reviewretailer.update', applicant.id), {
+            preserveScroll: true,
+            onSuccess: () => setIsEditing(false),
+        });
+    };
+
+    const handleDirectDocUpload = (field, file) => {
+        if (!file) return;
+        setUploadingDocField(field);
+        router.post(
+            route('admin.reviewretailer.update', applicant.id),
+            { document_only: true, [field]: file },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onFinish: () => setUploadingDocField(null),
+            }
+        );
+    };
 
     const status = applicant?.apply_status || 'PENDING';
 
@@ -63,9 +101,9 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
     };
 
     const documents = [
-        { label: 'Shop Photo', url: resolveImageUrl(applicant.shop_image), empty: 'No shop photo uploaded' },
-        { label: 'Aadhaar Front', url: resolveImageUrl(applicant.aadhaar_front), empty: 'No front image uploaded' },
-        { label: 'Aadhaar Back', url: resolveImageUrl(applicant.aadhaar_back), empty: 'No back image uploaded' },
+        { field: 'shop_image', label: 'Shop Photo', url: resolveImageUrl(applicant.shop_image), empty: 'No shop photo uploaded' },
+        { field: 'aadhaar_front', label: 'Aadhaar Front', url: resolveImageUrl(applicant.aadhaar_front), empty: 'No front image uploaded' },
+        { field: 'aadhaar_back', label: 'Aadhaar Back', url: resolveImageUrl(applicant.aadhaar_back), empty: 'No back image uploaded' },
     ];
 
     return (
@@ -89,16 +127,137 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                 <div className="lg:col-span-2 space-y-6">
                     {/* Applicant & Business Details */}
                     <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5">
-                        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                                 <Building2 className="w-4 h-4 text-purple-600" />
                                 <span>Applicant &amp; Business Information</span>
                             </h2>
-                            <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusBadge}`}>
-                                {status}
-                            </span>
+                            <div className="flex items-center gap-2">
+                                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusBadge}`}>
+                                    {status}
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsEditing((prev) => !prev)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-purple-50 hover:border-purple-200 text-xs font-semibold text-slate-700 hover:text-purple-700 transition cursor-pointer"
+                                >
+                                    {isEditing ? (
+                                        <>
+                                            <X className="w-3.5 h-3.5" />
+                                            <span>Cancel</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Pencil className="w-3.5 h-3.5" />
+                                            <span>Edit Details &amp; KYC</span>
+                                        </>
+                                    )}
+                                </button>
+                            </div>
                         </div>
 
+                        {isEditing ? (
+                            <form onSubmit={handleSaveEdit} className="space-y-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                                    <div>
+                                        <label className="block font-semibold text-slate-700 mb-1">Applicant Name</label>
+                                        <input
+                                            type="text"
+                                            value={editForm.data.name}
+                                            onChange={(e) => editForm.setData('name', e.target.value)}
+                                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                        />
+                                        {editForm.errors.name && <p className="text-rose-500 mt-1">{editForm.errors.name}</p>}
+                                    </div>
+
+                                    <div>
+                                        <label className="block font-semibold text-slate-700 mb-1">Shop / Business Name</label>
+                                        <input
+                                            type="text"
+                                            value={editForm.data.shop_name}
+                                            onChange={(e) => editForm.setData('shop_name', e.target.value)}
+                                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                        />
+                                        {editForm.errors.shop_name && <p className="text-rose-500 mt-1">{editForm.errors.shop_name}</p>}
+                                    </div>
+
+                                    <div>
+                                        <label className="block font-semibold text-slate-700 mb-1">Email Address</label>
+                                        <input
+                                            type="email"
+                                            value={editForm.data.email}
+                                            onChange={(e) => editForm.setData('email', e.target.value)}
+                                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                        />
+                                        {editForm.errors.email && <p className="text-rose-500 mt-1">{editForm.errors.email}</p>}
+                                    </div>
+
+                                    <div>
+                                        <label className="block font-semibold text-slate-700 mb-1">Phone Number</label>
+                                        <input
+                                            type="tel"
+                                            maxLength={10}
+                                            value={editForm.data.phone}
+                                            onChange={(e) => editForm.setData('phone', e.target.value)}
+                                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                        />
+                                        {editForm.errors.phone && <p className="text-rose-500 mt-1">{editForm.errors.phone}</p>}
+                                    </div>
+
+                                    <div>
+                                        <label className="block font-semibold text-slate-700 mb-1">GST Number (GSTIN)</label>
+                                        <input
+                                            type="text"
+                                            value={editForm.data.gst_number}
+                                            onChange={(e) => editForm.setData('gst_number', e.target.value.toUpperCase())}
+                                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono uppercase text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                        />
+                                        {editForm.errors.gst_number && <p className="text-rose-500 mt-1">{editForm.errors.gst_number}</p>}
+                                    </div>
+
+                                    <div>
+                                        <label className="block font-semibold text-slate-700 mb-1">Aadhaar Number (12 digits)</label>
+                                        <input
+                                            type="text"
+                                            maxLength={12}
+                                            value={editForm.data.aadhaar_card}
+                                            onChange={(e) => editForm.setData('aadhaar_card', e.target.value)}
+                                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                        />
+                                        {editForm.errors.aadhaar_card && <p className="text-rose-500 mt-1">{editForm.errors.aadhaar_card}</p>}
+                                    </div>
+
+                                    <div className="sm:col-span-2">
+                                        <label className="block font-semibold text-slate-700 mb-1">Shop Physical Address</label>
+                                        <textarea
+                                            rows={2}
+                                            value={editForm.data.shop_address}
+                                            onChange={(e) => editForm.setData('shop_address', e.target.value)}
+                                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                        />
+                                        {editForm.errors.shop_address && <p className="text-rose-500 mt-1">{editForm.errors.shop_address}</p>}
+                                    </div>
+                                </div>
+
+                                <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsEditing(false)}
+                                        className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        disabled={editForm.processing}
+                                        className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                                    >
+                                        <Save className="w-3.5 h-3.5" />
+                                        <span>{editForm.processing ? 'Saving...' : 'Save Changes'}</span>
+                                    </button>
+                                </div>
+                            </form>
+                        ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                             <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
@@ -153,6 +312,7 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                                 </p>
                             </div>
                         </div>
+                        )}
                     </div>
 
                     {/* Uploaded Documents */}
@@ -193,6 +353,27 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                                             {doc.empty}
                                         </div>
                                     )}
+                                    <label className="mt-2.5 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-purple-200 bg-white hover:bg-purple-50 text-[11px] font-semibold text-purple-700 transition cursor-pointer">
+                                        <Upload className="w-3.5 h-3.5" />
+                                        <span>
+                                            {uploadingDocField === doc.field
+                                                ? 'Uploading...'
+                                                : doc.url
+                                                ? 'Replace Image'
+                                                : 'Upload Image'}
+                                        </span>
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            disabled={uploadingDocField === doc.field}
+                                            onChange={(e) => {
+                                                const file = e.target.files?.[0];
+                                                e.target.value = '';
+                                                handleDirectDocUpload(doc.field, file);
+                                            }}
+                                        />
+                                    </label>
                                 </div>
                             ))}
                         </div>

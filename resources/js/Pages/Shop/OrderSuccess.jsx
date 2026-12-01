@@ -35,7 +35,7 @@ export default function OrderSuccess({ orderNumber }) {
 
                     <div className="flex flex-col sm:flex-row gap-2.5">
                         <Link
-                            href="/catalog"
+                            href="/"
                             className="flex-1 bg-purple-600 hover:bg-purple-700 text-white py-2.5 rounded-xl font-semibold text-xs transition"
                         >
                             Continue Shopping

@@ -13,7 +13,7 @@ export default function WishlistGrid({ wishlist = [] }) {
                 <h3 className="font-bold text-sm text-slate-800">Your wishlist is empty</h3>
                 <p className="text-xs text-slate-400 mt-1">Explore our catalog and tap the heart icon to save favorite items.</p>
                 <Link
-                    href="/catalog"
+                    href="/"
                     className="inline-block mt-4 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl text-xs transition shadow-xs"
                 >
                     Browse Catalog

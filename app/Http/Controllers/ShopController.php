@@ -15,23 +15,36 @@ use Inertia\Response;
 
 class ShopController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|\Illuminate\Http\JsonResponse
     {
         $selectedCategory = $request->query('category');
+        $search = $request->query('search');
+        $sort = $request->query('sort', 'newest');
 
-        $products = Product::with([
-            'category',
-            'variants' => function ($query) {
-                $query->where('status', 'active')->orderBy('retail_price');
-            }
-        ])
-            ->where('status', 'active')
-            ->whereHas('variants', fn($q) => $q->where('status', 'active'))
-            ->when($selectedCategory, function ($query, $cat) {
-                $query->whereIn('category_id', Category::matchingIdsForFilter((string) $cat));
-            })
-            ->get()
-            ->groupBy(fn($item) => $item->category?->name ?? 'Other');
+        $query = $this->activeVariantSearchQuery($search, $selectedCategory)
+            ->with(['product.category']);
+
+        switch ($sort) {
+            case 'price_low':
+                $query->orderBy('retail_price', 'asc');
+                break;
+            case 'price_high':
+                $query->orderBy('retail_price', 'desc');
+                break;
+            case 'popular':
+                $query->orderByDesc('is_default')->latest();
+                break;
+            case 'newest':
+            default:
+                $query->latest();
+                break;
+        }
+
+        $products = $query->paginate(12)->withQueryString();
+
+        if (!$request->header('X-Inertia') && ($request->wantsJson() || $request->boolean('load_more'))) {
+            return response()->json($products);
+        }
 
         $categories = Category::activeOrdered();
         $banners = Banner::where('is_active', true)
@@ -64,55 +77,16 @@ class ShopController extends Controller
             ->values();
 
         return Inertia::render('Shop/Home', [
-            'groupedProducts' => $products,
-            'selectedCategory' => $selectedCategory,
-            'categories' => $categories,
-            'banners' => $banners,
-            'registeredShops' => $registeredShops,
-        ]);
-    }
-
-    public function catalog(Request $request): Response|\Illuminate\Http\JsonResponse
-    {
-        $category = $request->query('category');
-        $search = $request->query('search');
-        $sort = $request->query('sort', 'newest');
-
-        $query = $this->activeVariantSearchQuery($search, $category)
-            ->with(['product.category']);
-
-        switch ($sort) {
-            case 'price_low':
-                $query->orderBy('retail_price', 'asc');
-                break;
-            case 'price_high':
-                $query->orderBy('retail_price', 'desc');
-                break;
-            case 'popular':
-                $query->orderByDesc('is_default')->latest();
-                break;
-            case 'newest':
-            default:
-                $query->latest();
-                break;
-        }
-
-        $products = $query->paginate(8)->withQueryString();
-
-        if (!$request->header('X-Inertia') && ($request->wantsJson() || $request->boolean('load_more'))) {
-            return response()->json($products);
-        }
-
-        $categories = Category::activeOrdered();
-
-        return Inertia::render('Shop/Catalog', [
             'products' => $products,
-            'categories' => $categories,
+            'selectedCategory' => $selectedCategory,
             'filters' => [
-                'category' => $category,
+                'category' => $selectedCategory,
                 'search' => $search,
                 'sort' => $sort,
             ],
+            'categories' => $categories,
+            'banners' => $banners,
+            'registeredShops' => $registeredShops,
         ]);
     }
 

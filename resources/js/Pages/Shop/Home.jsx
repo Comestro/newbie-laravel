@@ -1,24 +1,98 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import ShopLayout from '../../Layouts/ShopLayout';
 import ProductCard from '../../Components/ProductCard';
 import CategoryIcon from '../../Components/CategoryIcon';
 import { resolveImageUrl } from '../../utils/media';
 import { CheckCircle2, MapPin, Phone, Store, User, X } from 'lucide-react';
 
-export default function Home({ groupedProducts = {}, categories = [], banners = [], registeredShops = [] }) {
+export default function Home({
+    products,
+    selectedCategory = null,
+    filters = {},
+    categories = [],
+    banners = [],
+    registeredShops = [],
+}) {
     const [selectedShop, setSelectedShop] = useState(null);
-    const getCategorySlug = (cat, productsList = []) => {
-        const firstSlug = productsList[0]?.category?.slug;
-        if (firstSlug) return firstSlug;
-        const found = categories.find(
-            (c) => c.name?.toLowerCase() === cat?.toLowerCase() || c.slug?.toLowerCase() === cat?.toLowerCase()
+    const activeCategory = filters.category || selectedCategory || null;
+    const activeSearch = filters.search || '';
+
+    const initialList = products?.data || (Array.isArray(products) ? products : []);
+    const [productList, setProductList] = useState(initialList);
+    const [nextPageUrl, setNextPageUrl] = useState(products?.next_page_url || null);
+    const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+    const loadMoreRef = useRef(null);
+    const loadingRef = useRef(false);
+
+    useEffect(() => {
+        const list = products?.data || (Array.isArray(products) ? products : []);
+        setProductList(list);
+        setNextPageUrl(products?.next_page_url || null);
+        loadingRef.current = false;
+        setIsLoadingMore(false);
+    }, [products]);
+
+    const fetchNextPage = useCallback(async () => {
+        if (!nextPageUrl || loadingRef.current) return;
+        loadingRef.current = true;
+        setIsLoadingMore(true);
+
+        try {
+            const url = new URL(nextPageUrl, window.location.origin);
+            url.searchParams.set('load_more', '1');
+            const response = await fetch(url.toString(), {
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            if (!response.ok) return;
+            const data = await response.json();
+            const incoming = Array.isArray(data?.data) ? data.data : [];
+
+            setProductList((prev) => {
+                const seen = new Set(prev.map((item) => item.id));
+                const uniqueIncoming = incoming.filter((item) => !seen.has(item.id));
+                return [...prev, ...uniqueIncoming];
+            });
+            setNextPageUrl(data?.next_page_url || null);
+        } finally {
+            loadingRef.current = false;
+            setIsLoadingMore(false);
+        }
+    }, [nextPageUrl]);
+
+    useEffect(() => {
+        const target = loadMoreRef.current;
+        if (!target || !nextPageUrl) return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0]?.isIntersecting) {
+                    fetchNextPage();
+                }
+            },
+            { rootMargin: '250px' }
         );
-        return found?.slug || encodeURIComponent(cat.toLowerCase());
+
+        observer.observe(target);
+        return () => observer.disconnect();
+    }, [nextPageUrl, fetchNextPage]);
+
+    const handleSelectCategory = (slug) => {
+        const nextCategory = activeCategory?.toLowerCase() === slug?.toLowerCase() ? undefined : (slug || undefined);
+        const query = {};
+        if (nextCategory) query.category = nextCategory;
+        if (activeSearch) query.search = activeSearch;
+        router.get('/', query, { preserveState: true, preserveScroll: true, replace: true });
     };
 
     const getCategoryDisplayTitle = (cat) => {
+        if (!cat) return 'All Products';
         const found = categories.find(
             (c) => c.name?.toLowerCase() === cat?.toLowerCase() || c.slug?.toLowerCase() === cat?.toLowerCase()
         );
@@ -28,6 +102,11 @@ export default function Home({ groupedProducts = {}, categories = [], banners = 
         if (c === 'WATER') return 'Water & Hydration';
         if (c === 'BEVERAGES') return 'Beverages & Soft Drinks';
         return cat;
+    };
+
+    const normalizeShopLink = (link) => {
+        if (!link) return '/';
+        return link.replace(/^\/catalog(?=\?|$)/, '/');
     };
 
     return (
@@ -41,54 +120,57 @@ export default function Home({ groupedProducts = {}, categories = [], banners = 
                         Shop by Category
                     </h2>
                     <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-8 gap-3 sm:gap-4">
-                        {categories.length > 0 ? (
-                            categories.map((cat) => {
-                                const slug = cat.slug || cat.name?.toLowerCase();
-                                return (
-                                    <Link
-                                        key={cat.id || slug}
-                                        href={`/catalog?category=${slug}`}
-                                        className="flex flex-col items-center group"
-                                    >
-                                        <div className="w-full aspect-square rounded-2xl bg-[#eef3fb] group-hover:bg-purple-50 flex items-center justify-center p-2.5 overflow-hidden transition-colors">
-                                            <CategoryIcon
-                                                icon={cat.icon}
-                                                name={cat.name}
-                                                className="w-full h-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
-                                                textClassName="text-3xl sm:text-4xl"
-                                            />
-                                        </div>
-                                        <span className="mt-2 text-[11px] sm:text-xs font-semibold text-slate-800 group-hover:text-purple-700 text-center leading-snug line-clamp-2">
-                                            {cat.name}
-                                        </span>
-                                    </Link>
-                                );
-                            })
-                        ) : (
-                            <>
-                                <Link
-                                    href="/catalog?category=milk"
-                                    className="flex flex-col items-center justify-center p-3 rounded-2xl bg-white border border-slate-100 hover:border-purple-200 hover:bg-purple-50/30 transition shadow-xs group"
+                        <button
+                            type="button"
+                            onClick={() => handleSelectCategory(null)}
+                            className="flex flex-col items-center group cursor-pointer"
+                        >
+                            <div className={`w-full aspect-square rounded-2xl flex items-center justify-center p-2.5 overflow-hidden transition-all border ${
+                                !activeCategory
+                                    ? 'bg-purple-50 border-purple-400 ring-2 ring-purple-200/70'
+                                    : 'bg-[#eef3fb] border-transparent group-hover:bg-purple-50'
+                            }`}>
+                                <span className="text-3xl sm:text-4xl transition-transform duration-300 group-hover:scale-105">🛒</span>
+                            </div>
+                            <span className={`mt-2 text-[11px] sm:text-xs font-semibold text-center leading-snug line-clamp-2 ${
+                                !activeCategory ? 'text-purple-700 font-bold' : 'text-slate-800 group-hover:text-purple-700'
+                            }`}>
+                                All Products
+                            </span>
+                        </button>
+
+                        {categories.map((cat) => {
+                            const slug = cat.slug || cat.name?.toLowerCase();
+                            const isSelected =
+                                activeCategory?.toLowerCase() === slug?.toLowerCase() ||
+                                activeCategory?.toLowerCase() === cat.name?.toLowerCase();
+                            return (
+                                <button
+                                    key={cat.id || slug}
+                                    type="button"
+                                    onClick={() => handleSelectCategory(slug)}
+                                    className="flex flex-col items-center group cursor-pointer"
                                 >
-                                    <span className="text-3xl mb-1.5">🥛</span>
-                                    <span className="text-xs font-semibold text-slate-700 group-hover:text-purple-700">Milk</span>
-                                </Link>
-                                <Link
-                                    href="/catalog?category=water"
-                                    className="flex flex-col items-center justify-center p-3 rounded-2xl bg-white border border-slate-100 hover:border-purple-200 hover:bg-purple-50/30 transition shadow-xs group"
-                                >
-                                    <span className="text-3xl mb-1.5">💧</span>
-                                    <span className="text-xs font-semibold text-slate-700 group-hover:text-purple-700">Water</span>
-                                </Link>
-                                <Link
-                                    href="/catalog?category=beverages"
-                                    className="flex flex-col items-center justify-center p-3 rounded-2xl bg-white border border-slate-100 hover:border-purple-200 hover:bg-purple-50/30 transition shadow-xs group"
-                                >
-                                    <span className="text-3xl mb-1.5">🍹</span>
-                                    <span className="text-xs font-semibold text-slate-700 group-hover:text-purple-700">Beverages</span>
-                                </Link>
-                            </>
-                        )}
+                                    <div className={`w-full aspect-square rounded-2xl flex items-center justify-center p-2.5 overflow-hidden transition-all border ${
+                                        isSelected
+                                            ? 'bg-purple-50 border-purple-400 ring-2 ring-purple-200/70'
+                                            : 'bg-[#eef3fb] border-transparent group-hover:bg-purple-50'
+                                    }`}>
+                                        <CategoryIcon
+                                            icon={cat.icon}
+                                            name={cat.name}
+                                            className="w-full h-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+                                            textClassName="text-3xl sm:text-4xl"
+                                        />
+                                    </div>
+                                    <span className={`mt-2 text-[11px] sm:text-xs font-semibold text-center leading-snug line-clamp-2 ${
+                                        isSelected ? 'text-purple-700 font-bold' : 'text-slate-800 group-hover:text-purple-700'
+                                    }`}>
+                                        {cat.name}
+                                    </span>
+                                </button>
+                            );
+                        })}
                     </div>
                 </div>
 
@@ -112,7 +194,7 @@ export default function Home({ groupedProducts = {}, categories = [], banners = 
                                 return (
                                     <Link
                                         key={banner.id}
-                                        href={banner.cta_link || '/catalog'}
+                                        href={normalizeShopLink(banner.cta_link)}
                                         className={`${itemWidthClass} snap-start overflow-hidden rounded-2xl shadow-xs block bg-slate-100`}
                                     >
                                         <img
@@ -127,38 +209,60 @@ export default function Home({ groupedProducts = {}, categories = [], banners = 
                     );
                 })()}
 
-                {/* Grouped Product Rows */}
-                <div className="space-y-6 sm:space-y-8">
-                    {Object.entries(groupedProducts).map(([category, products]) => (
-                        <div key={category} id={`category-${category.toLowerCase()}`}>
-                            <div className="flex items-center justify-between mb-2.5 sm:mb-3.5">
-                                <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                                    <span>{getCategoryDisplayTitle(category)}</span>
-                                </h2>
-                                <Link
-                                    href={`/catalog?category=${getCategorySlug(category, products)}`}
-                                    className="text-purple-600 hover:text-purple-700 font-bold text-xs uppercase tracking-wider transition"
-                                >
-                                    See all &rarr;
-                                </Link>
-                            </div>
+                {/* Products Grid (All Products or Selected Category / Search) */}
+                <div>
+                    <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4">
+                        <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                            {activeSearch
+                                ? `Search results for "${activeSearch}"`
+                                : getCategoryDisplayTitle(activeCategory)}
+                        </h2>
+                        {(activeCategory || activeSearch) && (
+                            <Link
+                                href="/"
+                                preserveScroll
+                                className="text-xs font-bold text-purple-600 hover:text-purple-700 transition"
+                            >
+                                Clear filter
+                            </Link>
+                        )}
+                    </div>
 
-                            {/* Horizontal Scroll */}
-                            <div className="flex overflow-x-auto pb-1 -mx-3 px-3 sm:-mx-4 sm:px-4 space-x-2.5 sm:space-x-3.5 scrollbar-none">
-                                {products.flatMap((product) =>
-                                    (product.variants || []).map((variant) => (
-                                        <ProductCard
-                                            key={`${product.id}-${variant.id}`}
-                                            product={product}
-                                            variant={variant}
-                                            categoryName={category}
-                                            className="min-w-[162px] w-[162px] sm:min-w-48 sm:w-[195px] shrink-0"
-                                        />
-                                    ))
-                                )}
-                            </div>
+                    {productList.length === 0 ? (
+                        <div className="text-center py-16 bg-white rounded-2xl border border-slate-100">
+                            <p className="text-base font-bold text-slate-800">No products found</p>
+                            <p className="text-xs text-slate-400 mt-1">
+                                Try selecting a different category or clearing your search.
+                            </p>
                         </div>
-                    ))}
+                    ) : (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
+                            {productList.map((item) => (
+                                item?.product ? (
+                                    <ProductCard
+                                        key={item.id}
+                                        product={item.product}
+                                        variant={item}
+                                    />
+                                ) : (
+                                    <ProductCard key={item.id} product={item} />
+                                )
+                            ))}
+                        </div>
+                    )}
+
+                    {nextPageUrl && (
+                        <div ref={loadMoreRef} className="mt-6 flex justify-center py-4">
+                            {isLoadingMore ? (
+                                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-600 shadow-xs">
+                                    <span className="w-3.5 h-3.5 border-2 border-purple-600 border-t-transparent rounded-full animate-spin" />
+                                    <span>Loading more items...</span>
+                                </div>
+                            ) : (
+                                <span className="text-xs text-slate-400">Scroll for more</span>
+                            )}
+                        </div>
+                    )}
                 </div>
 
                 {/* Registered Partner Shops */}

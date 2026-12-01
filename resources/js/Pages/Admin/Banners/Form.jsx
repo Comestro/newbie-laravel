@@ -10,7 +10,7 @@ export default function Form({ banner = null }) {
 
     const { data, setData, post, processing, errors } = useForm({
         image_file: null,
-        cta_link: banner?.cta_link || '/catalog',
+        cta_link: banner?.cta_link || '/',
         sort_order: banner?.sort_order ?? 0,
         is_active: banner ? Boolean(banner.is_active) : true,
     });
@@ -90,7 +90,7 @@ export default function Form({ banner = null }) {
                             type="text"
                             value={data.cta_link}
                             onChange={(e) => setData('cta_link', e.target.value)}
-                            placeholder="/catalog"
+                            placeholder="/"
                             className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-900 font-mono focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none"
                         />
                         {errors.cta_link && <p className="text-rose-600 mt-1">{errors.cta_link}</p>}

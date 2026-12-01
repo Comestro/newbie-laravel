@@ -86,7 +86,7 @@ class AdminBannerController extends Controller
 
         return [
             'banner_image' => $banner?->banner_image,
-            'cta_link' => !empty($validated['cta_link']) ? trim($validated['cta_link']) : '/catalog',
+            'cta_link' => !empty($validated['cta_link']) ? trim($validated['cta_link']) : '/',
             'sort_order' => (int) ($validated['sort_order'] ?? 0),
             'is_active' => $request->boolean('is_active', true),
         ];

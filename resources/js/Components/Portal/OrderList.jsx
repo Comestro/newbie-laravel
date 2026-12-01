@@ -32,7 +32,7 @@ export default function OrderList({ orders = [], isRetailer = false }) {
                         : "You haven't placed any grocery orders yet."}
                 </p>
                 <Link
-                    href="/catalog"
+                    href="/"
                     className="inline-block mt-4 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl text-xs transition shadow-xs"
                 >
                     {isRetailer ? 'Browse Wholesale Products' : 'Browse Groceries'}

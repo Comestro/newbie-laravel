@@ -21,7 +21,6 @@ class PortalRoutesTest extends TestCase
     public function test_public_routes_render_inertia(): void
     {
         $this->get('/')->assertStatus(200);
-        $this->get('/catalog')->assertStatus(200);
         $this->get('/login')->assertStatus(200);
         $this->get('/register')->assertStatus(200);
         $this->get('/forgot-password')->assertStatus(200);
