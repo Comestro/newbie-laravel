@@ -97,10 +97,10 @@ export default function Show({ order, statuses = [], paymentStatuses = [] }) {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 {/* Left: Items breakdown & Editor */}
                 <div className="lg:col-span-8 bg-white rounded-xl border border-slate-100 p-5 shadow-xs space-y-4">
-                    <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
                             <h3 className="font-bold text-sm text-slate-900">Purchased Products</h3>
-                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-700">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-700 shrink-0">
                                 {currentStatus}
                             </span>
                         </div>
@@ -109,7 +109,7 @@ export default function Show({ order, statuses = [], paymentStatuses = [] }) {
                             <button
                                 type="button"
                                 onClick={() => setIsEditing(true)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-lg transition cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-lg transition cursor-pointer whitespace-nowrap"
                             >
                                 <Pencil className="w-3.5 h-3.5" />
                                 <span>Edit Order</span>
@@ -117,12 +117,12 @@ export default function Show({ order, statuses = [], paymentStatuses = [] }) {
                         )}
 
                         {isEditing && (
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                                 <button
                                     type="button"
                                     onClick={handleCancelEdit}
                                     disabled={saving}
-                                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer whitespace-nowrap"
                                 >
                                     <X className="w-3.5 h-3.5" />
                                     <span>Cancel</span>
@@ -131,7 +131,7 @@ export default function Show({ order, statuses = [], paymentStatuses = [] }) {
                                     type="button"
                                     onClick={handleSaveOrder}
                                     disabled={saving}
-                                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 disabled:opacity-60 rounded-lg transition cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 disabled:opacity-60 rounded-lg transition cursor-pointer whitespace-nowrap"
                                 >
                                     <Check className="w-3.5 h-3.5" />
                                     <span>{saving ? 'Saving...' : 'Save Changes'}</span>

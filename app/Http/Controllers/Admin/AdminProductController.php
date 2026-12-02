@@ -44,7 +44,7 @@ class AdminProductController extends Controller
                 }
             })
             ->latest('id')
-            ->paginate(12)
+            ->paginate(15)
             ->withQueryString();
 
         $categories = Category::activeOrdered();

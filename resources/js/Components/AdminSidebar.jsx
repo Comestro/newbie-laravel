@@ -11,6 +11,7 @@ import {
     Ticket,
     Image as ImageIcon,
     UserCog,
+    Zap,
 } from 'lucide-react';
 import PanelSidebar from './Portal/PanelSidebar';
 
@@ -25,6 +26,7 @@ export default function AdminSidebar() {
         { label: 'Banners', href: '/admin/banners', icon: ImageIcon, module: 'banners' },
         { label: 'Categories', href: '/admin/categories', icon: Layers, module: 'categories' },
         { label: 'Products', href: '/admin/products', icon: Package, module: 'products' },
+        { label: 'Quick Order', href: '/admin/orders/create', icon: Zap, module: 'orders' },
         { label: 'Orders', href: '/admin/orders', icon: ShoppingBag, module: 'orders' },
         { label: 'Customers', href: '/admin/customers', icon: Users, module: 'customers' },
         { label: 'Retailer', href: '/admin/review-retailer', icon: ShieldCheck, module: 'retailers' },

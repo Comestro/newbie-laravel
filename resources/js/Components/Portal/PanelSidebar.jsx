@@ -14,7 +14,13 @@ export default function PanelSidebar({
 }) {
     const { url } = usePage();
 
-    const isActive = (path) => (path === rootPath ? url === rootPath : url.startsWith(path));
+    const isActive = (path) => {
+        if (path === rootPath) return url === rootPath;
+        if (!url.startsWith(path)) return false;
+        return !links.some(
+            (other) => other.href !== path && other.href.startsWith(path) && url.startsWith(other.href)
+        );
+    };
 
     const handleLogout = (e) => {
         e.preventDefault();

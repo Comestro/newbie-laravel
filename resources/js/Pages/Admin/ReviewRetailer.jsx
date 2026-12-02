@@ -74,11 +74,11 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
             <div className="space-y-4">
                 {/* Tabs & Search */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center gap-2 overflow-x-auto flex-nowrap whitespace-nowrap pb-1 sm:pb-0">
                     <button
                         type="button"
                         onClick={() => handleFilter('ALL')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                        className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                             currentStatus === 'ALL'
                                 ? 'bg-purple-600 text-white'
                                 : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -89,7 +89,7 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                     <button
                         type="button"
                         onClick={() => handleFilter('PENDING')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                        className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                             currentStatus === 'PENDING'
                                 ? 'bg-purple-600 text-white'
                                 : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -100,7 +100,7 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                     <button
                         type="button"
                         onClick={() => handleFilter('VERIFIED')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                        className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                             currentStatus === 'VERIFIED'
                                 ? 'bg-purple-600 text-white'
                                 : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -111,7 +111,7 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                     <button
                         type="button"
                         onClick={() => handleFilter('REJECTED')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                        className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                             currentStatus === 'REJECTED'
                                 ? 'bg-purple-600 text-white'
                                 : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
