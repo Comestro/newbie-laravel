@@ -187,4 +187,31 @@ class PortalRoutesTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
     }
+
+    public function test_login_shows_separate_error_messages_for_email_and_password(): void
+    {
+        $user = User::factory()->create([
+            'password' => bcrypt('secret-pass'),
+        ]);
+
+        // Unknown email -> email field error only
+        $this->post('/login', [
+            'email' => 'nonexistent@example.com',
+            'password' => 'secret-pass',
+        ])
+            ->assertSessionHasErrors([
+                'email' => 'No account found with this email address.',
+            ])
+            ->assertSessionDoesntHaveErrors(['password']);
+
+        // Valid email + wrong password -> password field error only
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'wrong-password',
+        ])
+            ->assertSessionHasErrors([
+                'password' => 'The provided password is incorrect.',
+            ])
+            ->assertSessionDoesntHaveErrors(['email']);
+    }
 }

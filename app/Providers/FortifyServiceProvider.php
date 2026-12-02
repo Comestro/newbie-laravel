@@ -48,17 +48,25 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::authenticateUsing(function (Request $request) {
             $user = User::where('email', $request->input(Fortify::username()))->first();
 
-            if ($user && Hash::check($request->input('password'), $user->password)) {
-                if (!$user->is_active) {
-                    throw ValidationException::withMessages([
-                        Fortify::username() => ['Your account has been deactivated. Please contact support.'],
-                    ]);
-                }
-
-                return $user;
+            if (!$user) {
+                throw ValidationException::withMessages([
+                    Fortify::username() => ['No account found with this email address.'],
+                ]);
             }
 
-            return null;
+            if (!Hash::check($request->input('password'), $user->password)) {
+                throw ValidationException::withMessages([
+                    'password' => ['The provided password is incorrect.'],
+                ]);
+            }
+
+            if (!$user->is_active) {
+                throw ValidationException::withMessages([
+                    Fortify::username() => ['Your account has been deactivated. Please contact support.'],
+                ]);
+            }
+
+            return $user;
         });
     }
 

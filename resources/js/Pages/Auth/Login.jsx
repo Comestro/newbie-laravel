@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import GuestLayout from '../../Layouts/GuestLayout';
-import { Mail, Lock, LogIn, ShieldCheck, Store, User } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, LogIn, ShieldCheck, Store, User } from 'lucide-react';
 
 const DEMO_ACCOUNTS = [
     {
@@ -28,6 +28,7 @@ const DEMO_ACCOUNTS = [
 ];
 
 export default function Login() {
+    const [showPassword, setShowPassword] = useState(false);
     const { data, setData, post, processing, errors } = useForm({
         email: '',
         password: '',
@@ -83,14 +84,22 @@ export default function Login() {
                     </div>
                     <div className="relative mt-1">
                         <input
-                            type="password"
+                            type={showPassword ? 'text' : 'password'}
                             value={data.password}
                             onChange={(e) => setData('password', e.target.value)}
                             placeholder="••••••••"
-                            className="w-full text-sm pl-9 pr-4 py-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50 focus:bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition"
+                            className="w-full text-sm pl-9 pr-10 py-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50 focus:bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition"
                             required
                         />
                         <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                        <button
+                            type="button"
+                            onClick={() => setShowPassword((prev) => !prev)}
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                            className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 transition cursor-pointer"
+                        >
+                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
                     </div>
                     {errors.password && <p className="text-xs text-rose-600 mt-1">{errors.password}</p>}
                 </div>

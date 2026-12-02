@@ -209,6 +209,7 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0 }
                 </div>
 
                 {/* Direct Top-Up Card */}
+                {!(isMembershipRequiredForUser && !user.is_member) && (
                 <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs">
                     <div className="flex items-center gap-2 mb-4">
                         <PlusCircle className="w-5 h-5 text-purple-600" />
@@ -262,6 +263,7 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0 }
                         </div>
                     </form>
                 </div>
+                )}
 
                 {/* Transaction History */}
                 <div className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-6 shadow-xs">
