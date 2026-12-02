@@ -190,6 +190,7 @@ Route::middleware(['auth', 'verified', EnsureUserIsRetailer::class])
         Route::get('/dashboard', [RetailerController::class, 'dashboard'])->name('dashboard');
         Route::get('/quick-order', [RetailerController::class, 'quickOrder'])->name('quick-order');
         Route::post('/quick-order', [RetailerController::class, 'storeQuickOrder'])->name('quick-order.store');
+        Route::post('/quick-order/cart', [RetailerController::class, 'syncQuickCart'])->name('quick-order.cart.sync');
         Route::post('/quick-order/apply-coupon', [RetailerController::class, 'applyQuickCoupon'])->name('quick-order.apply-coupon');
         Route::post('/quick-order/razorpay', [RetailerController::class, 'createQuickRazorpayOrder'])->name('quick-order.razorpay');
         Route::get('/orders', [RetailerController::class, 'orders'])->name('orders');

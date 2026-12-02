@@ -173,5 +173,48 @@ class RetailerQuickOrderTest extends TestCase
         $this->assertEquals(max(0, round($subtotal - 50, 2)), (float) $order->total_amount);
         $this->assertSame(1, $coupon->fresh()->used_count);
     }
+
+    public function test_retailer_quick_order_cart_syncs_with_database_and_clears_on_order(): void
+    {
+        Notification::fake();
+
+        $variant = ProductVariant::where('stock', '>=', 10)->firstOrFail();
+
+        $this->actingAs($this->retailer)
+            ->postJson(route('retailer.quick-order.cart.sync'), [
+                'items' => [
+                    ['variant_id' => $variant->id, 'quantity' => 5],
+                ],
+            ])
+            ->assertOk()
+            ->assertJson(['ok' => true]);
+
+        $this->assertDatabaseHas('carts', ['user_id' => $this->retailer->id]);
+        $this->assertDatabaseHas('cart_items', [
+            'product_variant_id' => $variant->id,
+            'quantity' => 5,
+        ]);
+
+        $this->actingAs($this->retailer)
+            ->get(route('retailer.quick-order'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Retailer/QuickOrder')
+                ->has('cartItems', 1)
+                ->where('cartItems.0.variant_id', $variant->id)
+                ->where('cartItems.0.quantity', 5)
+            );
+
+        $this->actingAs($this->retailer)
+            ->post(route('retailer.quick-order.store'), [
+                'items' => [['variant_id' => $variant->id, 'quantity' => 5]],
+                'payment_method' => PaymentMethod::COD->value,
+            ])
+            ->assertRedirect(route('retailer.orders'));
+
+        $this->assertDatabaseMissing('cart_items', [
+            'product_variant_id' => $variant->id,
+        ]);
+    }
 }
 

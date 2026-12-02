@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\Address;
+use App\Models\Cart;
 use App\Models\Coupon;
 use App\Models\LoyaltyTransaction;
 use App\Models\Order;
@@ -31,7 +32,7 @@ class OrderController extends Controller
             'code' => 'required|string|max:50',
         ]);
 
-        $cart = session('cart', []);
+        $cart = Cart::getFormattedCart(Auth::user());
         if (empty($cart)) {
             return response()->json(['message' => 'Your cart is empty.'], 422);
         }
@@ -73,7 +74,7 @@ class OrderController extends Controller
             'coupon_code' => 'nullable|string|max:50',
         ]);
 
-        $cart = session('cart', []);
+        $cart = Cart::getFormattedCart($user);
         if (empty($cart)) {
             return response()->json(['message' => 'Cart is empty.'], 422);
         }
@@ -148,7 +149,7 @@ class OrderController extends Controller
             'razorpay_signature' => 'nullable|string',
         ]);
 
-        $cart = session('cart', []);
+        $cart = Cart::getFormattedCart($user);
         if (empty($cart)) {
             return redirect()->route('home')->with('error', 'Cart is empty');
         }
@@ -288,7 +289,7 @@ class OrderController extends Controller
             return redirect()->route('checkout')->with('error', $e->getMessage());
         }
 
-        session()->forget('cart');
+        Cart::clearFor($user);
 
         User::notifyAdmins(new NewOrderReceivedNotification($order, $user), 'orders');
 

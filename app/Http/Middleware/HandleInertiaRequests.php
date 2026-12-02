@@ -71,7 +71,7 @@ class HandleInertiaRequests extends Middleware
                     'email_verified_at' => $user->email_verified_at,
                 ] : null,
             ],
-            'cart' => session('cart', []),
+            'cart' => fn () => \App\Models\Cart::getFormattedCart($request->user()),
             'wishlistProductIds' => fn () => $request->user()
                 ? $request->user()->wishlists()->pluck('product_id')->toArray()
                 : (array) $request->session()->get('wishlist', []),

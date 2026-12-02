@@ -57,6 +57,10 @@ class DatabaseSeeder extends Seeder
             ProductSeeder::class,
             BannerSeeder::class,
             RetailerSeeder::class,
+            StaffSeeder::class,
+            CouponSeeder::class,
+            CustomerSeeder::class,
+            OrderSeeder::class,
         ]);
     }
 }

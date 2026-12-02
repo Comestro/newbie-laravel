@@ -3,6 +3,7 @@
 namespace Tests\Feature\Shop;
 
 use App\Models\Address;
+use App\Models\Cart;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -27,20 +28,27 @@ class ShopCartCheckoutTest extends TestCase
         $user = User::where('email', 'user@newbie.com')->first();
         $variant = ProductVariant::first();
 
-        // 1. Add to cart
+        // 1. Add to cart (stored in carts / cart_items tables for authenticated user)
         $response = $this->actingAs($user)->post('/cart/add', [
             'variant_id' => $variant->id,
             'quantity' => 2,
         ]);
-        $response->assertSessionHas('cart');
-        $this->assertEquals(2, session('cart')[$variant->id]['quantity']);
+        $response->assertRedirect();
+        $this->assertDatabaseHas('carts', ['user_id' => $user->id]);
+        $this->assertDatabaseHas('cart_items', [
+            'product_variant_id' => $variant->id,
+            'quantity' => 2,
+        ]);
 
         // 2. Update cart
         $this->actingAs($user)->post('/cart/update', [
             'variant_id' => $variant->id,
             'change' => 1,
         ]);
-        $this->assertEquals(3, session('cart')[$variant->id]['quantity']);
+        $this->assertDatabaseHas('cart_items', [
+            'product_variant_id' => $variant->id,
+            'quantity' => 3,
+        ]);
 
         // 3. Create Address
         $this->actingAs($user)->post('/my-addresses', [
@@ -234,8 +242,8 @@ class ShopCartCheckoutTest extends TestCase
             'quantity' => 1,
         ]);
 
-        $response->assertSessionHas('cart');
-        $cart = session('cart');
+        $response->assertRedirect();
+        $cart = Cart::getFormattedCart($retailer);
 
         // Quantity should automatically be min_bulk_qty for retailer
         $this->assertEquals($variant->min_bulk_qty, $cart[$variant->id]['quantity']);
@@ -247,7 +255,7 @@ class ShopCartCheckoutTest extends TestCase
             'variant_id' => $variant->id,
             'change' => -1,
         ]);
-        $updatedCart = session('cart');
+        $updatedCart = Cart::getFormattedCart($retailer);
         $this->assertArrayNotHasKey($variant->id, $updatedCart);
     }
 
@@ -390,6 +398,36 @@ class ShopCartCheckoutTest extends TestCase
         $this->getJson('/search/suggestions?q=')
             ->assertOk()
             ->assertExactJson(['items' => []]);
+    }
+
+    public function test_guest_cart_merges_into_database_on_login(): void
+    {
+        $user = User::where('email', 'user@newbie.com')->firstOrFail();
+        $variant = ProductVariant::where('stock', '>', 5)->firstOrFail();
+
+        // Add item as guest (session cart)
+        $this->post('/cart/add', [
+            'variant_id' => $variant->id,
+            'quantity' => 2,
+        ])->assertRedirect();
+
+        // Login as user
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect();
+
+        // Verify item was merged into user's database cart
+        $this->assertDatabaseHas('carts', [
+            'user_id' => $user->id,
+        ]);
+
+        $cart = Cart::where('user_id', $user->id)->firstOrFail();
+        $this->assertDatabaseHas('cart_items', [
+            'cart_id' => $cart->id,
+            'product_variant_id' => $variant->id,
+            'quantity' => 2,
+        ]);
     }
 }
 

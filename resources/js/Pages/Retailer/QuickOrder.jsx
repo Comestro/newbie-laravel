@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
@@ -24,6 +24,7 @@ import {
 export default function QuickOrder({
     products = [],
     addresses = [],
+    cartItems = [],
     shopProfile = {},
     deliveryConfig = {},
     canPlaceOrder = false,
@@ -37,19 +38,42 @@ export default function QuickOrder({
     const [applyingCoupon, setApplyingCoupon] = useState(false);
     const [payingOnline, setPayingOnline] = useState(false);
 
-    const { data, setData, post, transform, processing, errors } = useForm(() =>
-        loadDraft(DRAFT_KEY, {
+    const { data, setData, post, transform, processing, errors } = useForm(() => {
+        const draft = loadDraft(DRAFT_KEY, {
             address_id: defaultAddr ? defaultAddr.id : '',
             items: [],
             payment_method: 'COD',
             coupon_code: '',
             notes: '',
-        })
-    );
+        });
+        return {
+            ...draft,
+            items: cartItems.length > 0 ? cartItems : draft.items,
+        };
+    });
+
+    const isFirstSync = useRef(cartItems.length > 0);
 
     useEffect(() => {
         saveDraft(DRAFT_KEY, data);
     }, [data]);
+
+    useEffect(() => {
+        if (isFirstSync.current) {
+            isFirstSync.current = false;
+            return;
+        }
+        const timer = setTimeout(() => {
+            axios.post('/retailer/quick-order/cart', {
+                items: data.items.map((item) => ({
+                    variant_id: item.variant_id,
+                    quantity: item.quantity,
+                })),
+            }).catch(() => {});
+        }, 300);
+
+        return () => clearTimeout(timer);
+    }, [data.items]);
 
     const addItemToBill = (product, variant, qty) => {
         const unitPrice = Number(variant.bulk_price ?? variant.retail_price ?? 0);

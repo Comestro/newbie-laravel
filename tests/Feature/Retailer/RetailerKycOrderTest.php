@@ -4,6 +4,7 @@ namespace Tests\Feature\Retailer;
 
 use App\Enums\UserRole;
 use App\Models\Address;
+use App\Models\Cart;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -90,17 +91,17 @@ class RetailerKycOrderTest extends TestCase
             'variant_id' => $variant->id,
             'quantity' => 5,
         ]);
-        $this->assertEquals($variant->bulk_price, session('cart')[$variant->id]['price']);
+        $this->assertEquals($variant->bulk_price, Cart::getFormattedCart($retailer)[$variant->id]['price']);
 
-        // Clear cart session
-        session()->forget('cart');
+        // Clear cart
+        Cart::clearFor($retailer);
 
         // Normal customer adds to cart
         $this->actingAs($customer)->post('/cart/add', [
             'variant_id' => $variant->id,
             'quantity' => 5,
         ]);
-        $this->assertEquals($variant->retail_price, session('cart')[$variant->id]['price']);
+        $this->assertEquals($variant->retail_price, Cart::getFormattedCart($customer)[$variant->id]['price']);
     }
 
     public function test_retailer_cannot_place_order_when_kyc_is_pending(): void

@@ -58,6 +58,8 @@ class AppServiceProvider extends ServiceProvider
                     'product_id' => $productId,
                 ]);
             }
+
+            \App\Models\Cart::mergeSessionCartFor($event->user);
         });
     }
 

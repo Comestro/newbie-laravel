@@ -186,7 +186,7 @@ class ShopController extends Controller
 
     public function checkout(Request $request)
     {
-        $cart = session('cart', []);
+        $cart = \App\Models\Cart::getFormattedCart(auth()->user());
         $itemsTotal = collect($cart)->sum(fn($i) => $i['price'] * $i['quantity']);
 
         if ($itemsTotal === 0) {

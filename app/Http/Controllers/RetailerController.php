@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\Address;
+use App\Models\Cart;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -71,11 +72,36 @@ class RetailerController extends Controller
     public function quickOrder(): Response
     {
         /** @var User $user */
-        $user = Auth::user()->load(['retailerProfile', 'addresses' => fn ($q) => $q->orderByDesc('is_default')->latest()]);
+        $user = Auth::user()->load([
+            'retailerProfile',
+            'addresses' => fn ($q) => $q->orderByDesc('is_default')->latest(),
+            'cart.items.variant.product',
+        ]);
+
+        $cartItems = [];
+        if ($user->cart) {
+            foreach ($user->cart->items as $item) {
+                $variant = $item->variant;
+                $product = $variant?->product;
+                if (!$variant || !$product || (int) $variant->stock <= 0) {
+                    continue;
+                }
+                $cartItems[] = [
+                    'product_id' => $product->id,
+                    'variant_id' => $variant->id,
+                    'product_name' => $product->name,
+                    'unit_size' => $variant->unit_size ?: $variant->variant_name,
+                    'price' => (float) ($variant->bulk_price ?? $variant->retail_price ?? 0),
+                    'stock' => (int) $variant->stock,
+                    'quantity' => min((int) $variant->stock, (int) $item->quantity),
+                ];
+            }
+        }
 
         return Inertia::render('Retailer/QuickOrder', [
             'products' => Product::posCatalog(),
             'addresses' => $user->addresses,
+            'cartItems' => $cartItems,
             'shopProfile' => [
                 'shop_name' => $user->retailerProfile?->shop_name,
                 'shop_address' => $user->retailerProfile?->shop_address,
@@ -85,6 +111,55 @@ class RetailerController extends Controller
             'canPlaceOrder' => $user->canPlaceOrder(),
             'needsMembership' => $user->needsMembershipToOrder(),
         ]);
+    }
+
+    public function syncQuickCart(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'items' => 'nullable|array',
+            'items.*.variant_id' => 'required|integer|exists:product_variants,id',
+            'items.*.quantity' => 'required|integer|min:1',
+        ]);
+
+        $items = $validated['items'] ?? [];
+        $cart = Cart::firstOrCreate(['user_id' => $user->id]);
+
+        if (empty($items)) {
+            $cart->items()->delete();
+            return response()->json(['ok' => true]);
+        }
+
+        $variants = ProductVariant::whereIn('id', collect($items)->pluck('variant_id')->all())
+            ->get()
+            ->keyBy('id');
+
+        $keptVariantIds = [];
+        foreach ($items as $entry) {
+            $variant = $variants->get((int) $entry['variant_id']);
+            if (!$variant || (int) $variant->stock <= 0) {
+                continue;
+            }
+            $qty = min((int) $variant->stock, max(1, (int) $entry['quantity']));
+            $cart->items()->updateOrCreate(
+                ['product_variant_id' => $variant->id],
+                [
+                    'product_id' => $variant->product_id,
+                    'quantity' => $qty,
+                ]
+            );
+            $keptVariantIds[] = $variant->id;
+        }
+
+        if (empty($keptVariantIds)) {
+            $cart->items()->delete();
+        } else {
+            $cart->items()->whereNotIn('product_variant_id', $keptVariantIds)->delete();
+        }
+
+        return response()->json(['ok' => true]);
     }
 
     public function applyQuickCoupon(Request $request): JsonResponse
@@ -302,6 +377,8 @@ class RetailerController extends Controller
         } catch (\RuntimeException $e) {
             return back()->withErrors(['items' => $e->getMessage()])->withInput();
         }
+
+        Cart::clearFor($user);
 
         User::notifyAdmins(new NewOrderReceivedNotification($order, $user), 'orders');
 

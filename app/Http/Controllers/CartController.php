@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cart;
 use App\Models\ProductVariant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,27 +16,51 @@ class CartController extends Controller
             'quantity' => 'nullable|integer|min:1',
         ]);
 
-        $variantId = $request->input('variant_id');
+        $variantId = (int) $request->input('variant_id');
         $variant = ProductVariant::with('product')->findOrFail($variantId);
-        $cart = session('cart', []);
+        $user = auth()->user();
 
-        $isRetailer = auth()->check() && auth()->user()->isRetailer();
+        $isRetailer = $user && $user->isRetailer();
         $minBulkQty = max(1, (int) ($variant->min_bulk_qty ?? 1));
-
-        $quantity = (int) $request->input('quantity', 1);
-
-        // If retailer is adding fresh to cart or quantity is lower than minimum bulk qty, enforce min_bulk_qty
-        if ($isRetailer && !isset($cart[$variantId]) && $quantity < $minBulkQty) {
-            $quantity = $minBulkQty;
-        }
-
         $availableStock = (int) $variant->stock;
-        $newQuantity = (isset($cart[$variantId]) ? $cart[$variantId]['quantity'] : 0) + $quantity;
 
         if ($availableStock <= 0) {
             return back()->with('error', 'This product is out of stock.');
         }
 
+        $quantity = (int) $request->input('quantity', 1);
+
+        if ($user) {
+            $cart = Cart::firstOrCreate(['user_id' => $user->id]);
+            $existing = $cart->items()->where('product_variant_id', $variant->id)->first();
+
+            if ($isRetailer && !$existing && $quantity < $minBulkQty) {
+                $quantity = $minBulkQty;
+            }
+
+            $newQuantity = ($existing?->quantity ?? 0) + $quantity;
+            if ($newQuantity > $availableStock) {
+                return back()->with('error', "Only {$availableStock} unit(s) available in stock.");
+            }
+
+            $cart->items()->updateOrCreate(
+                ['product_variant_id' => $variant->id],
+                [
+                    'product_id' => $variant->product_id,
+                    'quantity' => $newQuantity,
+                ]
+            );
+
+            return back();
+        }
+
+        $cart = session('cart', []);
+
+        if ($isRetailer && !isset($cart[$variantId]) && $quantity < $minBulkQty) {
+            $quantity = $minBulkQty;
+        }
+
+        $newQuantity = (isset($cart[$variantId]) ? $cart[$variantId]['quantity'] : 0) + $quantity;
         if ($newQuantity > $availableStock) {
             return back()->with('error', "Only {$availableStock} unit(s) available in stock.");
         }
@@ -74,8 +99,36 @@ class CartController extends Controller
             'change' => 'required|integer',
         ]);
 
-        $variantId = $request->input('variant_id');
+        $variantId = (int) $request->input('variant_id');
         $change = (int) $request->input('change');
+        $user = auth()->user();
+
+        if ($user) {
+            $cart = $user->cart;
+            $item = $cart?->items()->where('product_variant_id', $variantId)->first();
+
+            if ($item) {
+                $variant = ProductVariant::find($variantId);
+                $availableStock = (int) ($variant?->stock ?? 0);
+                $newQuantity = $item->quantity + $change;
+
+                if ($change > 0 && $newQuantity > $availableStock) {
+                    return back()->with('error', $availableStock <= 0 ? 'This product is out of stock.' : "Only {$availableStock} unit(s) available in stock.");
+                }
+
+                $minBulkQty = $user->isRetailer()
+                    ? max(1, (int) ($variant?->min_bulk_qty ?? 1))
+                    : 1;
+
+                if ($newQuantity < $minBulkQty || $newQuantity <= 0) {
+                    $item->delete();
+                } else {
+                    $item->update(['quantity' => $newQuantity]);
+                }
+            }
+
+            return back();
+        }
 
         $cart = session('cart', []);
 
@@ -93,12 +146,7 @@ class CartController extends Controller
             $cart[$variantId]['quantity'] = $newQuantity;
             $cart[$variantId]['stock'] = $availableStock;
 
-            $isRetailer = auth()->check() && auth()->user()->isRetailer();
-            $minBulkQty = $isRetailer && isset($cart[$variantId]['min_bulk_qty'])
-                ? (int) $cart[$variantId]['min_bulk_qty']
-                : 1;
-
-            if ($cart[$variantId]['quantity'] < $minBulkQty || $cart[$variantId]['quantity'] <= 0) {
+            if ($cart[$variantId]['quantity'] <= 0) {
                 unset($cart[$variantId]);
             }
 
@@ -114,9 +162,15 @@ class CartController extends Controller
             'variant_id' => 'required',
         ]);
 
-        $variantId = $request->input('variant_id');
-        $cart = session('cart', []);
+        $variantId = (int) $request->input('variant_id');
+        $user = auth()->user();
 
+        if ($user) {
+            $user->cart?->items()->where('product_variant_id', $variantId)->delete();
+            return back()->with('success', 'Item removed from cart.');
+        }
+
+        $cart = session('cart', []);
         if (isset($cart[$variantId])) {
             unset($cart[$variantId]);
             session(['cart' => $cart]);
@@ -127,8 +181,7 @@ class CartController extends Controller
 
     public function clear(): RedirectResponse
     {
-        session()->forget('cart');
+        Cart::clearFor(auth()->user());
         return back();
     }
 }
-
