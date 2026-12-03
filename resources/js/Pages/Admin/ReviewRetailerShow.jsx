@@ -11,6 +11,7 @@ import {
     CheckCircle2,
     ExternalLink,
     FileText,
+    Loader2,
     Mail,
     MapPin,
     Pencil,
@@ -18,6 +19,7 @@ import {
     Save,
     ShieldAlert,
     ShieldCheck,
+    Trash2,
     Upload,
     User,
     X,
@@ -58,6 +60,18 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
             { document_only: true, [field]: file },
             {
                 forceFormData: true,
+                preserveScroll: true,
+                onFinish: () => setUploadingDocField(null),
+            }
+        );
+    };
+
+    const handleDeleteDoc = (field) => {
+        setUploadingDocField(field);
+        router.post(
+            route('admin.reviewretailer.update', applicant.id),
+            { document_only: true, delete_document: field },
+            {
                 preserveScroll: true,
                 onFinish: () => setUploadingDocField(null),
             }
@@ -340,40 +354,85 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                                             </a>
                                         )}
                                     </div>
-                                    {doc.url ? (
-                                        <a href={doc.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border border-slate-200 bg-white">
-                                            <img
-                                                src={doc.url}
-                                                alt={doc.label}
-                                                className="h-40 w-full object-contain hover:scale-105 transition duration-200"
-                                            />
-                                        </a>
-                                    ) : (
-                                        <div className="h-40 rounded-lg border border-dashed border-slate-200 bg-white flex items-center justify-center text-[11px] text-slate-400 text-center px-3">
-                                            {doc.empty}
-                                        </div>
-                                    )}
-                                    <label className="mt-2.5 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-purple-200 bg-white hover:bg-purple-50 text-[11px] font-semibold text-purple-700 transition cursor-pointer">
-                                        <Upload className="w-3.5 h-3.5" />
-                                        <span>
-                                            {uploadingDocField === doc.field
-                                                ? 'Uploading...'
-                                                : doc.url
-                                                ? 'Replace Image'
-                                                : 'Upload Image'}
-                                        </span>
-                                        <input
-                                            type="file"
-                                            accept="image/*"
-                                            className="hidden"
-                                            disabled={uploadingDocField === doc.field}
-                                            onChange={(e) => {
-                                                const file = e.target.files?.[0];
-                                                e.target.value = '';
-                                                handleDirectDocUpload(doc.field, file);
-                                            }}
-                                        />
-                                    </label>
+                                    <div className="relative h-44 rounded-lg overflow-hidden group">
+                                        {doc.url ? (
+                                            <>
+                                                <a href={doc.url} target="_blank" rel="noreferrer" className="block h-full w-full overflow-hidden rounded-lg border border-slate-200 bg-white">
+                                                    <img
+                                                        src={doc.url}
+                                                        alt={doc.label}
+                                                        className="h-full w-full object-contain group-hover:scale-105 transition duration-200"
+                                                    />
+                                                </a>
+                                                {uploadingDocField !== doc.field && (
+                                                    <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-slate-900/75 via-slate-900/40 to-transparent flex items-center gap-1.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200 z-10">
+                                                        <label
+                                                            className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/95 hover:bg-white text-[11px] font-semibold text-purple-700 shadow-xs transition ${
+                                                                uploadingDocField !== null
+                                                                    ? 'opacity-60 cursor-not-allowed pointer-events-none'
+                                                                    : 'cursor-pointer'
+                                                            }`}
+                                                        >
+                                                            <Upload className="w-3.5 h-3.5" />
+                                                            <span>Replace</span>
+                                                            <input
+                                                                type="file"
+                                                                accept="image/*"
+                                                                className="hidden"
+                                                                disabled={uploadingDocField !== null}
+                                                                onChange={(e) => {
+                                                                    const file = e.target.files?.[0];
+                                                                    e.target.value = '';
+                                                                    handleDirectDocUpload(doc.field, file);
+                                                                }}
+                                                            />
+                                                        </label>
+                                                        <button
+                                                            type="button"
+                                                            disabled={uploadingDocField !== null}
+                                                            onClick={() => handleDeleteDoc(doc.field)}
+                                                            title={`Delete ${doc.label}`}
+                                                            aria-label={`Delete ${doc.label}`}
+                                                            className="px-2.5 py-1.5 rounded-lg bg-rose-600/95 hover:bg-rose-600 text-white shadow-xs transition cursor-pointer disabled:opacity-50"
+                                                        >
+                                                            <Trash2 className="w-3.5 h-3.5" />
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </>
+                                        ) : (
+                                            <div className="h-full rounded-lg border border-dashed border-slate-200 bg-white flex flex-col items-center justify-center gap-2.5 text-[11px] text-slate-400 text-center px-3">
+                                                <span>{doc.empty}</span>
+                                                <label
+                                                    className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-purple-200 bg-purple-50/50 text-[11px] font-semibold text-purple-700 transition ${
+                                                        uploadingDocField !== null
+                                                            ? 'opacity-60 cursor-not-allowed pointer-events-none'
+                                                            : 'hover:bg-purple-100 cursor-pointer'
+                                                    }`}
+                                                >
+                                                    <Upload className="w-3.5 h-3.5" />
+                                                    <span>Upload Image</span>
+                                                    <input
+                                                        type="file"
+                                                        accept="image/*"
+                                                        className="hidden"
+                                                        disabled={uploadingDocField !== null}
+                                                        onChange={(e) => {
+                                                            const file = e.target.files?.[0];
+                                                            e.target.value = '';
+                                                            handleDirectDocUpload(doc.field, file);
+                                                        }}
+                                                    />
+                                                </label>
+                                            </div>
+                                        )}
+                                        {uploadingDocField === doc.field && (
+                                            <div className="absolute inset-0 bg-white/85 backdrop-blur-[1px] flex flex-col items-center justify-center gap-2 z-20 animate-pulse">
+                                                <Loader2 className="w-6 h-6 text-purple-600 animate-spin" />
+                                                <span className="text-[11px] font-semibold text-purple-700">Processing image...</span>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
                             ))}
                         </div>

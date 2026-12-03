@@ -240,10 +240,28 @@ class AdminRetailerReviewController extends Controller
 
         if ($request->boolean('document_only')) {
             $request->validate([
+                'delete_document' => 'nullable|in:shop_image,aadhaar_front,aadhaar_back',
                 'shop_image' => 'nullable|image|max:4096',
                 'aadhaar_front' => 'nullable|image|max:4096',
                 'aadhaar_back' => 'nullable|image|max:4096',
             ]);
+
+            if ($deleteField = $request->input('delete_document')) {
+                $columnMap = [
+                    'shop_image' => 'shop_image',
+                    'aadhaar_front' => 'aadhaar_card_front',
+                    'aadhaar_back' => 'aadhaar_card_back',
+                ];
+                if (isset($columnMap[$deleteField])) {
+                    $profile->update([$columnMap[$deleteField] => null]);
+                }
+
+                return back()->with('success', 'Document image deleted successfully.');
+            }
+
+            $this->uploadProfileImagesSynchronously($request, $profile, $imageKitService);
+
+            return back()->with('success', 'Document image updated successfully.');
         } else {
             $validated = $request->validate([
                 'name' => ['required', 'string', 'min:2', 'max:100', 'regex:/^[\pL\s\.\'\-]+$/u'],
@@ -277,6 +295,29 @@ class AdminRetailerReviewController extends Controller
         $this->queueProfileImages($request, $profile, $imageKitService);
 
         return back()->with('success', 'Retailer details & KYC updated successfully.');
+    }
+
+    private function uploadProfileImagesSynchronously(Request $request, RetailerProfile $profile, ImageKitService $imageKitService): void
+    {
+        $map = [
+            'shop_image' => ['shop_image', '/retailer/shops'],
+            'aadhaar_front' => ['aadhaar_card_front', '/retailer/aadhaar'],
+            'aadhaar_back' => ['aadhaar_card_back', '/retailer/aadhaar'],
+        ];
+
+        $updates = [];
+        foreach ($map as $input => [$column, $folder]) {
+            if ($request->hasFile($input)) {
+                $uploaded = $imageKitService->upload($request->file($input), $folder);
+                if (!empty($uploaded['url'])) {
+                    $updates[$column] = $uploaded['url'];
+                }
+            }
+        }
+
+        if (!empty($updates)) {
+            $profile->update($updates);
+        }
     }
 
     private function queueProfileImages(Request $request, RetailerProfile $profile, ImageKitService $imageKitService): void
