@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, usePage, router } from '@inertiajs/react';
-import { useCart } from '../Context/CartContext';
 import SearchBar from './SearchBar';
 import NotificationBell from './NotificationBell';
 import {
@@ -21,7 +20,6 @@ import {
 export default function Navbar() {
     const { auth, wishlistProductIds = [], wishlistVariantIds = [] } = usePage().props;
     const { url } = usePage();
-    const { itemCount, openCart } = useCart();
     const getUrlSearch = (pageUrl) => {
         const queryIndex = (pageUrl || '').indexOf('?');
         if (queryIndex === -1) return '';
@@ -116,18 +114,10 @@ export default function Navbar() {
         <nav className="bg-white/95 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100">
             <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
                 <div className="flex justify-between items-center h-14 sm:h-16 gap-2">
-                    <div className="flex items-center gap-4 sm:gap-8 min-w-0">
+                    <div className="flex items-center min-w-0">
                         <div className="shrink-0 flex items-center">
                             <Link href="/" className="flex items-center">
                                 <img src="/logo.png" alt="Newbie" className="h-6 sm:h-9 w-auto" />
-                            </Link>
-                        </div>
-                        <div className="hidden sm:flex items-center space-x-6">
-                            <Link
-                                href="/"
-                                className="text-sm font-medium text-slate-600 hover:text-slate-900 transition"
-                            >
-                                Shop
                             </Link>
                         </div>
                     </div>
@@ -159,23 +149,6 @@ export default function Navbar() {
                                 </span>
                             )}
                         </Link>
-
-                        {/* Cart */}
-                        <button
-                            type="button"
-                            onClick={openCart}
-                            className="relative p-2 text-slate-600 hover:text-purple-600 hover:bg-slate-50 rounded-lg transition cursor-pointer"
-                            aria-label="Open cart"
-                        >
-                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
-                            </svg>
-                            {itemCount > 0 && (
-                                <span className="absolute top-1 right-1 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-4 text-center leading-none">
-                                    {itemCount}
-                                </span>
-                            )}
-                        </button>
 
                         {/* Notifications (authenticated users) */}
                         {user && <NotificationBell compact />}

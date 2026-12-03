@@ -119,20 +119,20 @@ export default function Home({
                     <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400 mb-2.5 sm:mb-3">
                         Shop by Category
                     </h2>
-                    <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-8 gap-3 sm:gap-4">
+                    <div className="flex items-start gap-2.5 sm:gap-4 overflow-x-auto scrollbar-none pb-1">
                         <button
                             type="button"
                             onClick={() => handleSelectCategory(null)}
-                            className="flex flex-col items-center group cursor-pointer"
+                            className="w-16 sm:w-20 lg:w-24 shrink-0 flex flex-col items-center group cursor-pointer"
                         >
-                            <div className={`w-full aspect-square rounded-2xl flex items-center justify-center p-2.5 overflow-hidden transition-all border ${
+                            <div className={`w-full aspect-square rounded-xl sm:rounded-2xl flex items-center justify-center p-1.5 sm:p-2.5 overflow-hidden transition-all border ${
                                 !activeCategory
                                     ? 'bg-purple-50 border-purple-400 ring-2 ring-purple-200/70'
                                     : 'bg-[#eef3fb] border-transparent group-hover:bg-purple-50'
                             }`}>
-                                <span className="text-3xl sm:text-4xl transition-transform duration-300 group-hover:scale-105">🛒</span>
+                                <span className="text-2xl sm:text-3xl transition-transform duration-300 group-hover:scale-105">🛒</span>
                             </div>
-                            <span className={`mt-2 text-[11px] sm:text-xs font-semibold text-center leading-snug line-clamp-2 ${
+                            <span className={`mt-1 sm:mt-2 text-[10px] sm:text-xs font-semibold text-center leading-tight sm:leading-snug line-clamp-2 ${
                                 !activeCategory ? 'text-purple-700 font-bold' : 'text-slate-800 group-hover:text-purple-700'
                             }`}>
                                 All Products
@@ -149,9 +149,9 @@ export default function Home({
                                     key={cat.id || slug}
                                     type="button"
                                     onClick={() => handleSelectCategory(slug)}
-                                    className="flex flex-col items-center group cursor-pointer"
+                                    className="w-16 sm:w-20 lg:w-24 shrink-0 flex flex-col items-center group cursor-pointer"
                                 >
-                                    <div className={`w-full aspect-square rounded-2xl flex items-center justify-center p-2.5 overflow-hidden transition-all border ${
+                                    <div className={`w-full aspect-square rounded-xl sm:rounded-2xl flex items-center justify-center p-1.5 sm:p-2.5 overflow-hidden transition-all border ${
                                         isSelected
                                             ? 'bg-purple-50 border-purple-400 ring-2 ring-purple-200/70'
                                             : 'bg-[#eef3fb] border-transparent group-hover:bg-purple-50'
@@ -160,10 +160,10 @@ export default function Home({
                                             icon={cat.icon}
                                             name={cat.name}
                                             className="w-full h-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
-                                            textClassName="text-3xl sm:text-4xl"
+                                            textClassName="text-2xl sm:text-3xl"
                                         />
                                     </div>
-                                    <span className={`mt-2 text-[11px] sm:text-xs font-semibold text-center leading-snug line-clamp-2 ${
+                                    <span className={`mt-1 sm:mt-2 text-[10px] sm:text-xs font-semibold text-center leading-tight sm:leading-snug line-clamp-2 ${
                                         isSelected ? 'text-purple-700 font-bold' : 'text-slate-800 group-hover:text-purple-700'
                                     }`}>
                                         {cat.name}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { usePage } from '@inertiajs/react';
 import { useCart } from '../Context/CartContext';
 import { ShoppingBag, ArrowRight } from 'lucide-react';
@@ -6,6 +6,28 @@ import { ShoppingBag, ArrowRight } from 'lucide-react';
 export default function BottomCartButton() {
     const { url } = usePage();
     const { itemCount, subtotal, openCart, isCartOpen } = useCart();
+    const [isBottomNavVisible, setIsBottomNavVisible] = useState(true);
+    const lastScrollY = useRef(0);
+
+    useEffect(() => {
+        const handleScroll = () => {
+            const currentY = window.scrollY || 0;
+            if (currentY <= 20) {
+                setIsBottomNavVisible(true);
+                lastScrollY.current = currentY;
+                return;
+            }
+
+            const delta = currentY - lastScrollY.current;
+            if (Math.abs(delta) < 8) return;
+
+            setIsBottomNavVisible(delta < 0);
+            lastScrollY.current = currentY;
+        };
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
 
     const hiddenPrefixes = [
         '/checkout',
@@ -23,7 +45,11 @@ export default function BottomCartButton() {
     }
 
     return (
-        <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-40 transition-all duration-300">
+        <div
+            className={`fixed md:bottom-6 left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ${
+                isBottomNavVisible ? 'bottom-20' : 'bottom-4'
+            }`}
+        >
             <button
                 type="button"
                 onClick={openCart}
