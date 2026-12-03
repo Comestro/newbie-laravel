@@ -257,7 +257,7 @@ export default function Navbar() {
             </div>
 
             {/* Mobile Search Row */}
-            <div className="md:hidden px-3 pb-2.5">
+            <div className="md:hidden px-3 pb-3">
                 <SearchBar
                     value={searchQuery}
                     onChange={setSearchQuery}
@@ -266,9 +266,9 @@ export default function Navbar() {
                     onClear={() => handleSearch('')}
                     debounceMs={300}
                     placeholder="Search 'milk'..."
-                    size="sm"
+                    size="md"
                     className="w-full"
-                    inputClassName="bg-slate-50 focus:bg-white py-2"
+                    inputClassName="bg-slate-50 focus:bg-white py-2.5 text-sm rounded-xl"
                 />
             </div>
         </nav>

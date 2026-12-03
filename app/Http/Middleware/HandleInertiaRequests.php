@@ -92,6 +92,14 @@ class HandleInertiaRequests extends Middleware
                     'earn_points_on_order' => true,
                     'points_per_100_rupees' => 1,
                 ],
+            'businessConfig' => fn () => \Illuminate\Support\Facades\Schema::hasTable('settings')
+                ? \App\Models\Setting::getBusinessConfig()
+                : [
+                    'store_name' => 'Newbie Service',
+                    'store_email' => 'newbie.purnea@gmail.com',
+                    'store_phone' => '+91 99733 86688',
+                    'store_address' => 'Sipahi Tola, Madhubani Road, Purnea, Bihar',
+                ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success') ?? $request->session()->get('status'),
                 'error' => fn () => $request->session()->get('error'),

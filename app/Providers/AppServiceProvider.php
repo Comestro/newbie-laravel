@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -29,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureMailFromSettings();
 
         RateLimiter::for('password-otp-send', function (Request $request) {
             $email = strtolower(trim((string) $request->input('email')));
@@ -80,5 +82,27 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null
         );
+    }
+
+    protected function configureMailFromSettings(): void
+    {
+        try {
+            if (!Schema::hasTable('settings')) {
+                return;
+            }
+
+            $mailSettings = \App\Models\Setting::whereIn('key', ['store_email', 'store_name'])
+                ->pluck('value', 'key');
+
+            if (!empty($mailSettings['store_email'])) {
+                config(['mail.from.address' => $mailSettings['store_email']]);
+            }
+
+            if (!empty($mailSettings['store_name'])) {
+                config(['mail.from.name' => $mailSettings['store_name']]);
+            }
+        } catch (\Throwable) {
+            // Ignore during early boot / before database is initialized
+        }
     }
 }

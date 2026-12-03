@@ -30,6 +30,8 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
             'role' => ['nullable', 'string', 'in:USER,RETAILER'],
             'shop_name' => ['required_if:role,RETAILER', 'nullable', 'string', 'max:255'],
+        ], [
+            'email.unique' => 'This email is already registered.',
         ])->validate();
 
         $role = ($input['role'] ?? 'USER') === 'RETAILER' ? UserRole::RETAILER : UserRole::USER;

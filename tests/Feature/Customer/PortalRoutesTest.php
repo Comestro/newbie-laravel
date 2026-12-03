@@ -214,4 +214,32 @@ class PortalRoutesTest extends TestCase
             ])
             ->assertSessionDoesntHaveErrors(['email']);
     }
+
+    public function test_login_and_register_clear_unauthorized_intended_url(): void
+    {
+        $customer = User::factory()->create([
+            'password' => bcrypt('secret-pass'),
+        ]);
+
+        // Visiting admin route while guest sets url.intended to /admin/dashboard
+        $this->get('/admin/dashboard')->assertRedirect('/login');
+
+        $this->post('/login', [
+            'email' => $customer->email,
+            'password' => 'secret-pass',
+        ])->assertRedirect(route('home'));
+
+        $this->post('/logout');
+
+        // Visiting retailer route while guest sets url.intended to /retailer/dashboard
+        $this->get('/retailer/dashboard')->assertRedirect('/login');
+
+        $this->post('/register', [
+            'name' => 'Fresh Customer',
+            'email' => 'fresh.customer@example.com',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+            'role' => 'USER',
+        ])->assertRedirect(route('home'));
+    }
 }

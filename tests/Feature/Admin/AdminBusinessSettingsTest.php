@@ -102,5 +102,20 @@ class AdminBusinessSettingsTest extends TestCase
             ])
             ->assertForbidden();
     }
+
+    public function test_business_settings_rejects_invalid_phone_gstin_and_pan(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN]);
+
+        $this->actingAs($admin)
+            ->post('/admin/settings/business', [
+                'store_name' => 'Newbie Services',
+                'store_email' => 'support@newbieservice.com',
+                'store_phone' => '4759834758345345345',
+                'store_gstin' => 'INVALID_GST',
+                'store_pan' => 'BADPAN',
+            ])
+            ->assertSessionHasErrors(['store_phone', 'store_gstin', 'store_pan']);
+    }
 }
 

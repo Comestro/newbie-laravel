@@ -16,6 +16,16 @@ class LoginResponse implements LoginResponseContract
     {
         $user = $request->user();
 
+        $intended = (string) $request->session()->get('url.intended', '');
+        $intendedPath = $intended !== '' ? '/' . ltrim((string) parse_url($intended, PHP_URL_PATH), '/') : '';
+
+        if ($intendedPath !== '') {
+            if ((str_starts_with($intendedPath, '/admin') && !$user->canAccessAdmin())
+                || (str_starts_with($intendedPath, '/retailer') && !$user->isRetailer())) {
+                $request->session()->forget('url.intended');
+            }
+        }
+
         $redirectRoute = match (true) {
             $user->canAccessAdmin() => $user->firstAdminRoute(),
             $user->isRetailer() => route('retailer.dashboard'),

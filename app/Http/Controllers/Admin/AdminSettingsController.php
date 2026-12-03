@@ -49,9 +49,9 @@ class AdminSettingsController extends Controller
             'store_name' => 'required|string|max:255',
             'store_proprietor' => 'nullable|string|max:255',
             'store_email' => 'required|email|max:255',
-            'store_phone' => 'nullable|string|max:20',
-            'store_gstin' => 'nullable|string|max:20',
-            'store_pan' => 'nullable|string|max:20',
+            'store_phone' => ['nullable', 'string', 'regex:/^(?:\+?91[\s\-]?)?[6-9]\d{4}[\s\-]?\d{5}$/'],
+            'store_gstin' => ['nullable', 'string', 'regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/i'],
+            'store_pan' => ['nullable', 'string', 'regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/i'],
             'store_address' => 'nullable|string|max:500',
         ]);
 
@@ -67,6 +67,13 @@ class AdminSettingsController extends Controller
 
         foreach ($normalized as $key => $value) {
             Setting::setValue($key, $value);
+        }
+
+        if ($normalized['store_email'] !== '') {
+            config(['mail.from.address' => $normalized['store_email']]);
+        }
+        if ($normalized['store_name'] !== '') {
+            config(['mail.from.name' => $normalized['store_name']]);
         }
 
         return back()->with('success', 'Business & tax details updated.');
