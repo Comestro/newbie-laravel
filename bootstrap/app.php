@@ -56,7 +56,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
             if ($request->hasSession()) {
                 $request->session()->regenerateToken();
-                $request->session()->flash('error', 'Your session expired. Please try again.');
             }
 
             $target = $request->headers->get('referer') ?: '/';

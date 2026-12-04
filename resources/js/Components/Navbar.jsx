@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, usePage, router } from '@inertiajs/react';
 import SearchBar from './SearchBar';
 import NotificationBell from './NotificationBell';
+import { useWishlist } from '../Context/WishlistContext';
 import {
     ChevronDown,
     Coins,
@@ -18,7 +19,7 @@ import {
 } from 'lucide-react';
 
 export default function Navbar() {
-    const { auth, wishlistProductIds = [], wishlistVariantIds = [] } = usePage().props;
+    const { auth } = usePage().props;
     const { url } = usePage();
     const getUrlSearch = (pageUrl) => {
         const queryIndex = (pageUrl || '').indexOf('?');
@@ -30,9 +31,7 @@ export default function Navbar() {
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef(null);
 
-    const wishlistCount = Array.isArray(wishlistVariantIds) && wishlistVariantIds.length > 0
-        ? wishlistVariantIds.length
-        : (Array.isArray(wishlistProductIds) ? wishlistProductIds.length : 0);
+    const { wishlistCount } = useWishlist();
     const user = auth?.user;
 
     useEffect(() => {

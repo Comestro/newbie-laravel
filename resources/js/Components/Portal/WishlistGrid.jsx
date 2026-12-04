@@ -1,10 +1,20 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
 import ProductCard from '../ProductCard';
+import { useWishlist } from '../../Context/WishlistContext';
 import { Heart } from 'lucide-react';
 
 export default function WishlistGrid({ wishlist = [] }) {
-    if (!wishlist || wishlist.length === 0) {
+    const { isWishlisted } = useWishlist();
+
+    const visibleWishlist = (wishlist || []).filter((item) => {
+        const product = item?.product || item;
+        if (!product?.id) return false;
+        const variantId = item?.variant?.id ?? null;
+        return isWishlisted(product.id, variantId);
+    });
+
+    if (visibleWishlist.length === 0) {
         return (
             <div className="bg-white rounded-2xl border border-slate-100 p-12 text-center shadow-xs">
                 <div className="w-12 h-12 rounded-2xl bg-pink-50 text-pink-500 flex items-center justify-center mx-auto mb-3">
@@ -24,7 +34,7 @@ export default function WishlistGrid({ wishlist = [] }) {
 
     return (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {wishlist.map((item) => {
+            {visibleWishlist.map((item) => {
                 if (item?.variant && item?.product) {
                     return (
                         <ProductCard

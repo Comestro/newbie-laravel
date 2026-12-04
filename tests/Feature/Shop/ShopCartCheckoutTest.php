@@ -23,6 +23,30 @@ class ShopCartCheckoutTest extends TestCase
         $this->seed(DatabaseSeeder::class);
     }
 
+    public function test_cart_endpoints_return_json_for_optimistic_updates(): void
+    {
+        $user = User::where('email', 'user@newbie.com')->first();
+        $variant = ProductVariant::first();
+
+        $this->actingAs($user)
+            ->postJson('/cart/add', ['variant_id' => $variant->id, 'quantity' => 2])
+            ->assertOk()
+            ->assertJsonPath("cart.{$variant->id}.quantity", 2);
+
+        $this->actingAs($user)
+            ->postJson('/cart/update', ['variant_id' => $variant->id, 'change' => 1])
+            ->assertOk()
+            ->assertJsonPath("cart.{$variant->id}.quantity", 3);
+
+        $this->actingAs($user)
+            ->postJson('/cart/remove', ['variant_id' => $variant->id])
+            ->assertOk()
+            ->assertJson([
+                'cart' => [],
+                'message' => 'Item removed from cart.',
+            ]);
+    }
+
     public function test_cart_and_checkout_flow(): void
     {
         $user = User::where('email', 'user@newbie.com')->first();
@@ -92,6 +116,33 @@ class ShopCartCheckoutTest extends TestCase
             'user_id' => $user->id,
             'product_id' => $product->id,
         ]);
+    }
+
+    public function test_wishlist_toggle_returns_json_for_optimistic_updates(): void
+    {
+        $user = User::where('email', 'user@newbie.com')->first();
+        $product = Product::first();
+        $variant = $product->variants()->first();
+
+        $this->actingAs($user)
+            ->postJson("/wishlist/{$product->id}/toggle", ['variant_id' => $variant->id])
+            ->assertOk()
+            ->assertJson([
+                'wishlisted' => true,
+                'message' => 'Added to wishlist',
+                'wishlistProductIds' => [$product->id],
+                'wishlistVariantIds' => [$variant->id],
+            ]);
+
+        $this->actingAs($user)
+            ->postJson("/wishlist/{$product->id}/toggle", ['variant_id' => $variant->id])
+            ->assertOk()
+            ->assertJson([
+                'wishlisted' => false,
+                'message' => 'Removed from wishlist',
+                'wishlistProductIds' => [],
+                'wishlistVariantIds' => [],
+            ]);
     }
 
     public function test_customer_and_retailer_wishlist_pages_render_with_relations(): void

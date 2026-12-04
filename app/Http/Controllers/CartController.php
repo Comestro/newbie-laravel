@@ -4,12 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Cart;
 use App\Models\ProductVariant;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $request->validate([
             'variant_id' => 'required|exists:product_variants,id',
@@ -25,7 +26,7 @@ class CartController extends Controller
         $availableStock = (int) $variant->stock;
 
         if ($availableStock <= 0) {
-            return back()->with('error', 'This product is out of stock.');
+            return $this->cartErrorResponse($request, 'This product is out of stock.');
         }
 
         $quantity = (int) $request->input('quantity', 1);
@@ -40,7 +41,7 @@ class CartController extends Controller
 
             $newQuantity = ($existing?->quantity ?? 0) + $quantity;
             if ($newQuantity > $availableStock) {
-                return back()->with('error', "Only {$availableStock} unit(s) available in stock.");
+                return $this->cartErrorResponse($request, "Only {$availableStock} unit(s) available in stock.");
             }
 
             $cart->items()->updateOrCreate(
@@ -51,7 +52,7 @@ class CartController extends Controller
                 ]
             );
 
-            return back();
+            return $this->cartSuccessResponse($request);
         }
 
         $cart = session('cart', []);
@@ -62,7 +63,7 @@ class CartController extends Controller
 
         $newQuantity = (isset($cart[$variantId]) ? $cart[$variantId]['quantity'] : 0) + $quantity;
         if ($newQuantity > $availableStock) {
-            return back()->with('error', "Only {$availableStock} unit(s) available in stock.");
+            return $this->cartErrorResponse($request, "Only {$availableStock} unit(s) available in stock.");
         }
 
         $itemPrice = $isRetailer && $variant->bulk_price !== null
@@ -89,10 +90,10 @@ class CartController extends Controller
 
         session(['cart' => $cart]);
 
-        return back();
+        return $this->cartSuccessResponse($request);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request): RedirectResponse|JsonResponse
     {
         $request->validate([
             'variant_id' => 'required',
@@ -113,7 +114,7 @@ class CartController extends Controller
                 $newQuantity = $item->quantity + $change;
 
                 if ($change > 0 && $newQuantity > $availableStock) {
-                    return back()->with('error', $availableStock <= 0 ? 'This product is out of stock.' : "Only {$availableStock} unit(s) available in stock.");
+                    return $this->cartErrorResponse($request, $availableStock <= 0 ? 'This product is out of stock.' : "Only {$availableStock} unit(s) available in stock.");
                 }
 
                 $minBulkQty = $user->isRetailer()
@@ -127,7 +128,7 @@ class CartController extends Controller
                 }
             }
 
-            return back();
+            return $this->cartSuccessResponse($request);
         }
 
         $cart = session('cart', []);
@@ -140,7 +141,7 @@ class CartController extends Controller
             if ($change > 0 && $newQuantity > $availableStock) {
                 $cart[$variantId]['stock'] = $availableStock;
                 session(['cart' => $cart]);
-                return back()->with('error', $availableStock <= 0 ? 'This product is out of stock.' : "Only {$availableStock} unit(s) available in stock.");
+                return $this->cartErrorResponse($request, $availableStock <= 0 ? 'This product is out of stock.' : "Only {$availableStock} unit(s) available in stock.");
             }
 
             $cart[$variantId]['quantity'] = $newQuantity;
@@ -153,10 +154,10 @@ class CartController extends Controller
             session(['cart' => $cart]);
         }
 
-        return back();
+        return $this->cartSuccessResponse($request);
     }
 
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request): RedirectResponse|JsonResponse
     {
         $request->validate([
             'variant_id' => 'required',
@@ -167,7 +168,7 @@ class CartController extends Controller
 
         if ($user) {
             $user->cart?->items()->where('product_variant_id', $variantId)->delete();
-            return back()->with('success', 'Item removed from cart.');
+            return $this->cartSuccessResponse($request, 'Item removed from cart.');
         }
 
         $cart = session('cart', []);
@@ -176,12 +177,36 @@ class CartController extends Controller
             session(['cart' => $cart]);
         }
 
-        return back()->with('success', 'Item removed from cart.');
+        return $this->cartSuccessResponse($request, 'Item removed from cart.');
     }
 
-    public function clear(): RedirectResponse
+    public function clear(Request $request): RedirectResponse|JsonResponse
     {
         Cart::clearFor(auth()->user());
-        return back();
+        return $this->cartSuccessResponse($request);
+    }
+
+    private function cartSuccessResponse(Request $request, ?string $message = null): RedirectResponse|JsonResponse
+    {
+        if ($request->expectsJson()) {
+            return response()->json([
+                'cart' => Cart::getFormattedCart(auth()->user()),
+                'message' => $message,
+            ]);
+        }
+
+        return $message ? back()->with('success', $message) : back();
+    }
+
+    private function cartErrorResponse(Request $request, string $message, int $status = 422): RedirectResponse|JsonResponse
+    {
+        if ($request->expectsJson()) {
+            return response()->json([
+                'cart' => Cart::getFormattedCart(auth()->user()),
+                'message' => $message,
+            ], $status);
+        }
+
+        return back()->with('error', $message);
     }
 }

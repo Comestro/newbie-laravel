@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { useCart } from '../Context/CartContext';
+import { useWishlist } from '../Context/WishlistContext';
 import DirectQtyInput from './DirectQtyInput';
 import { Heart, Minus, Plus } from 'lucide-react';
 
@@ -10,7 +11,8 @@ export default function ProductCard({ product, variant = null, className = '', c
 
     if (!product || !product.id || !variants.length) return null;
 
-    const { auth, wishlistProductIds = [], wishlistVariantIds = [] } = usePage().props;
+    const { auth } = usePage().props;
+    const { isWishlisted: checkWishlisted, toggleWishlist: toggleWishlistItem } = useWishlist();
     const isRetailer = Boolean(auth?.user?.is_retailer);
     const getVariantPrice = (v) => (
         isRetailer && v?.bulk_price !== undefined && v?.bulk_price !== null
@@ -43,15 +45,13 @@ export default function ProductCard({ product, variant = null, className = '', c
     const hasDiscount = Boolean(mrp && mrp > price);
     const discountPercent = hasDiscount ? Math.round(((mrp - price) / mrp) * 100) : 0;
     const isOutOfStock = Number(selectedVariant?.stock ?? 0) <= 0;
-    const isWishlisted = activeVariantId
-        ? Array.isArray(wishlistVariantIds) && wishlistVariantIds.includes(Number(activeVariantId))
-        : Array.isArray(wishlistProductIds) && wishlistProductIds.includes(product.id);
+    const isWishlisted = checkWishlisted(product.id, activeVariantId);
     const cartItem = items.find((item) => Number(item.id) === Number(activeVariantId));
 
     const toggleWishlist = (e) => {
         e.preventDefault();
         e.stopPropagation();
-        router.post(route('wishlist.toggle', product.id), { variant_id: activeVariantId }, { preserveScroll: true });
+        toggleWishlistItem(product.id, activeVariantId);
     };
 
     const getCategoryEmoji = (cat) => {
