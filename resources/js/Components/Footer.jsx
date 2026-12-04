@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import { Mail, MapPin, Phone, ShieldCheck, Sparkles, Truck } from 'lucide-react';
+import { FileText, Mail, MapPin, Phone, ShieldCheck, Sparkles, Truck } from 'lucide-react';
 
 export default function Footer() {
     const { auth, categories = [], businessConfig = {} } = usePage().props;
@@ -11,6 +11,7 @@ export default function Footer() {
     const storeAddress = businessConfig?.store_address || 'Shop No 11, Station Road Khushkibagh, Purnea';
     const storePhone = businessConfig?.store_phone || '+91 99733 86688';
     const storeEmail = businessConfig?.store_email || 'newbie.purnea@gmail.com';
+    const storeGstin = businessConfig?.store_gstin || '';
 
     const ordersHref = user
         ? (user.is_retailer ? '/retailer/orders' : '/my-orders')
@@ -126,6 +127,12 @@ export default function Footer() {
                                     {storeEmail}
                                 </a>
                             </li>
+                            {storeGstin && (
+                                <li className="flex items-center gap-2">
+                                    <FileText className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                                    <span>GSTIN: {storeGstin}</span>
+                                </li>
+                            )}
                         </ul>
                     </div>
                 </div>

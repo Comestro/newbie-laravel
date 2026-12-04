@@ -1,6 +1,5 @@
 import React from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
-import toast from 'react-hot-toast';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import { ArrowLeft, Save } from 'lucide-react';
 
@@ -25,16 +24,10 @@ export default function Form({ offer = null, categories = [] }) {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        const options = {
-            onError: (errs) => {
-                const firstError = Object.values(errs || {})[0];
-                toast.error(firstError || 'Please check the form fields and try again.');
-            },
-        };
         if (isEditing) {
-            put(`/admin/offers/${offer.id}`, options);
+            put(`/admin/offers/${offer.id}`);
         } else {
-            post('/admin/offers', options);
+            post('/admin/offers');
         }
     };
 

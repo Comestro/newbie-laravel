@@ -290,7 +290,11 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0 }
                                             </div>
                                             <div className="min-w-0 flex-1 space-y-0.5">
                                                 <div className="flex flex-wrap items-center gap-1.5">
-                                                    <p className="text-xs font-semibold text-slate-900 leading-snug">{tx.description}</p>
+                                                    <p className="text-xs font-semibold text-slate-900 leading-snug">
+                                                        {isPending
+                                                            ? String(tx.description || '').replace(/\s*\(On the way\)/i, '')
+                                                            : tx.description}
+                                                    </p>
                                                     {isPending && (
                                                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap shrink-0">
                                                             On the way

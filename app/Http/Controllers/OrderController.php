@@ -266,7 +266,7 @@ class OrderController extends Controller
                             'type' => 'ORDER_EARN_PENDING',
                             'points' => $earnedPoints,
                             'amount' => $pricing['payable_total'],
-                            'description' => "Earned on Order #{$orderNumber} (On the way)",
+                            'description' => "Earned on Order #{$orderNumber}",
                             'order_id' => $order->id,
                         ]);
                     }

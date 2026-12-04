@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import { Package } from 'lucide-react';
+import { Coins, Package, Zap } from 'lucide-react';
 
 export default function MobileBottomNav() {
     const { url, props } = usePage();
@@ -29,7 +29,15 @@ export default function MobileBottomNav() {
         };
 
         window.addEventListener('scroll', handleScroll, { passive: true });
-        return () => window.removeEventListener('scroll', handleScroll);
+        const isRetailer = Boolean(auth?.user?.is_retailer);
+    const shortcutHref = isRetailer
+        ? '/retailer/quick-order'
+        : (auth?.user ? '/loyalty' : '/login');
+    const isShortcutActive = isRetailer
+        ? isCurrent('/retailer/quick-order')
+        : isCurrent('/loyalty');
+
+    return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
     const isCurrent = (path) => (path === '/' ? url === '/' : url.startsWith(path));
@@ -37,6 +45,14 @@ export default function MobileBottomNav() {
         ? route(auth.user.is_retailer ? 'retailer.orders' : 'myorders')
         : route('login');
     const isOrdersActive = isCurrent('/my-orders') || isCurrent('/retailer/orders');
+
+    const isRetailer = Boolean(auth?.user?.is_retailer);
+    const shortcutHref = isRetailer
+        ? '/retailer/quick-order'
+        : (auth?.user ? '/loyalty' : '/login');
+    const isShortcutActive = isRetailer
+        ? isCurrent('/retailer/quick-order')
+        : isCurrent('/loyalty');
 
     return (
         <div
@@ -58,15 +74,13 @@ export default function MobileBottomNav() {
                 </Link>
 
                 <Link
-                    href="/"
+                    href={shortcutHref}
                     className={`flex flex-col items-center justify-center w-full h-full ${
-                        isCurrent('/product') ? 'text-purple-600 font-semibold' : 'text-slate-500 hover:text-slate-800'
+                        isShortcutActive ? 'text-purple-600 font-semibold' : 'text-slate-500 hover:text-slate-800'
                     }`}
                 >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-                    </svg>
-                    <span className="text-[11px] mt-1">Categories</span>
+                    {isRetailer ? <Zap className="w-5 h-5" /> : <Coins className="w-5 h-5" />}
+                    <span className="text-[11px] mt-1">{isRetailer ? 'Quick Order' : 'Loyalty'}</span>
                 </Link>
 
                 <Link
