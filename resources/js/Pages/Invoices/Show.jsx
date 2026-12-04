@@ -140,6 +140,12 @@ export default function Show({ invoice }) {
                         <span>Subtotal</span>
                         <span>₹{formatMoney(totals.subtotal)}</span>
                     </div>
+                    {Number(totals.offer_discount || 0) > 0 && (
+                        <div className="flex justify-between text-purple-600">
+                            <span>Offer {totals.offer_title ? `(${totals.offer_title})` : ''}</span>
+                            <span>-₹{formatMoney(totals.offer_discount)}</span>
+                        </div>
+                    )}
                     {Number(totals.coupon_discount || 0) > 0 && (
                         <div className="flex justify-between text-emerald-600">
                             <span>Coupon ({totals.coupon_code})</span>

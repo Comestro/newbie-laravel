@@ -9,6 +9,7 @@ use App\Models\Address;
 use App\Models\Cart;
 use App\Models\Coupon;
 use App\Models\LoyaltyTransaction;
+use App\Models\Offer;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
@@ -210,6 +211,9 @@ class OrderController extends Controller
                     'discount' => $pricing['total_discount'],
                     'coupon_code' => $pricing['coupon']?->code,
                     'coupon_discount' => $pricing['coupon_discount'],
+                    'offer_id' => $pricing['offer']?->id,
+                    'offer_title' => $pricing['offer']?->title,
+                    'offer_discount' => $pricing['offer_discount'],
                     'points_used' => $pricing['points_used'],
                     'delivery_fee' => $pricing['delivery_fee'],
                     'order_number' => 'TMP-' . Str::uuid(),
@@ -321,7 +325,11 @@ class OrderController extends Controller
             $couponDiscount = $coupon->calculateDiscount($itemsTotal);
         }
 
-        $afterCouponTotal = max(0, ($itemsTotal + $deliveryFee) - $couponDiscount);
+        $bestOffer = Offer::bestApplicableOffer($cart, $user);
+        $offer = $bestOffer['offer'] ?? null;
+        $offerDiscount = (float) ($bestOffer['discount'] ?? 0.0);
+
+        $afterCouponTotal = max(0, ($itemsTotal + $deliveryFee) - $couponDiscount - $offerDiscount);
 
         $config = Setting::getLoyaltyConfig();
         $pointsPerRupee = $config['points_per_rupee'];
@@ -336,11 +344,13 @@ class OrderController extends Controller
         return [
             'items_total' => $itemsTotal,
             'delivery_fee' => $deliveryFee,
+            'offer' => $offer,
+            'offer_discount' => $offerDiscount,
             'coupon' => $coupon,
             'coupon_discount' => $couponDiscount,
             'points_used' => $pointsUsed,
             'points_discount' => $pointsDiscount,
-            'total_discount' => round($couponDiscount + $pointsDiscount, 2),
+            'total_discount' => round($offerDiscount + $couponDiscount + $pointsDiscount, 2),
             'payable_total' => $payableTotal,
         ];
     }

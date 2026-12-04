@@ -8,7 +8,7 @@ import { useCart } from '../../Context/CartContext';
 import { openRazorpayCheckout } from '../../utils/razorpay';
 import { ShieldAlert, Clock, AlertCircle, CreditCard, Banknote, Coins, Crown, Ticket, X } from 'lucide-react';
 
-export default function Checkout({ addresses = [], deliveryCharge = 15 }) {
+export default function Checkout({ addresses = [], deliveryCharge = 15, appliedOffer = null }) {
     const { auth, loyaltyConfig = {} } = usePage().props;
     const isRetailer = Boolean(auth?.user?.is_retailer);
     const isKycApproved = Boolean(auth?.user?.is_kyc_approved);
@@ -22,8 +22,9 @@ export default function Checkout({ addresses = [], deliveryCharge = 15 }) {
     const [appliedCoupon, setAppliedCoupon] = useState(null);
     const [applyingCoupon, setApplyingCoupon] = useState(false);
 
+    const offerDiscount = appliedOffer ? Number(appliedOffer.discount || 0) : 0;
     const couponDiscount = appliedCoupon ? Number(appliedCoupon.discount || 0) : 0;
-    const afterCouponTotal = Math.max(0, rawTotal - couponDiscount);
+    const afterCouponTotal = Math.max(0, rawTotal - offerDiscount - couponDiscount);
 
     const userPoints = Number(auth?.user?.loyalty_points || 0);
     const pointsPerRupee = Math.max(1, Number(loyaltyConfig?.points_per_rupee || 100));
@@ -583,6 +584,13 @@ export default function Checkout({ addresses = [], deliveryCharge = 15 }) {
                                         <span className="font-semibold text-slate-900">₹{deliveryCharge}</span>
                                     )}
                                 </div>
+
+                                {offerDiscount > 0 && (
+                                    <div className="flex justify-between text-purple-600">
+                                        <span>Offer ({appliedOffer.title})</span>
+                                        <span className="font-semibold">-₹{offerDiscount.toFixed(2)}</span>
+                                    </div>
+                                )}
 
                                 {couponDiscount > 0 && (
                                     <div className="flex justify-between text-emerald-600">

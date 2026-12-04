@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminCouponController;
 use App\Http\Controllers\Admin\AdminCustomerController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminOfferController;
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminProductController;
 use App\Http\Controllers\Admin\AdminRetailerReviewController;
@@ -154,6 +155,16 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
             Route::delete('/coupons/{coupon}', [AdminCouponController::class, 'destroy'])->name('coupons.destroy');
         });
 
+        Route::middleware(EnsureUserIsAdmin::class . ':offers')->group(function () {
+            Route::get('/offers', [AdminOfferController::class, 'index'])->name('offers.index');
+            Route::get('/offers/create', [AdminOfferController::class, 'create'])->name('offers.create');
+            Route::post('/offers', [AdminOfferController::class, 'store'])->name('offers.store');
+            Route::get('/offers/{offer}/edit', [AdminOfferController::class, 'edit'])->name('offers.edit');
+            Route::put('/offers/{offer}', [AdminOfferController::class, 'update'])->name('offers.update');
+            Route::post('/offers/{offer}/toggle-active', [AdminOfferController::class, 'toggleActive'])->name('offers.toggle-active');
+            Route::delete('/offers/{offer}', [AdminOfferController::class, 'destroy'])->name('offers.destroy');
+        });
+
         Route::middleware(EnsureUserIsAdmin::class . ':settings')->group(function () {
             Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings');
             Route::post('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
@@ -192,6 +203,7 @@ Route::middleware(['auth', 'verified', EnsureUserIsRetailer::class])
         Route::post('/quick-order', [RetailerController::class, 'storeQuickOrder'])->name('quick-order.store');
         Route::post('/quick-order/cart', [RetailerController::class, 'syncQuickCart'])->name('quick-order.cart.sync');
         Route::post('/quick-order/apply-coupon', [RetailerController::class, 'applyQuickCoupon'])->name('quick-order.apply-coupon');
+        Route::post('/quick-order/preview-offer', [RetailerController::class, 'previewQuickOffer'])->name('quick-order.preview-offer');
         Route::post('/quick-order/razorpay', [RetailerController::class, 'createQuickRazorpayOrder'])->name('quick-order.razorpay');
         Route::get('/orders', [RetailerController::class, 'orders'])->name('orders');
         Route::get('/addresses', [RetailerController::class, 'addresses'])->name('addresses');

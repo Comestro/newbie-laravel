@@ -8,6 +8,8 @@ use App\Enums\PaymentStatus;
 use App\Models\Address;
 use App\Models\Cart;
 use App\Models\Coupon;
+use App\Models\LoyaltyTransaction;
+use App\Models\Offer;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
@@ -206,10 +208,17 @@ class RetailerController extends Controller
             'items.*.variant_id' => 'required|integer|exists:product_variants,id',
             'items.*.quantity' => 'required|integer|min:1',
             'coupon_code' => 'nullable|string|max:50',
+            'points_to_use' => 'nullable|integer|min:0',
         ]);
 
         try {
-            $summary = $this->resolveQuickOrderItems($validated['items'], $user, $validated['coupon_code'] ?? null, false);
+            $summary = $this->resolveQuickOrderItems(
+                $validated['items'],
+                $user,
+                $validated['coupon_code'] ?? null,
+                false,
+                (int) ($validated['points_to_use'] ?? 0)
+            );
         } catch (\RuntimeException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }
@@ -263,6 +272,7 @@ class RetailerController extends Controller
             'items.*.quantity' => 'required|integer|min:1',
             'payment_method' => 'nullable|in:COD,ONLINE',
             'coupon_code' => 'nullable|string|max:50',
+            'points_to_use' => 'nullable|integer|min:0',
             'razorpay_order_id' => 'nullable|string',
             'razorpay_payment_id' => 'nullable|string',
             'razorpay_signature' => 'nullable|string',
@@ -273,11 +283,14 @@ class RetailerController extends Controller
 
         try {
             $order = DB::transaction(function () use ($user, $validated, $paymentMethod, $request) {
+                $lockedUser = User::where('id', $user->id)->lockForUpdate()->firstOrFail();
+
                 $summary = $this->resolveQuickOrderItems(
                     $validated['items'],
-                    $user,
+                    $lockedUser,
                     $validated['coupon_code'] ?? null,
-                    true
+                    true,
+                    (int) ($validated['points_to_use'] ?? 0)
                 );
 
                 $isOnline = $paymentMethod === PaymentMethod::ONLINE->value && $summary['payable_total'] > 0;
@@ -323,9 +336,13 @@ class RetailerController extends Controller
                     'address_id' => $address?->id,
                     'total_amount' => $summary['payable_total'],
                     'subtotal' => $summary['subtotal'],
-                    'discount' => $summary['coupon_discount'],
+                    'discount' => $summary['total_discount'],
                     'coupon_code' => $summary['coupon']?->code,
                     'coupon_discount' => $summary['coupon_discount'],
+                    'offer_id' => $summary['offer']?->id,
+                    'offer_title' => $summary['offer']?->title,
+                    'offer_discount' => $summary['offer_discount'],
+                    'points_used' => $summary['points_used'],
                     'delivery_fee' => $summary['delivery_fee'],
                     'order_number' => 'TMP-' . Str::uuid(),
                     'address' => $addressSnapshot,
@@ -354,6 +371,19 @@ class RetailerController extends Controller
 
                 if ($summary['coupon']) {
                     $summary['coupon']->increment('used_count');
+                }
+
+                if ($summary['points_used'] > 0) {
+                    $lockedUser->decrement('loyalty_points', $summary['points_used']);
+
+                    LoyaltyTransaction::create([
+                        'user_id' => $lockedUser->id,
+                        'type' => 'ORDER_REDEEM',
+                        'points' => -$summary['points_used'],
+                        'amount' => $summary['points_discount'],
+                        'description' => "Redeemed on Order #{$orderNumber}",
+                        'order_id' => $order->id,
+                    ]);
                 }
 
                 foreach ($summary['line_items'] as $item) {
@@ -386,7 +416,45 @@ class RetailerController extends Controller
             ->with('success', "Quick order #{$order->order_number} placed successfully!");
     }
 
-    private function resolveQuickOrderItems(array $rawItems, User $user, ?string $couponCode, bool $lockForUpdate): array
+    public function previewQuickOffer(Request $request): JsonResponse
+    {
+        $items = $request->input('items', []);
+        if (!is_array($items) || empty($items)) {
+            return response()->json(['offer' => null]);
+        }
+
+        $user = Auth::user();
+        $variantIds = collect($items)->pluck('variant_id')->filter()->map(fn ($id) => (int) $id)->unique();
+        $variants = ProductVariant::whereIn('id', $variantIds)->get()->keyBy('id');
+
+        $offerCart = [];
+        foreach ($items as $entry) {
+            $variant = $variants->get((int) ($entry['variant_id'] ?? 0));
+            $qty = max(0, (int) ($entry['quantity'] ?? 0));
+            if (!$variant || $qty <= 0) {
+                continue;
+            }
+            $unitPrice = (float) ($variant->bulk_price ?? $variant->retail_price ?? 0);
+            $offerCart[] = [
+                'id' => $variant->id,
+                'price' => $unitPrice,
+                'quantity' => $qty,
+            ];
+        }
+
+        $best = Offer::bestApplicableOffer($offerCart, $user);
+
+        return response()->json([
+            'offer' => $best ? [
+                'id' => $best['offer']->id,
+                'title' => $best['offer']->title,
+                'badge_text' => $best['offer']->badge_text,
+                'discount' => $best['discount'],
+            ] : null,
+        ]);
+    }
+
+    private function resolveQuickOrderItems(array $rawItems, User $user, ?string $couponCode, bool $lockForUpdate, int $requestedPoints = 0): array
     {
         $mergedItems = collect($rawItems)
             ->groupBy('variant_id')
@@ -447,15 +515,39 @@ class RetailerController extends Controller
             $couponDiscount = $coupon->calculateDiscount($subtotal);
         }
 
+        $offerCart = collect($lineItems)->map(fn ($line) => [
+            'id' => $line['variant']->id,
+            'price' => $line['price'],
+            'quantity' => $line['quantity'],
+        ])->all();
+        $bestOffer = Offer::bestApplicableOffer($offerCart, $user);
+        $offer = $bestOffer['offer'] ?? null;
+        $offerDiscount = (float) ($bestOffer['discount'] ?? 0.0);
+
         $deliveryFee = Setting::calculateDeliveryFee($subtotal);
-        $payableTotal = max(0, round($subtotal + $deliveryFee - $couponDiscount, 2));
+        $afterDiscounts = max(0, round($subtotal + $deliveryFee - $offerDiscount - $couponDiscount, 2));
+
+        $loyaltyConfig = Setting::getLoyaltyConfig();
+        $pointsPerRupee = max(1, (int) ($loyaltyConfig['points_per_rupee'] ?? 100));
+        $maxPointsForOrder = (int) floor($afterDiscounts * $pointsPerRupee);
+        $maxUsablePoints = min((int) $user->loyalty_points, $maxPointsForOrder);
+        $pointsUsed = max(0, min($requestedPoints, $maxUsablePoints));
+        $pointsDiscount = round($pointsUsed / $pointsPerRupee, 2);
+
+        $totalDiscount = round($offerDiscount + $couponDiscount + $pointsDiscount, 2);
+        $payableTotal = max(0, round($afterDiscounts - $pointsDiscount, 2));
 
         return [
             'line_items' => $lineItems,
             'subtotal' => $subtotal,
             'delivery_fee' => $deliveryFee,
+            'offer' => $offer,
+            'offer_discount' => $offerDiscount,
             'coupon' => $coupon,
             'coupon_discount' => $couponDiscount,
+            'points_used' => $pointsUsed,
+            'points_discount' => $pointsDiscount,
+            'total_discount' => $totalDiscount,
             'payable_total' => $payableTotal,
         ];
     }

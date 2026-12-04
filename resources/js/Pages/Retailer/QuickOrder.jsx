@@ -8,6 +8,7 @@ import { openRazorpayCheckout } from '../../utils/razorpay';
 import { clearDraft, loadDraft, saveDraft } from '../../utils/draftStorage';
 import {
     Banknote,
+    Coins,
     CreditCard,
     MapPin,
     Minus,
@@ -15,6 +16,7 @@ import {
     Receipt,
     ShieldAlert,
     ShoppingBag,
+    Sparkles,
     Tag,
     Trash2,
     X,
@@ -31,11 +33,14 @@ export default function QuickOrder({
     needsMembership = false,
 }) {
     const DRAFT_KEY = 'newbie_retailer_quick_order_draft';
-    const { auth } = usePage().props;
+    const { auth, loyaltyConfig = {} } = usePage().props;
     const defaultAddr = addresses.find((a) => a.is_default) || addresses[0] || null;
     const [couponInput, setCouponInput] = useState('');
     const [appliedCoupon, setAppliedCoupon] = useState(null);
     const [applyingCoupon, setApplyingCoupon] = useState(false);
+    const [appliedOffer, setAppliedOffer] = useState(null);
+    const [usePoints, setUsePoints] = useState(false);
+    const [pointsToUse, setPointsToUse] = useState(0);
     const [payingOnline, setPayingOnline] = useState(false);
 
     const { data, setData, post, transform, processing, errors } = useForm(() => {
@@ -138,8 +143,48 @@ export default function QuickOrder({
         if (minFree > 0 && subtotal >= minFree) return 0;
         return Number(deliveryConfig?.delivery_charge_amount ?? 40);
     }, [subtotal, deliveryConfig]);
+    const offerDiscount = appliedOffer ? Number(appliedOffer.discount || 0) : 0;
     const couponDiscount = appliedCoupon ? Number(appliedCoupon.discount || 0) : 0;
-    const grandTotal = Math.max(0, subtotal + deliveryFee - couponDiscount);
+    const afterDiscountsTotal = Math.max(0, subtotal + deliveryFee - offerDiscount - couponDiscount);
+
+    const userPoints = Number(auth?.user?.loyalty_points || 0);
+    const pointsPerRupee = Math.max(1, Number(loyaltyConfig?.points_per_rupee || 100));
+    const maxUsablePoints = Math.min(userPoints, Math.floor(afterDiscountsTotal * pointsPerRupee));
+    const activePointsUsed = usePoints
+        ? Math.max(0, Math.min(Number(pointsToUse) || 0, maxUsablePoints))
+        : 0;
+    const pointsDiscount = Number((activePointsUsed / pointsPerRupee).toFixed(2));
+    const grandTotal = Math.max(0, Number((afterDiscountsTotal - pointsDiscount).toFixed(2)));
+
+    useEffect(() => {
+        if (data.items.length === 0) {
+            setAppliedOffer(null);
+            return;
+        }
+        let cancelled = false;
+        const timer = setTimeout(async () => {
+            try {
+                const res = await axios.post('/retailer/quick-order/preview-offer', {
+                    items: data.items.map((i) => ({
+                        variant_id: i.variant_id,
+                        quantity: i.quantity,
+                    })),
+                });
+                if (!cancelled) {
+                    setAppliedOffer(res.data?.offer || null);
+                }
+            } catch {
+                if (!cancelled) {
+                    setAppliedOffer(null);
+                }
+            }
+        }, 180);
+
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
+        };
+    }, [data.items]);
 
     const handleApplyCoupon = async () => {
         const code = couponInput.trim();
@@ -179,12 +224,14 @@ export default function QuickOrder({
                         quantity: i.quantity,
                     })),
                     coupon_code: appliedCoupon?.code || '',
+                    points_to_use: activePointsUsed,
                 });
 
                 if (res.data?.free) {
                     transform((current) => ({
                         ...current,
                         coupon_code: appliedCoupon?.code || '',
+                        points_to_use: activePointsUsed,
                     }));
                     post('/retailer/quick-order');
                     return;
@@ -206,6 +253,7 @@ export default function QuickOrder({
                         router.post('/retailer/quick-order', {
                             ...data,
                             coupon_code: appliedCoupon?.code || '',
+                            points_to_use: activePointsUsed,
                             razorpay_order_id: paymentResponse.razorpay_order_id,
                             razorpay_payment_id: paymentResponse.razorpay_payment_id,
                             razorpay_signature: paymentResponse.razorpay_signature,
@@ -226,6 +274,7 @@ export default function QuickOrder({
         transform((current) => ({
             ...current,
             coupon_code: appliedCoupon?.code || '',
+            points_to_use: activePointsUsed,
         }));
         post('/retailer/quick-order', {
             onSuccess: () => clearDraft(DRAFT_KEY),
@@ -313,8 +362,9 @@ export default function QuickOrder({
                         </div>
                     )}
 
-                    {/* Bill Line Items */}
-                    <div className="px-4 py-2.5 flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100 max-h-60 lg:max-h-none">
+                    {/* Scrollable Cart Items + Options + Summary */}
+                    <div className="flex-1 min-h-0 overflow-y-auto">
+                        <div className="px-4 py-2.5 divide-y divide-slate-100">
                         {data.items.length === 0 ? (
                             <div className="py-10 text-center text-slate-400">
                                 <ShoppingBag className="w-7 h-7 mx-auto mb-1.5 opacity-40" />
@@ -383,8 +433,8 @@ export default function QuickOrder({
                         )}
                     </div>
 
-                    {/* Footer */}
-                    <div className="shrink-0 p-3.5 bg-slate-50/90 border-t border-slate-200/80 space-y-2.5">
+                    {/* Options & Summary */}
+                    <div className="p-3.5 bg-slate-50/90 border-t border-slate-200/80 space-y-2.5">
                         {/* Payment Method */}
                         <div>
                             <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
@@ -462,6 +512,55 @@ export default function QuickOrder({
                             )}
                         </div>
 
+                        {userPoints > 0 && (
+                            <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2">
+                                <label className="flex items-center justify-between text-xs font-semibold text-amber-900 cursor-pointer">
+                                    <span className="flex items-center gap-1.5">
+                                        <Coins className="w-3.5 h-3.5 text-amber-600" />
+                                        Use Loyalty Points ({userPoints.toLocaleString()} pts)
+                                    </span>
+                                    <input
+                                        type="checkbox"
+                                        checked={usePoints}
+                                        disabled={maxUsablePoints <= 0}
+                                        onChange={(e) => {
+                                            const checked = e.target.checked;
+                                            setUsePoints(checked);
+                                            if (checked) {
+                                                setPointsToUse(maxUsablePoints);
+                                            }
+                                        }}
+                                        className="rounded border-amber-300 text-amber-600 focus:ring-amber-500"
+                                    />
+                                </label>
+                                {usePoints && maxUsablePoints > 0 && (
+                                    <div className="flex items-center gap-2">
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            max={maxUsablePoints}
+                                            value={pointsToUse}
+                                            onChange={(e) => setPointsToUse(e.target.value)}
+                                            className="w-24 text-xs rounded-lg border border-amber-200 bg-white px-2 py-1 text-slate-900"
+                                        />
+                                        <span className="text-[11px] text-amber-700">
+                                            Max {maxUsablePoints.toLocaleString()} pts (Saves ₹{pointsDiscount.toFixed(2)})
+                                        </span>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {appliedOffer && offerDiscount > 0 && (
+                            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-purple-50 border border-purple-200 text-xs">
+                                <div className="flex items-center gap-1.5 text-purple-800 font-semibold">
+                                    <Sparkles className="w-3.5 h-3.5 text-purple-600" />
+                                    <span>{appliedOffer.title}</span>
+                                </div>
+                                <span className="font-bold text-purple-700">-₹{offerDiscount.toFixed(2)}</span>
+                            </div>
+                        )}
+
                         <input
                             type="text"
                             value={data.notes}
@@ -483,10 +582,22 @@ export default function QuickOrder({
                                     <span className="tabular-nums font-medium">₹{deliveryFee.toFixed(2)}</span>
                                 )}
                             </div>
+                            {offerDiscount > 0 && (
+                                <div className="flex justify-between text-purple-600 font-medium">
+                                    <span>Offer ({appliedOffer?.title})</span>
+                                    <span className="tabular-nums">-₹{offerDiscount.toFixed(2)}</span>
+                                </div>
+                            )}
                             {couponDiscount > 0 && (
                                 <div className="flex justify-between text-emerald-600 font-medium">
                                     <span>Coupon ({appliedCoupon.code})</span>
                                     <span className="tabular-nums">-₹{couponDiscount.toFixed(2)}</span>
+                                </div>
+                            )}
+                            {pointsDiscount > 0 && (
+                                <div className="flex justify-between text-amber-700 font-medium">
+                                    <span>Loyalty Points ({activePointsUsed.toLocaleString()} pts)</span>
+                                    <span className="tabular-nums">-₹{pointsDiscount.toFixed(2)}</span>
                                 </div>
                             )}
                             <div className="flex justify-between items-center text-sm font-extrabold text-slate-900 pt-1.5 border-t border-dashed border-slate-200">
@@ -496,7 +607,11 @@ export default function QuickOrder({
                                 </span>
                             </div>
                         </div>
+                    </div>
+                    </div>
 
+                    {/* Pinned Action Bar */}
+                    <div className="shrink-0 p-3.5 bg-white border-t border-slate-200/80">
                         <div className="flex items-center gap-2">
                             {data.items.length > 0 && (
                                 <button

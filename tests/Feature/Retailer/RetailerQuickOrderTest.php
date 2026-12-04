@@ -216,5 +216,44 @@ class RetailerQuickOrderTest extends TestCase
             'product_variant_id' => $variant->id,
         ]);
     }
+
+    public function test_retailer_quick_order_previews_offer_and_redeems_loyalty_points(): void
+    {
+        $variant = ProductVariant::where('stock', '>=', 10)->firstOrFail();
+        $variant->update(['bulk_price' => 200, 'min_bulk_qty' => 1, 'stock' => 20]);
+        $this->retailer->update(['loyalty_points' => 500]); // ₹5 worth at default 100 pts/₹
+
+        $offer = \App\Models\Offer::create([
+            'title' => 'Retailer ₹50 Off',
+            'type' => 'FIXED',
+            'value' => 50,
+            'min_order_amount' => 300,
+            'audience' => \App\Models\Offer::AUDIENCE_RETAILERS,
+            'scope' => \App\Models\Offer::SCOPE_ALL_PRODUCTS,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($this->retailer)
+            ->postJson(route('retailer.quick-order.preview-offer'), [
+                'items' => [['variant_id' => $variant->id, 'quantity' => 2]],
+            ])
+            ->assertOk()
+            ->assertJsonPath('offer.id', $offer->id)
+            ->assertJsonPath('offer.discount', 50);
+
+        $this->actingAs($this->retailer)
+            ->post(route('retailer.quick-order.store'), [
+                'items' => [['variant_id' => $variant->id, 'quantity' => 2]],
+                'payment_method' => PaymentMethod::COD->value,
+                'points_to_use' => 500,
+            ])
+            ->assertRedirect(route('retailer.orders'));
+
+        $order = \App\Models\Order::where('user_id', $this->retailer->id)->latest('id')->firstOrFail();
+        $this->assertEquals($offer->id, $order->offer_id);
+        $this->assertEquals(50.0, (float) $order->offer_discount);
+        $this->assertEquals(500, (int) $order->points_used);
+        $this->assertEquals(0, (int) $this->retailer->fresh()->loyalty_points);
+    }
 }
 

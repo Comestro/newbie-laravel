@@ -9,6 +9,7 @@ import {
     ShieldCheck,
     Settings,
     Ticket,
+    Tag,
     Image as ImageIcon,
     UserCog,
     Zap,
@@ -31,6 +32,7 @@ export default function AdminSidebar() {
         { label: 'Customers', href: '/admin/customers', icon: Users, module: 'customers' },
         { label: 'Retailer', href: '/admin/review-retailer', icon: ShieldCheck, module: 'retailers' },
         { label: 'Coupons', href: '/admin/coupons', icon: Ticket, module: 'coupons' },
+        { label: 'Offers', href: '/admin/offers', icon: Tag, module: 'offers' },
         { label: 'Staff', href: '/admin/staff', icon: UserCog, module: 'staff' },
         { label: 'Setting', href: '/admin/settings', icon: Settings, module: 'settings' },
     ];

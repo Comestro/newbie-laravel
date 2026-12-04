@@ -29,6 +29,7 @@ class User extends Authenticatable
         'customers' => ['label' => 'Customers', 'description' => 'View customer profiles & toggle account status', 'route' => '/admin/customers'],
         'retailers' => ['label' => 'Retailers & KYC', 'description' => 'Add retailers & approve or reject KYC applications', 'route' => '/admin/review-retailer'],
         'coupons' => ['label' => 'Coupons', 'description' => 'Create & manage discount promo codes', 'route' => '/admin/coupons'],
+        'offers' => ['label' => 'Offers', 'description' => 'Create & manage automatic store offers', 'route' => '/admin/offers'],
         'settings' => ['label' => 'Settings', 'description' => 'Manage store info, membership & loyalty rules', 'route' => '/admin/settings'],
     ];
 

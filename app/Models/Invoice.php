@@ -36,7 +36,8 @@ class Invoice extends Model
 
         $issuedAt = now();
         $invoiceNumber = 'INV-' . $order->order_number;
-        $loyaltyDiscount = max(0, (float) $order->discount - (float) ($order->coupon_discount ?? 0));
+        $offerDiscount = (float) ($order->offer_discount ?? 0);
+        $loyaltyDiscount = max(0, (float) $order->discount - (float) ($order->coupon_discount ?? 0) - $offerDiscount);
         $addr = is_array($order->address) ? $order->address : [];
 
         $snapshot = [
@@ -71,6 +72,8 @@ class Invoice extends Model
             ])->values()->all(),
             'totals' => [
                 'subtotal' => (float) $order->subtotal,
+                'offer_title' => $order->offer_title,
+                'offer_discount' => $offerDiscount,
                 'coupon_code' => $order->coupon_code,
                 'coupon_discount' => (float) ($order->coupon_discount ?? 0),
                 'loyalty_discount' => $loyaltyDiscount,

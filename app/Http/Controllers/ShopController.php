@@ -197,10 +197,19 @@ class ShopController extends Controller
             ->orderByDesc('is_default')
             ->get();
 
+        $bestOffer = \App\Models\Offer::bestApplicableOffer($cart, auth()->user());
+
         return Inertia::render('Shop/Checkout', [
             'addresses' => $addresses,
             'deliveryCharge' => \App\Models\Setting::calculateDeliveryFee((float) $itemsTotal),
             'deliveryConfig' => \App\Models\Setting::getDeliveryConfig(),
+            'appliedOffer' => $bestOffer ? [
+                'id' => $bestOffer['offer']->id,
+                'title' => $bestOffer['offer']->title,
+                'description' => $bestOffer['offer']->description,
+                'badge_text' => $bestOffer['offer']->badge_text,
+                'discount' => $bestOffer['discount'],
+            ] : null,
         ]);
     }
 
