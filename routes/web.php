@@ -27,6 +27,22 @@ use Illuminate\Support\Facades\Route;
 // Public Shop Routes
 Route::get('/', [ShopController::class, 'index'])->name('home');
 Route::get('/sitemap.xml', [ShopController::class, 'sitemap'])->name('sitemap');
+Route::get('/{slug}', [ShopController::class, 'dairyLanding'])
+    ->whereIn('slug', [
+        'dairy-products-in-purnea',
+        'dairy-products-in-purnia',
+        'milk-in-purnea',
+        'milk-in-purnia',
+        'dahi-curd-in-purnea',
+        'dahi-curd-in-purnia',
+        'lassi-in-purnea',
+        'lassi-in-purnia',
+        'paneer-in-purnea',
+        'paneer-in-purnia',
+        'packaged-drinking-water-in-purnea',
+        'packaged-drinking-water-in-purnia',
+    ])
+    ->name('seo.landing');
 
 // OTP Forgot Password Routes
 Route::middleware('guest')->group(function () {

@@ -18,6 +18,8 @@
                 'checkout*',
                 'my-orders*',
                 'order-view*',
+                'order-success*',
+                'cart*',
                 'wishlist*',
                 'loyalty*',
                 'profile*',
@@ -52,7 +54,10 @@
         <meta name="twitter:description" content="{{ $metaDescription }}">
         <meta name="twitter:image" content="{{ $metaImage }}">
 
-        @if(!empty($seo['schema']))
+        @foreach(($seo['schemas'] ?? []) as $schema)
+            <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        @endforeach
+        @if(!empty($seo['schema']) && empty($seo['schemas']))
             <script type="application/ld+json">{!! json_encode($seo['schema'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
         @endif
 

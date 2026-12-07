@@ -14,6 +14,7 @@ export default function Home({
     categories = [],
     banners = [],
     registeredShops = [],
+    seoMeta = {},
 }) {
     const [selectedShop, setSelectedShop] = useState(null);
     const activeCategory = filters.category || selectedCategory || null;
@@ -111,11 +112,11 @@ export default function Home({
 
     return (
         <ShopLayout>
-            <Head title={activeCategory ? `${activeCategory} - Fresh Dairy & Essentials` : 'Premium Grocery Delivery'}>
+            <Head title={seoMeta?.title || (activeCategory ? `${activeCategory} - Fresh Dairy & Essentials` : 'Newbie Service - Milk & Dairy Products in Purnea (Purnia), Bihar')}>
                 <meta
                     head-key="description"
                     name="description"
-                    content="Fresh dairy, milk, paneer, curd & everyday essentials delivered daily for households and retail partners."
+                    content={seoMeta?.description || 'Buy fresh milk, dahi, curd, lassi, paneer and dairy products online in Purnea (Purnia), Bihar. Explore Newbie Service for convenient dairy shopping and delivery.'}
                 />
             </Head>
 
