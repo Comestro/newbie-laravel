@@ -178,6 +178,7 @@ class ShopController extends Controller
         ]);
 
         abort_if($product->variants->isEmpty(), 404);
+        abort_if($product->category && !$product->category->is_active, 404);
 
         $relatedProducts = Product::query()
             ->where('category_id', $product->category_id)
@@ -310,6 +311,7 @@ class ShopController extends Controller
         }
 
         $products = Product::where('status', 'active')
+            ->whereHas('category', fn ($q) => $q->where('is_active', true))
             ->whereHas('variants', fn ($q) => $q->where('status', 'active'))
             ->orderBy('id')
             ->get(['slug', 'updated_at']);

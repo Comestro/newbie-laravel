@@ -33,6 +33,9 @@
 
         <title inertia>{{ $metaTitle }}</title>
         <meta name="description" content="{{ $metaDescription }}">
+        @if(!empty($seo['keywords']))
+            <meta name="keywords" content="{{ implode(', ', $seo['keywords']) }}">
+        @endif
         <link rel="canonical" href="{{ $metaCanonical }}">
         @if($isPrivateRoute)
             <meta name="robots" content="noindex, nofollow">
@@ -72,7 +75,8 @@
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+        <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 
         <!-- Scripts -->
         @routes

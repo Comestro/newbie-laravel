@@ -22,7 +22,7 @@ class SeoTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Milk &amp; Dairy Products in Purnea (Purnia), Bihar', false)
+            ->assertSee('Milk &amp; Dairy Products in Purnea, Bihar', false)
             ->assertSee('<link rel="canonical" href="' . route('home') . '">', false)
             ->assertSee('<meta name="robots" content="index, follow">', false)
             ->assertSee('<meta property="og:type" content="website">', false)
@@ -38,7 +38,9 @@ class SeoTest extends TestCase
 
         $this->get($productUrl)
             ->assertOk()
-            ->assertSee("{$product->name} Online in Purnea", false)
+            ->assertSee($product->name, false)
+            ->assertSee('in Purnea', false)
+            ->assertDontSee('Purnea (Purnia)', false)
             ->assertSee('<link rel="canonical" href="' . $productUrl . '">', false)
             ->assertSee('<meta property="og:type" content="product">', false)
             ->assertSee('"@type":"Product"', false)
@@ -148,7 +150,8 @@ class SeoTest extends TestCase
 
         $this->get(route('product.show', ['product' => $product->slug]))
             ->assertOk()
-            ->assertSee('Updated Fresh Buffalo Milk Online in Purnea', false)
+            ->assertSee('Updated Fresh Buffalo Milk in Purnea', false)
+            ->assertDontSee('Purnea (Purnia)', false)
             ->assertSee('"price":95', false)
             ->assertSee('https://schema.org/OutOfStock', false);
     }

@@ -22,20 +22,20 @@ class LocalSeoService
                 'slug' => 'dairy-products-in-purnea',
                 'label' => 'Dairy Products',
                 'category_slug' => 'dairy',
-                'title' => 'Dairy Products in Purnea (Purnia) | Online Dairy Store - Newbie Service',
-                'description' => 'Order fresh dairy products online in Purnea (Purnia), Bihar. Shop milk, dahi, curd, lassi, and fresh paneer from Newbie Service for household and retail delivery.',
+                'title' => 'Dairy Products in Purnea | Online Dairy Store - Newbie Service',
+                'description' => 'Order fresh dairy products online in Purnea, Bihar. Shop milk, dahi, curd, lassi, and fresh paneer from Newbie Service for household and retail delivery.',
                 'h1' => 'Fresh Dairy Products in Purnea',
                 'subtitle' => 'Online Dairy Store for Milk, Dahi, Curd, Lassi & Paneer in Purnea, Bihar',
-                'intro' => 'Newbie Service is a dedicated online dairy store serving households and retail partners in Purnea (Purnia), Bihar. Browse daily-use milk, fresh dahi and curd, chilled lassi, and fresh paneer with transparent pricing and local delivery.',
+                'intro' => 'Newbie Service is a dedicated online dairy store serving households and retail partners in Purnea, Bihar. Browse daily-use milk, fresh dahi and curd, chilled lassi, and fresh paneer with transparent pricing and local delivery.',
                 'highlights' => [
                     'Fresh milk, dahi, curd, lassi, and paneer from trusted dairy brands.',
                     'Available for both home customers (B2C) and retail shopkeepers (B2B wholesale).',
-                    'Serving Purnea (Purnia), Bihar directly from our local store.',
+                    'Serving Purnea, Bihar directly from our local store.',
                 ],
                 'faqs' => [
                     [
-                        'q' => 'Where can I buy fresh dairy products online in Purnea (Purnia)?',
-                        'a' => 'You can order fresh milk, dahi, curd, lassi, and paneer online through Newbie Service for convenient delivery in Purnea (Purnia), Bihar.',
+                        'q' => 'Where can I buy fresh dairy products online in Purnea?',
+                        'a' => 'You can order fresh milk, dahi, curd, lassi, and paneer online through Newbie Service for convenient delivery in Purnea, Bihar.',
                     ],
                     [
                         'q' => 'Does Newbie Service supply wholesale dairy products to retailers in Purnia?',
@@ -47,20 +47,20 @@ class LocalSeoService
                 'slug' => 'milk-in-purnea',
                 'label' => 'Fresh Milk',
                 'category_slug' => 'milk',
-                'title' => 'Fresh Milk Online in Purnea (Purnia) | Milk Delivery - Newbie Service',
-                'description' => 'Buy fresh milk online in Purnea (Purnia), Bihar. Shop Medha Shakti Special, Standard Gold, Toned Taaza, Double Toned, and Cow Milk on Newbie Service.',
+                'title' => 'Fresh Milk Online in Purnea | Milk Delivery - Newbie Service',
+                'description' => 'Buy fresh milk online in Purnea, Bihar. Shop Medha Shakti Special, Standard Gold, Toned Taaza, Double Toned, and Cow Milk on Newbie Service.',
                 'h1' => 'Fresh Milk Online in Purnea',
-                'subtitle' => 'Daily Milk Shop & Online Milk Delivery in Purnea (Purnia), Bihar',
+                'subtitle' => 'Daily Milk Shop & Online Milk Delivery in Purnea, Bihar',
                 'intro' => 'Looking to buy fresh milk in Purnea or Purnia? Newbie Service stocks toned milk, double toned milk, full-cream standard milk, cow milk, and special milk packs for daily household use and retail shops across Purnea, Bihar.',
                 'highlights' => [
                     'Multiple pack sizes for daily family consumption and bulk retail orders.',
                     'Includes cow milk, toned milk, double toned milk, and standard gold milk.',
-                    'Reliable local milk delivery across Purnea (Purnia).',
+                    'Reliable local milk delivery across Purnea.',
                 ],
                 'faqs' => [
                     [
                         'q' => 'Where to buy fresh milk in Purnea?',
-                        'a' => 'You can buy fresh packed milk online on Newbie Service and get it delivered to your home or shop in Purnea (Purnia), Bihar.',
+                        'a' => 'You can buy fresh packed milk online on Newbie Service and get it delivered to your home or shop in Purnea, Bihar.',
                     ],
                     [
                         'q' => 'Which milk varieties are available in Purnia on Newbie Service?',
@@ -72,20 +72,20 @@ class LocalSeoService
                 'slug' => 'dahi-curd-in-purnea',
                 'label' => 'Dahi & Curd',
                 'category_slug' => 'curd-dahi',
-                'title' => 'Buy Fresh Dahi & Curd in Purnea (Purnia) | Newbie Service',
-                'description' => 'Order fresh dahi and curd online in Purnea (Purnia), Bihar. Shop plain dahi cups, pouches, family buckets, and mishti doi at Newbie Service.',
+                'title' => 'Buy Fresh Dahi & Curd in Purnea | Newbie Service',
+                'description' => 'Order fresh dahi and curd online in Purnea, Bihar. Shop plain dahi cups, pouches, family buckets, and mishti doi at Newbie Service.',
                 'h1' => 'Fresh Dahi & Curd in Purnea',
-                'subtitle' => 'Buy Dahi, Plain Curd & Mishti Doi Online in Purnea (Purnia)',
-                'intro' => 'Buy fresh dahi and curd online in Purnea (Purnia) with Newbie Service. Choose from convenient plain dahi cups, daily pouches, family buckets, and sweet mishti doi for homes and retailers.',
+                'subtitle' => 'Buy Dahi, Plain Curd & Mishti Doi Online in Purnea',
+                'intro' => 'Buy fresh dahi and curd online in Purnea with Newbie Service. Choose from convenient plain dahi cups, daily pouches, family buckets, and sweet mishti doi for homes and retailers.',
                 'highlights' => [
                     'Plain dahi cups, pouches, bulk buckets, and mishti doi options.',
                     'Freshly stocked for everyday meals, festivals, and shop counters.',
-                    'Direct online ordering and delivery in Purnea (Purnia), Bihar.',
+                    'Direct online ordering and delivery in Purnea, Bihar.',
                 ],
                 'faqs' => [
                     [
                         'q' => 'Can I order fresh dahi and curd online in Purnea?',
-                        'a' => 'Yes, Newbie Service offers plain dahi cups, pouches, buckets, and mishti doi for online ordering and delivery in Purnea (Purnia).',
+                        'a' => 'Yes, Newbie Service offers plain dahi cups, pouches, buckets, and mishti doi for online ordering and delivery in Purnea.',
                     ],
                 ],
             ],
@@ -93,20 +93,20 @@ class LocalSeoService
                 'slug' => 'lassi-in-purnea',
                 'label' => 'Lassi & Beverages',
                 'category_slug' => 'lassi-and-beverages',
-                'title' => 'Fresh Lassi in Purnia (Purnea) | Dairy Beverages - Newbie Service',
-                'description' => 'Buy fresh lassi and dairy beverages online in Purnea (Purnia), Bihar. Order chilled lassi and flavoured milk packs from Newbie Service.',
+                'title' => 'Fresh Lassi in Purnea | Dairy Beverages - Newbie Service',
+                'description' => 'Buy fresh lassi and dairy beverages online in Purnea, Bihar. Order chilled lassi and flavoured milk packs from Newbie Service.',
                 'h1' => 'Fresh Lassi & Dairy Beverages in Purnea',
-                'subtitle' => 'Order Lassi Online in Purnea (Purnia), Bihar',
-                'intro' => 'Explore fresh lassi and dairy-based beverages online in Purnea (Purnia), Bihar. Newbie Service supplies packed lassi and flavoured milk for households, events, and local retail counters.',
+                'subtitle' => 'Order Lassi Online in Purnea, Bihar',
+                'intro' => 'Explore fresh lassi and dairy-based beverages online in Purnea, Bihar. Newbie Service supplies packed lassi and flavoured milk for households, events, and local retail counters.',
                 'highlights' => [
                     'Ready-to-serve packed lassi and flavoured milk packs.',
                     'Available in single retail packs and wholesale cartons.',
-                    'Fast local delivery across Purnea (Purnia).',
+                    'Fast local delivery across Purnea.',
                 ],
                 'faqs' => [
                     [
                         'q' => 'Is packed lassi available for home and bulk delivery in Purnea?',
-                        'a' => 'Yes, packed lassi and flavoured milk packs can be ordered online in Purnea (Purnia) for both home delivery and wholesale retail supply.',
+                        'a' => 'Yes, packed lassi and flavoured milk packs can be ordered online in Purnea for both home delivery and wholesale retail supply.',
                     ],
                 ],
             ],
@@ -114,20 +114,20 @@ class LocalSeoService
                 'slug' => 'paneer-in-purnea',
                 'label' => 'Fresh Paneer',
                 'category_slug' => 'paneer',
-                'title' => 'Buy Paneer Online in Purnea (Purnia) | Fresh Paneer - Newbie Service',
-                'description' => 'Buy fresh paneer online in Purnea (Purnia), Bihar. Shop soft, hygienically packed paneer for home cooking and retail supply at Newbie Service.',
+                'title' => 'Buy Paneer Online in Purnea | Fresh Paneer - Newbie Service',
+                'description' => 'Buy fresh paneer online in Purnea, Bihar. Shop soft, hygienically packed paneer for home cooking and retail supply at Newbie Service.',
                 'h1' => 'Fresh Paneer Online in Purnea',
-                'subtitle' => 'Order Fresh Packed Paneer in Purnea (Purnia), Bihar',
-                'intro' => 'Order fresh paneer online in Purnea (Purnia), Bihar from Newbie Service. Ideal for daily home cooking, family gatherings, and wholesale retail supply.',
+                'subtitle' => 'Order Fresh Packed Paneer in Purnea, Bihar',
+                'intro' => 'Order fresh paneer online in Purnea, Bihar from Newbie Service. Ideal for daily home cooking, family gatherings, and wholesale retail supply.',
                 'highlights' => [
                     'Hygienically packed fresh paneer in convenient pack sizes.',
                     'Available for retail customers and verified B2B shopkeepers.',
-                    'Delivered across Purnea (Purnia), Bihar.',
+                    'Delivered across Purnea, Bihar.',
                 ],
                 'faqs' => [
                     [
-                        'q' => 'Where can I buy fresh paneer online in Purnea (Purnia)?',
-                        'a' => 'You can order fresh packed paneer online through Newbie Service for delivery across Purnea (Purnia), Bihar.',
+                        'q' => 'Where can I buy fresh paneer online in Purnea?',
+                        'a' => 'You can order fresh packed paneer online through Newbie Service for delivery across Purnea, Bihar.',
                     ],
                 ],
             ],
@@ -135,20 +135,20 @@ class LocalSeoService
                 'slug' => 'packaged-drinking-water-in-purnea',
                 'label' => 'Packaged Drinking Water',
                 'category_slug' => 'water',
-                'title' => 'Packaged Drinking Water in Purnea (Purnia) | Newbie Service',
-                'description' => 'Buy packaged drinking water bottles online in Purnea (Purnia), Bihar. Order sealed packaged drinking water cases for home and retail delivery.',
+                'title' => 'Packaged Drinking Water in Purnea | Newbie Service',
+                'description' => 'Buy packaged drinking water bottles online in Purnea, Bihar. Order sealed packaged drinking water cases for home and retail delivery.',
                 'h1' => 'Packaged Drinking Water in Purnea',
-                'subtitle' => 'Sealed Packaged Drinking Water Delivery in Purnea (Purnia), Bihar',
-                'intro' => 'Order sealed packaged drinking water online in Purnea (Purnia), Bihar with Newbie Service. Convenient for homes, offices, events, and retail store restocking.',
+                'subtitle' => 'Sealed Packaged Drinking Water Delivery in Purnea, Bihar',
+                'intro' => 'Order sealed packaged drinking water online in Purnea, Bihar with Newbie Service. Convenient for homes, offices, events, and retail store restocking.',
                 'highlights' => [
                     'Sealed packaged drinking water bottles and bulk packs.',
-                    'Reliable supply for households and retail partners in Purnea (Purnia).',
+                    'Reliable supply for households and retail partners in Purnea.',
                     'Easy online ordering with transparent local delivery fees.',
                 ],
                 'faqs' => [
                     [
                         'q' => 'Can I order packaged drinking water bottles online in Purnea?',
-                        'a' => 'Yes, sealed packaged drinking water is available for online ordering and local delivery in Purnea (Purnia), Bihar on Newbie Service.',
+                        'a' => 'Yes, sealed packaged drinking water is available for online ordering and local delivery in Purnea, Bihar on Newbie Service.',
                     ],
                 ],
             ],
@@ -257,22 +257,38 @@ class LocalSeoService
 
         if ($activeCategory) {
             $landingUrl = $this->categoryLandingUrl($activeCategory->slug);
-            $title = "{$activeCategory->name} in Purnea (Purnia) | {$storeName}";
-            $description = "Shop fresh {$activeCategory->name} online in Purnea (Purnia), Bihar at {$storeName}. Convenient dairy and daily essentials delivery.";
+            $title = "{$activeCategory->name} in Purnea | {$storeName}";
+            $description = "Shop fresh {$activeCategory->name} online in Purnea, Bihar at {$storeName}. Convenient dairy and daily essentials delivery.";
             $canonical = $landingUrl ?: route('home', ['category' => $activeCategory->slug]);
         } else {
-            $title = "{$storeName} - Milk & Dairy Products in Purnea (Purnia), Bihar";
-            $description = "Buy fresh milk, dahi, curd, lassi, paneer and dairy products online in Purnea (Purnia), Bihar. Explore {$storeName} for convenient dairy shopping and delivery.";
+            $title = "{$storeName} - Milk & Dairy Products in Purnea, Bihar";
+            $description = "Buy fresh milk, dahi, curd, lassi, paneer and dairy products online in Purnea, Bihar. Explore {$storeName} for convenient dairy shopping and delivery.";
             $canonical = route('home');
         }
 
         return [
             'title' => $title,
             'description' => $description,
+            'keywords' => [
+                $activeCategory ? "{$activeCategory->name} in Purnea" : 'Dairy Products in Purnea',
+                $activeCategory ? "{$activeCategory->name} in Purnia" : 'Dairy Products in Purnia',
+                'Fresh Milk in Purnea',
+                'Fresh Milk in Purnia',
+                'Dahi Curd in Purnea',
+                'Paneer in Purnea',
+                'Lassi in Purnea',
+                'Online Dairy Store Purnia',
+            ],
             'canonical' => $canonical,
             'type' => 'website',
             'image' => asset('logo.png'),
             'schemas' => [
+                [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'WebSite',
+                    'name' => $storeName,
+                    'url' => route('home'),
+                ],
                 $this->localBusinessSchema(),
             ],
         ];
@@ -283,63 +299,7 @@ class LocalSeoService
      */
     public function productSeo(Product $product): array
     {
-        $business = Setting::getBusinessConfig();
-        $storeName = $business['store_name'] ?: config('app.name', 'Newbie Service');
-        $primaryVariant = $product->variants->first();
-        $productImage = $primaryVariant?->image_url ?: asset('logo.png');
-        $productUrl = route('product.show', ['product' => $product->slug]);
-        $categoryName = $product->category?->name;
-
-        $rawDesc = trim(strip_tags((string) ($product->description ?? '')));
-        $description = $rawDesc !== ''
-            ? Str::limit($rawDesc, 115) . ' Order online in Purnea (Purnia), Bihar.'
-            : "Buy {$product->name} online in Purnea (Purnia), Bihar at best prices on {$storeName}.";
-
-        $breadcrumbs = [
-            ['name' => 'Home', 'url' => route('home')],
-        ];
-        if ($categoryName && ($catUrl = $this->categoryLandingUrl($product->category?->slug))) {
-            $breadcrumbs[] = ['name' => $categoryName, 'url' => $catUrl];
-        }
-        $breadcrumbs[] = ['name' => $product->name, 'url' => $productUrl];
-
-        $hasAvailableStock = $product->variants->contains(fn ($v) => (int) ($v->stock ?? 0) > 0);
-
-        $productSchema = [
-            '@context' => 'https://schema.org',
-            '@type' => 'Product',
-            'name' => $product->name,
-            'image' => [$productImage],
-            'description' => $description,
-            'brand' => [
-                '@type' => 'Brand',
-                'name' => $product->brand ?: $storeName,
-            ],
-            'offers' => [
-                '@type' => 'Offer',
-                'url' => $productUrl,
-                'priceCurrency' => 'INR',
-                'price' => (float) ($primaryVariant?->retail_price ?? 0),
-                'availability' => $hasAvailableStock
-                    ? 'https://schema.org/InStock'
-                    : 'https://schema.org/OutOfStock',
-            ],
-        ];
-        if (!empty($primaryVariant?->sku)) {
-            $productSchema['sku'] = $primaryVariant->sku;
-        }
-
-        return [
-            'title' => "{$product->name} Online in Purnea | {$storeName}",
-            'description' => $description,
-            'canonical' => $productUrl,
-            'type' => 'product',
-            'image' => $productImage,
-            'schemas' => [
-                $productSchema,
-                $this->breadcrumbSchema($breadcrumbs),
-            ],
-        ];
+        return app(ProductSeoService::class)->build($product, $this);
     }
 
     /**
@@ -374,6 +334,12 @@ class LocalSeoService
         return [
             'title' => $page['title'],
             'description' => $page['description'],
+            'keywords' => [
+                "{$page['label']} in Purnea",
+                "{$page['label']} in Purnia",
+                "Buy {$page['label']} Online Purnea",
+                "Buy {$page['label']} Online Purnia",
+            ],
             'canonical' => $url,
             'type' => 'website',
             'image' => $firstImage,

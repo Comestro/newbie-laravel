@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { useCart } from '../Context/CartContext';
 import { useWishlist } from '../Context/WishlistContext';
 import DirectQtyInput from './DirectQtyInput';
+import { optimizeImageUrl } from '../utils/media';
 import { Heart, Minus, Plus } from 'lucide-react';
 
 export default function ProductCard({ product, variant = null, className = '', categoryName = '' }) {
@@ -31,7 +32,7 @@ export default function ProductCard({ product, variant = null, className = '', c
         : (variants.find((v) => Number(v.id) === Number(selectedVariantId)) || firstVariant);
     const activeVariantId = selectedVariant.id;
     const price = getVariantPrice(selectedVariant);
-    const image = !imageError ? (selectedVariant.image_url || '') : '';
+    const image = !imageError ? (optimizeImageUrl(selectedVariant.image_url, { width: 320 }) || '') : '';
     const productHref = isStandaloneVariant
         ? route('product.show', { product: product.slug || product.id, variant: activeVariantId })
         : route('product.show', product.slug || product.id);
@@ -97,6 +98,8 @@ export default function ProductCard({ product, variant = null, className = '', c
                     <img
                         src={image}
                         alt={product.name}
+                        width="140"
+                        height="140"
                         loading="lazy"
                         decoding="async"
                         className={`max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105 ${
@@ -123,9 +126,9 @@ export default function ProductCard({ product, variant = null, className = '', c
                     href={productHref}
                     className="block group-hover:text-purple-700 transition-colors"
                 >
-                    <h3 className="text-[13px] font-semibold text-slate-800 leading-snug line-clamp-2 min-h-[2.25rem]">
+                    <h2 className="text-[13px] font-semibold text-slate-800 leading-snug line-clamp-2 min-h-[2.25rem]">
                         {product.name}
-                    </h3>
+                    </h2>
                 </Link>
 
                 {/* Pack Size / Variant Selector */}

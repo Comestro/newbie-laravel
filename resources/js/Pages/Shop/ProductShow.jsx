@@ -6,6 +6,7 @@ import DirectQtyInput from '../../Components/DirectQtyInput';
 import { useCart } from '../../Context/CartContext';
 import { useWishlist } from '../../Context/WishlistContext';
 import { ArrowRight, CheckCircle2, Clock, Heart } from 'lucide-react';
+import { optimizeImageUrl } from '../../utils/media';
 
 export default function ProductShow({
     product,
@@ -68,12 +69,19 @@ export default function ProductShow({
 
     return (
         <ShopLayout>
-            <Head title={seoMeta?.title || `${product.name} Online in Purnea | Newbie Service`}>
+            <Head title={seoMeta?.title || `${product.name} in Purnea | Newbie Service`}>
                 <meta
                     head-key="description"
                     name="description"
-                    content={seoMeta?.description || product.description || `Buy ${product.name} online in Purnea (Purnia), Bihar at best prices on Newbie Service.`}
+                    content={seoMeta?.description || product.description || `Buy ${product.name} online in Purnea, Bihar at Newbie Service.`}
                 />
+                {Array.isArray(seoMeta?.keywords) && seoMeta.keywords.length > 0 && (
+                    <meta
+                        head-key="keywords"
+                        name="keywords"
+                        content={seoMeta.keywords.join(', ')}
+                    />
+                )}
             </Head>
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -94,7 +102,7 @@ export default function ProductShow({
                                                 : 'border-slate-100 bg-white hover:border-slate-200'
                                         }`}
                                     >
-                                        <img src={img.thumbnail_url || img.url} className="w-full h-full object-contain rounded-lg" alt={`${product.name} thumbnail ${idx + 1}`} />
+                                        <img src={optimizeImageUrl(img.thumbnail_url || img.url, 120)} width="64" height="64" loading="lazy" className="w-full h-full object-contain rounded-lg" alt={`${product.name} thumbnail ${idx + 1}`} />
                                     </button>
                                 ))}
                             </div>
@@ -105,8 +113,10 @@ export default function ProductShow({
                             {currentImage ? (
                                 <img
                                     key={currentImage}
-                                    src={currentImage}
+                                    src={optimizeImageUrl(currentImage, 600)}
                                     alt={product.name}
+                                    width="500"
+                                    height="500"
                                     fetchPriority="high"
                                     className="w-full h-full object-contain p-4"
                                     onError={(e) => {
@@ -154,7 +164,7 @@ export default function ProductShow({
                         </span>
 
                         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                            {product.name}
+                            {seoMeta?.h1 || product.name}
                         </h1>
 
                         <div className="mt-3 flex items-baseline gap-3">
@@ -178,7 +188,7 @@ export default function ProductShow({
                             )}
                         </div>
                         <p className="text-xs text-slate-400 mt-0.5">
-                            Inclusive of all taxes &bull; Delivery available in Purnea (Purnia), Bihar
+                            Inclusive of all taxes &bull; Delivery available in Purnea, Bihar
                         </p>
                         {categoryLandingUrl && product.category?.name && (
                             <p className="text-xs mt-1.5">
@@ -196,9 +206,9 @@ export default function ProductShow({
 
                         {/* Available Sizes */}
                         <div className="mt-6 pt-4 border-t border-slate-100">
-                            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">
+                            <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">
                                 Available Sizes
-                            </h3>
+                            </h2>
 
                             <div className="grid grid-cols-3 gap-2">
                                 {variants.map((variant) => (
