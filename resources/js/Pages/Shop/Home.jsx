@@ -4,7 +4,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import ShopLayout from '../../Layouts/ShopLayout';
 import ProductCard from '../../Components/ProductCard';
 import CategoryIcon from '../../Components/CategoryIcon';
-import { resolveImageUrl } from '../../utils/media';
+import { optimizeImageUrl, resolveImageUrl } from '../../utils/media';
 import { CheckCircle2, MapPin, Phone, Store, User, X } from 'lucide-react';
 
 export default function Home({
@@ -123,9 +123,9 @@ export default function Home({
             <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 pb-2 sm:py-6 space-y-6 sm:space-y-8">
                 {/* Categories Row */}
                 <div>
-                    <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400 mb-2.5 sm:mb-3">
+                    <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400 mb-2.5 sm:mb-3">
                         Shop by Category
-                    </h2>
+                    </p>
                     <div className="flex items-start gap-2.5 sm:gap-4 overflow-x-auto scrollbar-none pb-1">
                         <button
                             type="button"
@@ -287,7 +287,7 @@ export default function Home({
 
                         <div className="flex overflow-x-auto pb-2 -mx-3 px-3 sm:-mx-4 sm:px-4 space-x-3 sm:space-x-4 scrollbar-none">
                             {registeredShops.map((shop) => {
-                                const imgUrl = resolveImageUrl(shop.shop_image);
+                                const imgUrl = optimizeImageUrl(shop.shop_image, { width: 480 });
                                 return (
                                     <button
                                         key={shop.id}
@@ -300,6 +300,10 @@ export default function Home({
                                                 <img
                                                     src={imgUrl}
                                                     alt={shop.shop_name}
+                                                    width="260"
+                                                    height="160"
+                                                    loading="lazy"
+                                                    decoding="async"
                                                     className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                                                 />
                                             ) : (

@@ -40,7 +40,7 @@ export default function PanelSidebar({
                     href={brandHref}
                     className={badgeBelow ? 'flex flex-col items-start leading-none' : 'flex items-center gap-2'}
                 >
-                    <img src="/logo.png" className={badgeBelow ? 'h-7 w-auto' : 'h-8 w-auto'} alt={badge || 'Newbie'} />
+                    <img src="/logo.png" width="148" height="32" className={badgeBelow ? 'h-7 w-auto' : 'h-8 w-auto'} alt={badge || 'Newbie'} />
                     {badge && (
                         <span
                             className={`uppercase tracking-wider font-bold ${

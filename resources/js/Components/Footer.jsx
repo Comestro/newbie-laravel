@@ -39,7 +39,7 @@ export default function Footer() {
                     {/* Brand & Value Props */}
                     <div className="lg:col-span-4 space-y-3.5">
                         <Link href="/" className="inline-block">
-                            <img src="/logo.png" alt="Newbie Service" className="h-8 w-auto" />
+                            <img src="/logo.png" alt="Newbie Service" width="148" height="32" className="h-8 w-auto" />
                         </Link>
                         <p className="text-xs text-slate-500 leading-relaxed max-w-sm">
                             Fresh dairy & everyday essentials delivered daily — serving households and retail partners with quality products and reliable pricing.

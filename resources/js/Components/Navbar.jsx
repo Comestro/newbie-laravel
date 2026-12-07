@@ -116,7 +116,7 @@ export default function Navbar() {
                     <div className="flex items-center min-w-0">
                         <div className="shrink-0 flex items-center">
                             <Link href="/" className="flex items-center">
-                                <img src="/logo.png" alt="Newbie" className="h-6 sm:h-9 w-auto" />
+                                <img src="/logo.png" alt="Newbie" width="166" height="36" fetchPriority="high" className="h-6 sm:h-9 w-auto" />
                             </Link>
                         </div>
                     </div>
