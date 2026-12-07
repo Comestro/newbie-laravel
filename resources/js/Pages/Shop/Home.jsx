@@ -112,11 +112,11 @@ export default function Home({
 
     return (
         <ShopLayout>
-            <Head title={seoMeta?.title || (activeCategory ? `${activeCategory} - Fresh Dairy & Essentials` : 'Newbie Service - Milk & Dairy Products in Purnea (Purnia), Bihar')}>
+            <Head title={seoMeta?.title || (activeCategory ? `${activeCategory} - Fresh Dairy & Essentials` : 'Newbie Service - Milk & Dairy Products in Purnea, Bihar')}>
                 <meta
                     head-key="description"
                     name="description"
-                    content={seoMeta?.description || 'Buy fresh milk, dahi, curd, lassi, paneer and dairy products online in Purnea (Purnia), Bihar. Explore Newbie Service for convenient dairy shopping and delivery.'}
+                    content={seoMeta?.description || 'Buy fresh milk, dahi, curd, lassi, paneer and dairy products online in Purnea, Bihar. Explore Newbie Service for convenient dairy shopping and delivery.'}
                 />
             </Head>
 

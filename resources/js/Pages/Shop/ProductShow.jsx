@@ -68,12 +68,19 @@ export default function ProductShow({
 
     return (
         <ShopLayout>
-            <Head title={seoMeta?.title || `${product.name} Online in Purnea | Newbie Service`}>
+            <Head title={seoMeta?.title || `${product.name} in Purnea | Newbie Service`}>
                 <meta
                     head-key="description"
                     name="description"
-                    content={seoMeta?.description || product.description || `Buy ${product.name} online in Purnea (Purnia), Bihar at best prices on Newbie Service.`}
+                    content={seoMeta?.description || product.description || `Buy ${product.name} online in Purnea, Bihar at Newbie Service.`}
                 />
+                {Array.isArray(seoMeta?.keywords) && seoMeta.keywords.length > 0 && (
+                    <meta
+                        head-key="keywords"
+                        name="keywords"
+                        content={seoMeta.keywords.join(', ')}
+                    />
+                )}
             </Head>
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -154,7 +161,7 @@ export default function ProductShow({
                         </span>
 
                         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                            {product.name}
+                            {seoMeta?.h1 || product.name}
                         </h1>
 
                         <div className="mt-3 flex items-baseline gap-3">
@@ -178,7 +185,7 @@ export default function ProductShow({
                             )}
                         </div>
                         <p className="text-xs text-slate-400 mt-0.5">
-                            Inclusive of all taxes &bull; Delivery available in Purnea (Purnia), Bihar
+                            Inclusive of all taxes &bull; Delivery available in Purnea, Bihar
                         </p>
                         {categoryLandingUrl && product.category?.name && (
                             <p className="text-xs mt-1.5">

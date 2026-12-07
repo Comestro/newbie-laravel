@@ -33,6 +33,9 @@
 
         <title inertia>{{ $metaTitle }}</title>
         <meta name="description" content="{{ $metaDescription }}">
+        @if(!empty($seo['keywords']))
+            <meta name="keywords" content="{{ implode(', ', $seo['keywords']) }}">
+        @endif
         <link rel="canonical" href="{{ $metaCanonical }}">
         @if($isPrivateRoute)
             <meta name="robots" content="noindex, nofollow">
