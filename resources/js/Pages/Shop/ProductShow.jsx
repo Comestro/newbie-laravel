@@ -7,7 +7,13 @@ import { useCart } from '../../Context/CartContext';
 import { useWishlist } from '../../Context/WishlistContext';
 import { ArrowRight, CheckCircle2, Clock, Heart } from 'lucide-react';
 
-export default function ProductShow({ product, relatedProducts = [], initialVariantId = null }) {
+export default function ProductShow({
+    product,
+    relatedProducts = [],
+    initialVariantId = null,
+    categoryLandingUrl = null,
+    seoMeta = {},
+}) {
     const { auth } = usePage().props;
     const { items = [], addToCart, updateQuantity, openCart } = useCart();
     const { isWishlisted: checkWishlisted, toggleWishlist } = useWishlist();
@@ -62,7 +68,13 @@ export default function ProductShow({ product, relatedProducts = [], initialVari
 
     return (
         <ShopLayout>
-            <Head title={`${product.name} - Newbie Service`} />
+            <Head title={seoMeta?.title || `${product.name} Online in Purnea | Newbie Service`}>
+                <meta
+                    head-key="description"
+                    name="description"
+                    content={seoMeta?.description || product.description || `Buy ${product.name} online in Purnea (Purnia), Bihar at best prices on Newbie Service.`}
+                />
+            </Head>
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <div className="lg:grid lg:grid-cols-2 lg:gap-x-12 items-start">
@@ -82,7 +94,7 @@ export default function ProductShow({ product, relatedProducts = [], initialVari
                                                 : 'border-slate-100 bg-white hover:border-slate-200'
                                         }`}
                                     >
-                                        <img src={img.thumbnail_url || img.url} className="w-full h-full object-contain rounded-lg" alt="" />
+                                        <img src={img.thumbnail_url || img.url} className="w-full h-full object-contain rounded-lg" alt={`${product.name} thumbnail ${idx + 1}`} />
                                     </button>
                                 ))}
                             </div>
@@ -95,6 +107,7 @@ export default function ProductShow({ product, relatedProducts = [], initialVari
                                     key={currentImage}
                                     src={currentImage}
                                     alt={product.name}
+                                    fetchPriority="high"
                                     className="w-full h-full object-contain p-4"
                                     onError={(e) => {
                                         if (activeImageObj?.thumbnail_url && e.currentTarget.src !== activeImageObj.thumbnail_url) {
@@ -164,7 +177,16 @@ export default function ProductShow({ product, relatedProducts = [], initialVari
                                 </>
                             )}
                         </div>
-                        <p className="text-xs text-slate-400 mt-0.5">Inclusive of all taxes</p>
+                        <p className="text-xs text-slate-400 mt-0.5">
+                            Inclusive of all taxes &bull; Delivery available in Purnea (Purnia), Bihar
+                        </p>
+                        {categoryLandingUrl && product.category?.name && (
+                            <p className="text-xs mt-1.5">
+                                <Link href={categoryLandingUrl} className="text-purple-600 hover:underline font-semibold">
+                                    Explore more {product.category.name} in Purnea &rarr;
+                                </Link>
+                            </p>
+                        )}
 
                         {product.description && (
                             <div className="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-600 leading-relaxed">

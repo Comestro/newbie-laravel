@@ -9,12 +9,18 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\RetailerProfile;
+use App\Models\Setting;
+use App\Services\LocalSeoService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ShopController extends Controller
 {
+    public function __construct(private LocalSeoService $seo)
+    {
+    }
     public function index(Request $request): Response|\Illuminate\Http\JsonResponse
     {
         $selectedCategory = $request->query('category');
@@ -76,6 +82,10 @@ class ShopController extends Controller
             })
             ->values();
 
+        $activeCatModel = $selectedCategory
+            ? Category::where('slug', $selectedCategory)->first()
+            : null;
+
         return Inertia::render('Shop/Home', [
             'products' => $products,
             'selectedCategory' => $selectedCategory,
@@ -87,6 +97,9 @@ class ShopController extends Controller
             'categories' => $categories,
             'banners' => $banners,
             'registeredShops' => $registeredShops,
+            'seoMeta' => $this->seo->homeSeo($activeCatModel),
+        ])->withViewData([
+            'seo' => $this->seo->homeSeo($activeCatModel),
         ]);
     }
 
@@ -181,6 +194,10 @@ class ShopController extends Controller
             'product' => $product,
             'relatedProducts' => $relatedProducts,
             'initialVariantId' => $initialVariantId,
+            'categoryLandingUrl' => $this->seo->categoryLandingUrl($product->category?->slug),
+            'seoMeta' => $this->seo->productSeo($product),
+        ])->withViewData([
+            'seo' => $this->seo->productSeo($product),
         ]);
     }
 
@@ -218,6 +235,100 @@ class ShopController extends Controller
         return Inertia::render('Shop/OrderSuccess', [
             'orderNumber' => $orderNumber,
         ]);
+    }
+
+    public function dairyLanding(string $slug): Response|\Illuminate\Http\RedirectResponse
+    {
+        if (str_ends_with($slug, '-in-purnia')) {
+            $canonicalSlug = Str::replaceLast('-in-purnia', '-in-purnea', $slug);
+            if ($this->seo->getLandingPage($canonicalSlug)) {
+                return redirect()->route('seo.landing', ['slug' => $canonicalSlug], 301);
+            }
+        }
+
+        $page = $this->seo->getLandingPage($slug);
+        abort_if(!$page, 404);
+
+        $products = $this->activeVariantSearchQuery(null, $page['category_slug'])
+            ->with(['product.category'])
+            ->orderByDesc('is_default')
+            ->latest()
+            ->get();
+
+        $relatedPages = collect($this->seo->landingPages())
+            ->reject(fn ($item) => $item['slug'] === $slug)
+            ->map(fn ($item) => [
+                'slug' => $item['slug'],
+                'label' => $item['label'],
+                'href' => route('seo.landing', ['slug' => $item['slug']]),
+            ])
+            ->values();
+
+        $seoMeta = $this->seo->landingSeo($page, $products);
+
+        return Inertia::render('Shop/DairyLanding', [
+            'page' => $page,
+            'products' => $products,
+            'relatedPages' => $relatedPages,
+            'seoMeta' => $seoMeta,
+        ])->withViewData([
+            'seo' => $seoMeta,
+        ]);
+    }
+
+    public function sitemap(): \Illuminate\Http\Response
+    {
+        $urls = [];
+
+        $urls[] = [
+            'loc' => route('home'),
+            'lastmod' => now()->toAtomString(),
+            'changefreq' => 'daily',
+            'priority' => '1.0',
+        ];
+
+        foreach ($this->seo->landingPages() as $landing) {
+            $urls[] = [
+                'loc' => route('seo.landing', ['slug' => $landing['slug']]),
+                'lastmod' => now()->toAtomString(),
+                'changefreq' => 'daily',
+                'priority' => '0.9',
+            ];
+        }
+
+        $categories = Category::where('is_active', true)->orderBy('id')->get(['slug', 'updated_at']);
+        foreach ($categories as $category) {
+            if (!$category->slug || $this->seo->categoryLandingUrl($category->slug) !== null) {
+                continue;
+            }
+            $urls[] = [
+                'loc' => route('home', ['category' => $category->slug]),
+                'lastmod' => ($category->updated_at ?? now())->toAtomString(),
+                'changefreq' => 'daily',
+                'priority' => '0.8',
+            ];
+        }
+
+        $products = Product::where('status', 'active')
+            ->whereHas('variants', fn ($q) => $q->where('status', 'active'))
+            ->orderBy('id')
+            ->get(['slug', 'updated_at']);
+
+        foreach ($products as $product) {
+            if (!$product->slug) {
+                continue;
+            }
+            $urls[] = [
+                'loc' => route('product.show', ['product' => $product->slug]),
+                'lastmod' => ($product->updated_at ?? now())->toAtomString(),
+                'changefreq' => 'weekly',
+                'priority' => '0.9',
+            ];
+        }
+
+        $xml = view('sitemap', ['urls' => $urls])->render();
+
+        return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
 }
 

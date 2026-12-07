@@ -14,6 +14,7 @@ export default function Home({
     categories = [],
     banners = [],
     registeredShops = [],
+    seoMeta = {},
 }) {
     const [selectedShop, setSelectedShop] = useState(null);
     const activeCategory = filters.category || selectedCategory || null;
@@ -111,7 +112,13 @@ export default function Home({
 
     return (
         <ShopLayout>
-            <Head title="Premium Grocery Delivery" />
+            <Head title={seoMeta?.title || (activeCategory ? `${activeCategory} - Fresh Dairy & Essentials` : 'Newbie Service - Milk & Dairy Products in Purnea (Purnia), Bihar')}>
+                <meta
+                    head-key="description"
+                    name="description"
+                    content={seoMeta?.description || 'Buy fresh milk, dahi, curd, lassi, paneer and dairy products online in Purnea (Purnia), Bihar. Explore Newbie Service for convenient dairy shopping and delivery.'}
+                />
+            </Head>
 
             <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 pb-2 sm:py-6 space-y-6 sm:space-y-8">
                 {/* Categories Row */}
@@ -212,11 +219,11 @@ export default function Home({
                 {/* Products Grid (All Products or Selected Category / Search) */}
                 <div>
                     <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4">
-                        <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                        <h1 className="text-base sm:text-lg font-bold text-slate-900">
                             {activeSearch
                                 ? `Search results for "${activeSearch}"`
                                 : getCategoryDisplayTitle(activeCategory)}
-                        </h2>
+                        </h1>
                         {(activeCategory || activeSearch) && (
                             <Link
                                 href="/"

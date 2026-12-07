@@ -1,2 +1,14 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /retailer
+Disallow: /checkout
+Disallow: /cart
+Disallow: /my-orders
+Disallow: /order-view
+Disallow: /order-success
+Disallow: /wishlist
+Disallow: /loyalty
+Disallow: /profile
+Disallow: /addresses
+
+Sitemap: https://newbieservice.com/sitemap.xml

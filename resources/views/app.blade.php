@@ -4,7 +4,64 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title inertia>{{ config('app.name', 'Newbie Service') }}</title>
+        @php
+            $seo = $seo ?? [];
+            $siteName = config('app.name', 'Newbie Service');
+            $metaTitle = $seo['title'] ?? $siteName;
+            $metaDescription = $seo['description'] ?? 'Fresh dairy & everyday essentials delivered daily — serving households and retail partners with quality products and reliable pricing.';
+            $metaCanonical = $seo['canonical'] ?? url()->current();
+            $metaImage = $seo['image'] ?? asset('logo.png');
+            $metaType = $seo['type'] ?? 'website';
+            $isPrivateRoute = request()->is(
+                'admin*',
+                'retailer*',
+                'checkout*',
+                'my-orders*',
+                'order-view*',
+                'order-success*',
+                'cart*',
+                'wishlist*',
+                'loyalty*',
+                'profile*',
+                'addresses*',
+                'login',
+                'register',
+                'forgot-password',
+                'reset-password*'
+            );
+        @endphp
+
+        <title inertia>{{ $metaTitle }}</title>
+        <meta name="description" content="{{ $metaDescription }}">
+        <link rel="canonical" href="{{ $metaCanonical }}">
+        @if($isPrivateRoute)
+            <meta name="robots" content="noindex, nofollow">
+        @elseif(request()->filled('search'))
+            <meta name="robots" content="noindex, follow">
+        @else
+            <meta name="robots" content="index, follow">
+        @endif
+
+        <!-- Open Graph / Social Preview -->
+        <meta property="og:site_name" content="{{ $siteName }}">
+        <meta property="og:type" content="{{ $metaType }}">
+        <meta property="og:title" content="{{ $metaTitle }}">
+        <meta property="og:description" content="{{ $metaDescription }}">
+        <meta property="og:url" content="{{ $metaCanonical }}">
+        <meta property="og:image" content="{{ $metaImage }}">
+
+        <!-- Twitter Card -->
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ $metaTitle }}">
+        <meta name="twitter:description" content="{{ $metaDescription }}">
+        <meta name="twitter:image" content="{{ $metaImage }}">
+
+        @foreach(($seo['schemas'] ?? []) as $schema)
+            <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        @endforeach
+        @if(!empty($seo['schema']) && empty($seo['schemas']))
+            <script type="application/ld+json">{!! json_encode($seo['schema'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        @endif
 
         <!-- Favicons -->
         <link rel="icon" type="image/svg+xml" href="/favicon.svg">
