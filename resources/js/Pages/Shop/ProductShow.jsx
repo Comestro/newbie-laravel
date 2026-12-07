@@ -6,6 +6,7 @@ import DirectQtyInput from '../../Components/DirectQtyInput';
 import { useCart } from '../../Context/CartContext';
 import { useWishlist } from '../../Context/WishlistContext';
 import { ArrowRight, CheckCircle2, Clock, Heart } from 'lucide-react';
+import { optimizeImageUrl } from '../../utils/media';
 
 export default function ProductShow({
     product,
@@ -101,7 +102,7 @@ export default function ProductShow({
                                                 : 'border-slate-100 bg-white hover:border-slate-200'
                                         }`}
                                     >
-                                        <img src={img.thumbnail_url || img.url} className="w-full h-full object-contain rounded-lg" alt={`${product.name} thumbnail ${idx + 1}`} />
+                                        <img src={optimizeImageUrl(img.thumbnail_url || img.url, 120)} width="64" height="64" loading="lazy" className="w-full h-full object-contain rounded-lg" alt={`${product.name} thumbnail ${idx + 1}`} />
                                     </button>
                                 ))}
                             </div>
@@ -112,8 +113,10 @@ export default function ProductShow({
                             {currentImage ? (
                                 <img
                                     key={currentImage}
-                                    src={currentImage}
+                                    src={optimizeImageUrl(currentImage, 600)}
                                     alt={product.name}
+                                    width="500"
+                                    height="500"
                                     fetchPriority="high"
                                     className="w-full h-full object-contain p-4"
                                     onError={(e) => {
@@ -203,9 +206,9 @@ export default function ProductShow({
 
                         {/* Available Sizes */}
                         <div className="mt-6 pt-4 border-t border-slate-100">
-                            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">
+                            <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">
                                 Available Sizes
-                            </h3>
+                            </h2>
 
                             <div className="grid grid-cols-3 gap-2">
                                 {variants.map((variant) => (

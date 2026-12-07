@@ -283,6 +283,12 @@ class LocalSeoService
             'type' => 'website',
             'image' => asset('logo.png'),
             'schemas' => [
+                [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'WebSite',
+                    'name' => $storeName,
+                    'url' => route('home'),
+                ],
                 $this->localBusinessSchema(),
             ],
         ];

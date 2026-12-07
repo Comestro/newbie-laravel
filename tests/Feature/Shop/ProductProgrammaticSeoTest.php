@@ -188,4 +188,37 @@ class ProductProgrammaticSeoTest extends TestCase
         $this->get($url)->assertNotFound();
         $this->get('/sitemap.xml')->assertDontSee($url, false);
     }
+
+    public function test_inactive_category_products_return_404_and_are_excluded_from_sitemap(): void
+    {
+        $inactiveCategory = Category::create([
+            'name' => 'Disabled Category',
+            'slug' => 'disabled-category',
+            'is_active' => false,
+        ]);
+
+        $product = Product::create([
+            'category_id' => $inactiveCategory->id,
+            'name' => 'Hidden Category Milk',
+            'slug' => 'hidden-category-milk',
+            'brand' => 'TestBrand',
+            'status' => 'active',
+        ]);
+
+        ProductVariant::create([
+            'product_id' => $product->id,
+            'variant_name' => '500ml',
+            'unit_size' => '500ml',
+            'sku' => 'HCM-500',
+            'mrp' => 30,
+            'retail_price' => 28,
+            'bulk_price' => 26,
+            'stock' => 10,
+            'status' => 'active',
+        ]);
+
+        $url = route('product.show', ['product' => $product->slug]);
+        $this->get($url)->assertNotFound();
+        $this->get('/sitemap.xml')->assertDontSee($url, false);
+    }
 }

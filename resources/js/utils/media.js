@@ -12,3 +12,15 @@ export function resolveImageUrl(path) {
     return `/storage/${path}`;
 }
 
+export function optimizeImageUrl(path, { width = 400, quality = 80 } = {}) {
+    const url = resolveImageUrl(path);
+    if (!url) return null;
+
+    if (url.includes('ik.imagekit.io/') && !url.toLowerCase().endsWith('.svg') && !url.includes('tr=')) {
+        const separator = url.includes('?') ? '&' : '?';
+        return `${url}${separator}tr=w-${width},q-${quality},f-auto`;
+    }
+
+    return url;
+}
+
