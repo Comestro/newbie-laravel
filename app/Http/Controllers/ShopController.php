@@ -9,7 +9,9 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\RetailerProfile;
+use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -76,6 +78,18 @@ class ShopController extends Controller
             })
             ->values();
 
+        $business = Setting::getBusinessConfig();
+        $storeName = $business['store_name'] ?: config('app.name', 'Newbie Service');
+        $activeCatModel = $selectedCategory
+            ? Category::where('slug', $selectedCategory)->first()
+            : null;
+        $homeTitle = $activeCatModel
+            ? "{$activeCatModel->name} - {$storeName}"
+            : "{$storeName}: Fresh Dairy & Daily Essentials Delivery";
+        $homeDescription = $activeCatModel
+            ? "Shop fresh {$activeCatModel->name} online at {$storeName}. Daily delivery for households and wholesale retail partners."
+            : "Fresh dairy, milk, paneer, curd & everyday groceries delivered daily by {$storeName} for households and retail partners.";
+
         return Inertia::render('Shop/Home', [
             'products' => $products,
             'selectedCategory' => $selectedCategory,
@@ -87,6 +101,28 @@ class ShopController extends Controller
             'categories' => $categories,
             'banners' => $banners,
             'registeredShops' => $registeredShops,
+        ])->withViewData([
+            'seo' => [
+                'title' => $homeTitle,
+                'description' => $homeDescription,
+                'canonical' => route('home', $selectedCategory ? ['category' => $selectedCategory] : []),
+                'type' => 'website',
+                'image' => asset('logo.png'),
+                'schema' => [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'GroceryStore',
+                    'name' => $storeName,
+                    'url' => route('home'),
+                    'logo' => asset('logo.png'),
+                    'telephone' => $business['store_phone'] ?? null,
+                    'email' => $business['store_email'] ?? null,
+                    'address' => [
+                        '@type' => 'PostalAddress',
+                        'streetAddress' => $business['store_address'] ?? '',
+                        'addressCountry' => 'IN',
+                    ],
+                ],
+            ],
         ]);
     }
 
@@ -177,10 +213,48 @@ class ShopController extends Controller
 
         $initialVariantId = $request->query('variant') ? (int) $request->query('variant') : null;
 
+        $business = Setting::getBusinessConfig();
+        $storeName = $business['store_name'] ?: config('app.name', 'Newbie Service');
+        $primaryVariant = $product->variants->first();
+        $productImage = $primaryVariant?->image_url ?: asset('logo.png');
+        $rawDesc = trim(strip_tags((string) ($product->description ?? '')));
+        $productDescription = $rawDesc !== ''
+            ? Str::limit($rawDesc, 155)
+            : "Buy {$product->name} online at best prices on {$storeName}.";
+
         return Inertia::render('Shop/ProductShow', [
             'product' => $product,
             'relatedProducts' => $relatedProducts,
             'initialVariantId' => $initialVariantId,
+        ])->withViewData([
+            'seo' => [
+                'title' => "{$product->name} - {$storeName}",
+                'description' => $productDescription,
+                'canonical' => route('product.show', ['product' => $product->slug]),
+                'type' => 'product',
+                'image' => $productImage,
+                'schema' => [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'Product',
+                    'name' => $product->name,
+                    'image' => [$productImage],
+                    'description' => $productDescription,
+                    'sku' => $primaryVariant?->sku,
+                    'brand' => [
+                        '@type' => 'Brand',
+                        'name' => $product->brand ?: $storeName,
+                    ],
+                    'offers' => [
+                        '@type' => 'Offer',
+                        'url' => route('product.show', ['product' => $product->slug]),
+                        'priceCurrency' => 'INR',
+                        'price' => (float) ($primaryVariant?->retail_price ?? 0),
+                        'availability' => ((int) ($primaryVariant?->stock ?? 0) > 0)
+                            ? 'https://schema.org/InStock'
+                            : 'https://schema.org/OutOfStock',
+                    ],
+                ],
+            ],
         ]);
     }
 
@@ -218,6 +292,52 @@ class ShopController extends Controller
         return Inertia::render('Shop/OrderSuccess', [
             'orderNumber' => $orderNumber,
         ]);
+    }
+
+    public function sitemap(): \Illuminate\Http\Response
+    {
+        $urls = [];
+
+        $urls[] = [
+            'loc' => route('home'),
+            'lastmod' => now()->toAtomString(),
+            'changefreq' => 'daily',
+            'priority' => '1.0',
+        ];
+
+        $categories = Category::where('is_active', true)->orderBy('id')->get(['slug', 'updated_at']);
+        foreach ($categories as $category) {
+            if (!$category->slug) {
+                continue;
+            }
+            $urls[] = [
+                'loc' => route('home', ['category' => $category->slug]),
+                'lastmod' => ($category->updated_at ?? now())->toAtomString(),
+                'changefreq' => 'daily',
+                'priority' => '0.8',
+            ];
+        }
+
+        $products = Product::where('status', 'active')
+            ->whereHas('variants', fn ($q) => $q->where('status', 'active'))
+            ->orderBy('id')
+            ->get(['slug', 'updated_at']);
+
+        foreach ($products as $product) {
+            if (!$product->slug) {
+                continue;
+            }
+            $urls[] = [
+                'loc' => route('product.show', ['product' => $product->slug]),
+                'lastmod' => ($product->updated_at ?? now())->toAtomString(),
+                'changefreq' => 'weekly',
+                'priority' => '0.9',
+            ];
+        }
+
+        $xml = view('sitemap', ['urls' => $urls])->render();
+
+        return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
 }
 

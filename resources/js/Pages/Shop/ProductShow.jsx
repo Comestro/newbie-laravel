@@ -62,7 +62,13 @@ export default function ProductShow({ product, relatedProducts = [], initialVari
 
     return (
         <ShopLayout>
-            <Head title={`${product.name} - Newbie Service`} />
+            <Head title={`${product.name} - Newbie Service`}>
+                <meta
+                    head-key="description"
+                    name="description"
+                    content={product.description || `Buy ${product.name} online at best prices on Newbie Service.`}
+                />
+            </Head>
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <div className="lg:grid lg:grid-cols-2 lg:gap-x-12 items-start">

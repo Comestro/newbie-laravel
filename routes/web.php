@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Route;
 
 // Public Shop Routes
 Route::get('/', [ShopController::class, 'index'])->name('home');
+Route::get('/sitemap.xml', [ShopController::class, 'sitemap'])->name('sitemap');
 
 // OTP Forgot Password Routes
 Route::middleware('guest')->group(function () {

@@ -111,7 +111,13 @@ export default function Home({
 
     return (
         <ShopLayout>
-            <Head title="Premium Grocery Delivery" />
+            <Head title={activeCategory ? `${activeCategory} - Fresh Dairy & Essentials` : 'Premium Grocery Delivery'}>
+                <meta
+                    head-key="description"
+                    name="description"
+                    content="Fresh dairy, milk, paneer, curd & everyday essentials delivered daily for households and retail partners."
+                />
+            </Head>
 
             <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 pb-2 sm:py-6 space-y-6 sm:space-y-8">
                 {/* Categories Row */}
