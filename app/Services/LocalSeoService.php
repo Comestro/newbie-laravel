@@ -303,13 +303,14 @@ class LocalSeoService
         }
         $breadcrumbs[] = ['name' => $product->name, 'url' => $productUrl];
 
+        $hasAvailableStock = $product->variants->contains(fn ($v) => (int) ($v->stock ?? 0) > 0);
+
         $productSchema = [
             '@context' => 'https://schema.org',
             '@type' => 'Product',
             'name' => $product->name,
             'image' => [$productImage],
             'description' => $description,
-            'sku' => $primaryVariant?->sku,
             'brand' => [
                 '@type' => 'Brand',
                 'name' => $product->brand ?: $storeName,
@@ -319,11 +320,14 @@ class LocalSeoService
                 'url' => $productUrl,
                 'priceCurrency' => 'INR',
                 'price' => (float) ($primaryVariant?->retail_price ?? 0),
-                'availability' => ((int) ($primaryVariant?->stock ?? 0) > 0)
+                'availability' => $hasAvailableStock
                     ? 'https://schema.org/InStock'
                     : 'https://schema.org/OutOfStock',
             ],
         ];
+        if (!empty($primaryVariant?->sku)) {
+            $productSchema['sku'] = $primaryVariant->sku;
+        }
 
         return [
             'title' => "{$product->name} Online in Purnea | {$storeName}",

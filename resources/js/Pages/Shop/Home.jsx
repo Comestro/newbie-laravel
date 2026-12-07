@@ -219,11 +219,11 @@ export default function Home({
                 {/* Products Grid (All Products or Selected Category / Search) */}
                 <div>
                     <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4">
-                        <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                        <h1 className="text-base sm:text-lg font-bold text-slate-900">
                             {activeSearch
                                 ? `Search results for "${activeSearch}"`
                                 : getCategoryDisplayTitle(activeCategory)}
-                        </h2>
+                        </h1>
                         {(activeCategory || activeSearch) && (
                             <Link
                                 href="/"

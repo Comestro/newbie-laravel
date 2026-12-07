@@ -2,15 +2,13 @@ User-agent: *
 Disallow: /admin
 Disallow: /retailer
 Disallow: /checkout
+Disallow: /cart
 Disallow: /my-orders
 Disallow: /order-view
+Disallow: /order-success
 Disallow: /wishlist
 Disallow: /loyalty
 Disallow: /profile
 Disallow: /addresses
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
-Disallow: /reset-password
 
 Sitemap: https://newbieservice.com/sitemap.xml

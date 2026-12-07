@@ -131,5 +131,36 @@ class SeoTest extends TestCase
             ->get('/admin/dashboard')
             ->assertOk()
             ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+
+        $this->get('/?search=milk')
+            ->assertOk()
+            ->assertSee('<meta name="robots" content="noindex, follow">', false);
+    }
+
+    public function test_product_seo_reflects_database_updates_and_out_of_stock_status(): void
+    {
+        $product = Product::where('status', 'active')->firstOrFail();
+        $product->variants()->update(['stock' => 0]);
+        $variant = $product->variants()->where('status', 'active')->firstOrFail();
+
+        $product->update(['name' => 'Updated Fresh Buffalo Milk']);
+        $variant->update(['retail_price' => 95, 'stock' => 0]);
+
+        $this->get(route('product.show', ['product' => $product->slug]))
+            ->assertOk()
+            ->assertSee('Updated Fresh Buffalo Milk Online in Purnea', false)
+            ->assertSee('"price":95', false)
+            ->assertSee('https://schema.org/OutOfStock', false);
+    }
+
+    public function test_robots_txt_allows_auth_pages_for_noindex_crawling_and_blocks_private_areas(): void
+    {
+        $robots = file_get_contents(public_path('robots.txt'));
+
+        $this->assertStringContainsString('Disallow: /admin', $robots);
+        $this->assertStringContainsString('Disallow: /checkout', $robots);
+        $this->assertStringContainsString('Sitemap: https://newbieservice.com/sitemap.xml', $robots);
+        $this->assertStringNotContainsString('Disallow: /login', $robots);
+        $this->assertStringNotContainsString('Disallow: /register', $robots);
     }
 }

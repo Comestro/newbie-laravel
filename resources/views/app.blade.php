@@ -36,6 +36,8 @@
         <link rel="canonical" href="{{ $metaCanonical }}">
         @if($isPrivateRoute)
             <meta name="robots" content="noindex, nofollow">
+        @elseif(request()->filled('search'))
+            <meta name="robots" content="noindex, follow">
         @else
             <meta name="robots" content="index, follow">
         @endif

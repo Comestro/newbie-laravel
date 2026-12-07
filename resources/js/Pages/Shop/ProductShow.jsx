@@ -94,7 +94,7 @@ export default function ProductShow({
                                                 : 'border-slate-100 bg-white hover:border-slate-200'
                                         }`}
                                     >
-                                        <img src={img.thumbnail_url || img.url} className="w-full h-full object-contain rounded-lg" alt="" />
+                                        <img src={img.thumbnail_url || img.url} className="w-full h-full object-contain rounded-lg" alt={`${product.name} thumbnail ${idx + 1}`} />
                                     </button>
                                 ))}
                             </div>
@@ -107,6 +107,7 @@ export default function ProductShow({
                                     key={currentImage}
                                     src={currentImage}
                                     alt={product.name}
+                                    fetchPriority="high"
                                     className="w-full h-full object-contain p-4"
                                     onError={(e) => {
                                         if (activeImageObj?.thumbnail_url && e.currentTarget.src !== activeImageObj.thumbnail_url) {

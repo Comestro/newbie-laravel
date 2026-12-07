@@ -5,7 +5,15 @@ import { FileText, Mail, MapPin, Phone, ShieldCheck, Sparkles, Truck } from 'luc
 export default function Footer() {
     const { auth, categories = [], businessConfig = {} } = usePage().props;
     const user = auth?.user;
-    const topCategories = Array.isArray(categories) ? categories.slice(0, 5) : [];
+    const categoryLandingMap = {
+        dairy: '/dairy-products-in-purnea',
+        milk: '/milk-in-purnea',
+        'curd-dahi': '/dahi-curd-in-purnea',
+        'lassi-and-beverages': '/lassi-in-purnea',
+        paneer: '/paneer-in-purnea',
+        water: '/packaged-drinking-water-in-purnea',
+    };
+    const topCategories = Array.isArray(categories) ? categories.slice(0, 6) : [];
 
     const storeName = businessConfig?.store_name || 'Newbie Service';
     const storeAddress = businessConfig?.store_address || 'Shop No 11, Station Road Khushkibagh, Purnea';
@@ -63,16 +71,20 @@ export default function Footer() {
                                     All Products
                                 </Link>
                             </li>
-                            {topCategories.map((cat) => (
-                                <li key={cat.id || cat.slug}>
-                                    <Link
-                                        href={`/?category=${encodeURIComponent(cat.slug || cat.name?.toLowerCase())}`}
-                                        className="hover:text-purple-600 transition"
-                                    >
-                                        {cat.name}
-                                    </Link>
-                                </li>
-                            ))}
+                            {topCategories.map((cat) => {
+                                const slug = cat.slug || cat.name?.toLowerCase();
+                                const catHref = categoryLandingMap[slug] || `/?category=${encodeURIComponent(slug)}`;
+                                return (
+                                    <li key={cat.id || slug}>
+                                        <Link
+                                            href={catHref}
+                                            className="hover:text-purple-600 transition"
+                                        >
+                                            {cat.name}
+                                        </Link>
+                                    </li>
+                                );
+                            })}
                         </ul>
                     </div>
 
