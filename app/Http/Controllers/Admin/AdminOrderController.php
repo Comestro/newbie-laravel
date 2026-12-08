@@ -17,6 +17,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
 use App\Notifications\OrderUpdatedNotification;
+use App\Services\LifetimeShoppingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -405,6 +406,10 @@ class AdminOrderController extends Controller
             }
 
             $order->update($data);
+
+            if ($order->user && ($newStatus === OrderStatus::DELIVERED || $previousStatus === OrderStatus::DELIVERED || $newStatus === OrderStatus::CANCELLED)) {
+                app(LifetimeShoppingService::class)->syncForUser($order->user, $order);
+            }
         });
 
         if ($previousStatus !== $newStatus) {
@@ -420,16 +425,25 @@ class AdminOrderController extends Controller
     {
         $request->validate([
             'payment_status' => 'required',
+            'refunded_amount' => 'nullable|numeric|min:0',
         ]);
 
         $newPaymentStatus = $request->input('payment_status');
-        $order->update(['payment_status' => $newPaymentStatus]);
+        $updatePayload = ['payment_status' => $newPaymentStatus];
+        if ($request->filled('refunded_amount')) {
+            $updatePayload['refunded_amount'] = min((float) $order->subtotal, (float) $request->input('refunded_amount'));
+        }
+        $order->update($updatePayload);
 
         if ($latestPayment = $order->latestPayment) {
             $latestPayment->update([
                 'status' => $newPaymentStatus,
                 'paid_at' => $newPaymentStatus === PaymentStatus::PAID->value ? ($latestPayment->paid_at ?? now()) : $latestPayment->paid_at,
             ]);
+        }
+
+        if ($order->user) {
+            app(LifetimeShoppingService::class)->syncForUser($order->user, $order);
         }
 
         $order->user?->notifySafely(new OrderUpdatedNotification($order->fresh(), 'payment_status_changed'));

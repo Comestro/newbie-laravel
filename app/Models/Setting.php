@@ -32,6 +32,9 @@ class Setting extends Model
             'membership_required_for',
             'earn_points_on_order',
             'points_per_100_rupees',
+            'shopping_levels_enabled',
+            'level_up_rewards_enabled',
+            'milestone_rewards_enabled',
         ])->pluck('value', 'key');
 
         $requiredFor = $all['membership_required_for'] ?? 'both';
@@ -44,6 +47,9 @@ class Setting extends Model
             'membership_required_for' => in_array($requiredFor, ['both', 'retailer'], true) ? $requiredFor : 'both',
             'earn_points_on_order' => filter_var($all['earn_points_on_order'] ?? '1', FILTER_VALIDATE_BOOLEAN),
             'points_per_100_rupees' => max(0, (int) ($all['points_per_100_rupees'] ?? 1)),
+            'shopping_levels_enabled' => filter_var($all['shopping_levels_enabled'] ?? '1', FILTER_VALIDATE_BOOLEAN),
+            'level_up_rewards_enabled' => filter_var($all['level_up_rewards_enabled'] ?? '1', FILTER_VALIDATE_BOOLEAN),
+            'milestone_rewards_enabled' => filter_var($all['milestone_rewards_enabled'] ?? '1', FILTER_VALIDATE_BOOLEAN),
         ];
     }
 

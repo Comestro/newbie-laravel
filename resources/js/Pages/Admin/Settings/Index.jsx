@@ -52,6 +52,9 @@ export default function Index({ settings, business = {}, delivery = {} }) {
         membership_required_for: settings.membership_required_for ?? 'both',
         earn_points_on_order: Boolean(settings.earn_points_on_order ?? true),
         points_per_100_rupees: settings.points_per_100_rupees ?? 1,
+        shopping_levels_enabled: Boolean(settings.shopping_levels_enabled ?? true),
+        level_up_rewards_enabled: Boolean(settings.level_up_rewards_enabled ?? true),
+        milestone_rewards_enabled: Boolean(settings.milestone_rewards_enabled ?? true),
     });
 
     const handleSubmit = (e) => {
@@ -418,6 +421,23 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                             </span>
                             <span className="text-[11px] text-slate-500">
                                 When enabled, customers earn {Number(data.points_per_100_rupees || 0)} point(s) for every ₹100 spent on an order.
+                            </span>
+                        </div>
+                    </label>
+
+                    <label className="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
+                        <input
+                            type="checkbox"
+                            checked={data.level_up_rewards_enabled}
+                            onChange={(e) => setData('level_up_rewards_enabled', e.target.checked)}
+                            className="mt-0.5 rounded accent-purple-600"
+                        />
+                        <div>
+                            <span className="text-xs font-bold text-slate-900 block">
+                                Award Loyalty Points on Shopping Level-Up
+                            </span>
+                            <span className="text-[11px] text-slate-500">
+                                When enabled, customers earn the configured bonus points when reaching a new shopping level (Bronze, Silver, Gold, etc.).
                             </span>
                         </div>
                     </label>

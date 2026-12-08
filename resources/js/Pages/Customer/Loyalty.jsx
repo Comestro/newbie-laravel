@@ -5,9 +5,9 @@ import toast from 'react-hot-toast';
 import CustomerLayout from '../../Layouts/CustomerLayout';
 import RetailerLayout from '../../Layouts/RetailerLayout';
 import { openRazorpayCheckout } from '../../utils/razorpay';
-import { ArrowDownLeft, ArrowUpRight, CheckCircle2, Clock, Coins, Crown, PlusCircle, ShieldAlert } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Award, CheckCircle2, Clock, Coins, Crown, PlusCircle, ShieldAlert } from 'lucide-react';
 
-export default function Loyalty({ config, transactions = [], pendingPoints = 0 }) {
+export default function Loyalty({ config, transactions = [], pendingPoints = 0, shoppingProgress = null }) {
     const { auth } = usePage().props;
     const user = auth?.user || {};
 
@@ -263,6 +263,76 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0 }
                         </div>
                     </form>
                 </div>
+                )}
+
+                {/* Lifetime Shopping Level & Milestones */}
+                {shoppingProgress && shoppingProgress.levels_enabled && (
+                    <div className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-6 shadow-xs space-y-5">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                                    <Award className="w-4 h-4 text-purple-600" />
+                                    <span>Shopping Level &amp; Rewards</span>
+                                </h2>
+                                <p className="text-xs text-slate-500 mt-0.5">
+                                    Lifetime Shopping:{' '}
+                                    <span className="font-bold text-slate-900">
+                                        ₹{Number(shoppingProgress.lifetime_spending || 0).toLocaleString()}
+                                    </span>
+                                    <span className="mx-2 text-slate-300">•</span>
+                                    Level-Up Rewards Earned:{' '}
+                                    <span className="font-bold text-emerald-700">
+                                        {Number(shoppingProgress.level_up_points_earned || 0).toLocaleString()} pts
+                                    </span>
+                                </p>
+                            </div>
+                            {shoppingProgress.current_level ? (
+                                <span
+                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-white shadow-xs"
+                                    style={{ backgroundColor: shoppingProgress.current_level.badge_color || '#7c3aed' }}
+                                >
+                                    <Crown className="w-3.5 h-3.5" />
+                                    <span>{shoppingProgress.current_level.name}</span>
+                                </span>
+                            ) : (
+                                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+                                    Starter
+                                </span>
+                            )}
+                        </div>
+
+                        {shoppingProgress.next_level ? (
+                            <div className="space-y-2">
+                                <div className="flex items-center justify-between text-xs">
+                                    <span className="text-slate-600 font-medium">
+                                        Next Level: <span className="font-bold text-slate-900">{shoppingProgress.next_level.name}</span>
+                                        {shoppingProgress.level_rewards_enabled
+                                            && shoppingProgress.next_level.reward_enabled
+                                            && Number(shoppingProgress.next_level.reward_points) > 0 && (
+                                                <span className="text-emerald-600 font-bold">
+                                                    {' '}(+{Number(shoppingProgress.next_level.reward_points).toLocaleString()} pts reward)
+                                                </span>
+                                            )}
+                                    </span>
+                                    <span className="font-bold text-purple-700">
+                                        ₹{Number(shoppingProgress.amount_to_next_level || 0).toLocaleString()} to go
+                                    </span>
+                                </div>
+                                <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                                    <div
+                                        className="h-full rounded-full bg-purple-600 transition-all duration-300"
+                                        style={{ width: `${shoppingProgress.progress_percent || 0}%` }}
+                                    />
+                                </div>
+                            </div>
+                        ) : (
+                            shoppingProgress.levels?.length > 0 && (
+                                <p className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+                                    You have reached the highest shopping level!
+                                </p>
+                            )
+                        )}
+                    </div>
                 )}
 
                 {/* Transaction History */}

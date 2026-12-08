@@ -23,5 +23,15 @@ class LoyaltyTransaction extends Model
     {
         return $this->belongsTo(Order::class);
     }
+
+    public function loyaltyLevel(): BelongsTo
+    {
+        return $this->belongsTo(LoyaltyLevel::class);
+    }
+
+    public function loyaltyMilestone(): BelongsTo
+    {
+        return $this->belongsTo(LoyaltyMilestone::class);
+    }
 }
 
