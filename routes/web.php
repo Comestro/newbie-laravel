@@ -252,8 +252,7 @@ Route::middleware(['auth', 'verified', EnsureUserIsRetailer::class])
 
 
 
-    Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class . ':staff'])
-        ->prefix('artisan')
+    Route::prefix('artisan')
         ->group(function () {
         $artisanCommands = [
             'migrate' => [
