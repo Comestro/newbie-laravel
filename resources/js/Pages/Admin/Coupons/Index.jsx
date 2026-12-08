@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import HeaderActionButton from '../../../Components/Portal/HeaderActionButton';
 import SearchBar from '../../../Components/SearchBar';
 import ConfirmModal from '../../../Components/ConfirmModal';
 import StatusToggle from '../../../Components/StatusToggle';
@@ -36,15 +37,7 @@ export default function Index({ coupons, filters = {} }) {
         <AdminLayout
             title="Coupons"
             subtitle="Create and manage discount promo codes for checkout"
-            action={
-                <Link
-                    href="/admin/coupons/create"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-lg shadow-xs transition"
-                >
-                    <Plus className="w-4 h-4" />
-                    <span>Add Coupon</span>
-                </Link>
-            }
+            action={<HeaderActionButton href="/admin/coupons/create" icon={Plus} label="Add Coupon" />}
         >
             <Head title="Coupons - Admin Console" />
 

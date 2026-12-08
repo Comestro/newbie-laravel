@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import HeaderActionButton from '../../../Components/Portal/HeaderActionButton';
 import SearchBar from '../../../Components/SearchBar';
 import ConfirmModal from '../../../Components/ConfirmModal';
 import StatusToggle from '../../../Components/StatusToggle';
@@ -47,15 +48,7 @@ export default function Index({ offers, filters = {} }) {
         <AdminLayout
             title="Offers"
             subtitle="Create automatic store, new-user, and category discounts"
-            action={
-                <Link
-                    href="/admin/offers/create"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-lg shadow-xs transition"
-                >
-                    <Plus className="w-4 h-4" />
-                    <span>Add Offer</span>
-                </Link>
-            }
+            action={<HeaderActionButton href="/admin/offers/create" icon={Plus} label="Add Offer" />}
         >
             <Head title="Offers - Admin Console" />
 

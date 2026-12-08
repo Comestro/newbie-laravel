@@ -1,6 +1,7 @@
 import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import RetailerLayout from '../../Layouts/RetailerLayout';
+import HeaderActionButton from '../../Components/Portal/HeaderActionButton';
 import CategoryPieChart from '../../Components/Portal/CategoryPieChart';
 import { getOrderStatusClass } from '../../utils/orderStatus';
 import {
@@ -87,15 +88,14 @@ export default function Dashboard({
         <RetailerLayout
             title={shopName ? `${shopName} — Dashboard` : 'Retailer Dashboard'}
             subtitle="Overview of your wholesale purchases, order trends, and quick ordering"
-            action={
-                <Link
+            action={(
+                <HeaderActionButton
                     href="/retailer/quick-order"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition"
-                >
-                    <Zap className="w-3.5 h-3.5" />
-                    <span>Quick Order</span>
-                </Link>
-            }
+                    icon={Zap}
+                    label="Quick Order"
+                    accent="emerald"
+                />
+            )}
         >
             <Head title="Retailer Dashboard - Newbie Service" />
 

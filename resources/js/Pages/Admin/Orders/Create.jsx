@@ -150,15 +150,6 @@ export default function Create({
         <AdminLayout
             title="Quick Bill & POS"
             subtitle="Fast counter billing, instant invoice & order creation"
-            action={
-                <Link
-                    href="/admin/orders"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition"
-                >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>Orders List</span>
-                </Link>
-            }
         >
             <Head title="POS Billing - Admin Console" />
 

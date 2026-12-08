@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import HeaderActionButton from '../../../Components/Portal/HeaderActionButton';
 import SearchBar from '../../../Components/SearchBar';
 import CategoryIcon from '../../../Components/CategoryIcon';
 import ConfirmModal from '../../../Components/ConfirmModal';
@@ -55,15 +56,7 @@ export default function Index({ categories, filters = {} }) {
         <AdminLayout
             title="Categories"
             subtitle="Manage product categories and active status"
-            action={
-                <Link
-                    href={route('admin.categories.create')}
-                    className="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs rounded-lg flex items-center gap-1.5 shadow-xs transition"
-                >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Add Category</span>
-                </Link>
-            }
+            action={<HeaderActionButton href={route('admin.categories.create')} icon={Plus} label="Add Category" />}
         >
             <Head title="Categories - Admin Console" />
 

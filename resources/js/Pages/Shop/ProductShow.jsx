@@ -164,7 +164,7 @@ export default function ProductShow({
                         </span>
 
                         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                            {seoMeta?.h1 || product.name}
+                            {product.name}
                         </h1>
 
                         <div className="mt-3 flex items-baseline gap-3">
@@ -190,13 +190,6 @@ export default function ProductShow({
                         <p className="text-xs text-slate-400 mt-0.5">
                             Inclusive of all taxes &bull; Delivery available in Purnea, Bihar
                         </p>
-                        {categoryLandingUrl && product.category?.name && (
-                            <p className="text-xs mt-1.5">
-                                <Link href={categoryLandingUrl} className="text-purple-600 hover:underline font-semibold">
-                                    Explore more {product.category.name} in Purnea &rarr;
-                                </Link>
-                            </p>
-                        )}
 
                         {product.description && (
                             <div className="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-600 leading-relaxed">

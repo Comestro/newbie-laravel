@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, usePage, router } from '@inertiajs/react';
 import SearchBar from './SearchBar';
 import NotificationBell from './NotificationBell';
+import LoyaltyCoinPill from './LoyaltyCoinPill';
 import { useWishlist } from '../Context/WishlistContext';
 import {
     ChevronDown,
@@ -134,6 +135,9 @@ export default function Navbar() {
                             size="md"
                             className="hidden md:block w-72 lg:w-80"
                         />
+
+                        {/* Loyalty Coins */}
+                        <LoyaltyCoinPill />
 
                         {/* Wishlist */}
                         <Link

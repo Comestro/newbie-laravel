@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import HeaderActionButton from '../../../Components/Portal/HeaderActionButton';
 import ConfirmModal from '../../../Components/ConfirmModal';
 import StatusToggle from '../../../Components/StatusToggle';
 import { resolveImageUrl } from '../../../utils/media';
@@ -40,15 +41,7 @@ export default function Index({ banners = [] }) {
         <AdminLayout
             title="Home Banners"
             subtitle="Upload and manage banner images shown on the public home page"
-            action={
-                <Link
-                    href={route('admin.banners.create')}
-                    className="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs rounded-lg flex items-center gap-1.5 shadow-xs transition"
-                >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Upload Banner</span>
-                </Link>
-            }
+            action={<HeaderActionButton href={route('admin.banners.create')} icon={Plus} label="Upload Banner" />}
         >
             <Head title="Banners - Admin Console" />
 

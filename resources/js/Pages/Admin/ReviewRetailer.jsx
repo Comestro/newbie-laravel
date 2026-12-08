@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../Layouts/AdminLayout';
+import HeaderActionButton from '../../Components/Portal/HeaderActionButton';
 import ConfirmModal from '../../Components/ConfirmModal';
 import SearchBar from '../../Components/SearchBar';
 import StatusToggle from '../../Components/StatusToggle';
@@ -59,15 +60,7 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
         <AdminLayout
             title="Retailer KYC Reviews"
             subtitle="Verify store credentials and identity documents"
-            action={
-                <Link
-                    href="/admin/review-retailer/create"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl transition shadow-xs"
-                >
-                    <Plus className="w-4 h-4" />
-                    <span>Add Retailer</span>
-                </Link>
-            }
+            action={<HeaderActionButton href="/admin/review-retailer/create" icon={Plus} label="Add Retailer" />}
         >
             <Head title="Retailer KYC - Admin Console" />
 

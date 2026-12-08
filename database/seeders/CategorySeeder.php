@@ -23,10 +23,10 @@ class CategorySeeder extends Seeder
         );
 
         $dairySubcategories = [
-            ['name' => 'Milk', 'slug' => 'milk', 'icon' => 'https://ik.imagekit.io/man96/products/seeded/medha-taaza.jpg'],
+            ['name' => 'Milk', 'slug' => 'milk', 'icon' => 'https://ik.imagekit.io/man96/products/seeded/medha-taaza-front_oqOE5MvXh.jpg'],
             ['name' => 'Curd / Dahi', 'slug' => 'curd-dahi', 'icon' => 'https://ik.imagekit.io/man96/products/seeded/medha-dahi-cup.jpg'],
-            ['name' => 'Paneer', 'slug' => 'paneer', 'icon' => 'https://ik.imagekit.io/man96/products/seeded/medha-range.jpg'],
-            ['name' => 'Lassi & Beverages', 'slug' => 'lassi-and-beverages', 'icon' => 'https://ik.imagekit.io/man96/products/seeded/medha-lassi.jpg'],
+            ['name' => 'Paneer', 'slug' => 'paneer', 'icon' => 'https://ik.imagekit.io/man96/products/seeded/medha-paneer-1kg_GeyjxZTnS.png'],
+            ['name' => 'Lassi & Beverages', 'slug' => 'lassi-and-beverages', 'icon' => 'https://ik.imagekit.io/man96/products/seeded/medha-lassi-front_KdRwme7g9.jpg'],
         ];
 
         foreach ($dairySubcategories as $sub) {

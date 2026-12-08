@@ -66,11 +66,6 @@ export default function Footer() {
                             Categories
                         </h3>
                         <ul className="space-y-2 text-xs text-slate-500">
-                            <li>
-                                <Link href="/" className="hover:text-purple-600 transition">
-                                    All Products
-                                </Link>
-                            </li>
                             {topCategories.map((cat) => {
                                 const slug = cat.slug || cat.name?.toLowerCase();
                                 const catHref = categoryLandingMap[slug] || `/?category=${encodeURIComponent(slug)}`;

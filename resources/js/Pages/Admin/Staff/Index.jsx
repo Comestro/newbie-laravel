@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import HeaderActionButton from '../../../Components/Portal/HeaderActionButton';
 import ConfirmModal from '../../../Components/ConfirmModal';
 import SearchBar from '../../../Components/SearchBar';
 import StatusToggle from '../../../Components/StatusToggle';
@@ -32,15 +33,7 @@ export default function Index({ staffMembers = [], availableModules = {}, filter
         <AdminLayout
             title="Staff Management"
             subtitle="Add staff members and control which admin modules each staff member can access"
-            action={
-                <Link
-                    href="/admin/staff/create"
-                    className="inline-flex items-center gap-1.5 bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs"
-                >
-                    <Plus className="w-4 h-4" />
-                    <span>Add Staff</span>
-                </Link>
-            }
+            action={<HeaderActionButton href="/admin/staff/create" icon={Plus} label="Add Staff" />}
         >
             <Head title="Staff Management - Admin Console" />
 

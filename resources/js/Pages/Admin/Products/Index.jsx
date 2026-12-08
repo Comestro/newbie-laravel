@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import HeaderActionButton from '../../../Components/Portal/HeaderActionButton';
 import SearchBar from '../../../Components/SearchBar';
 import StatusToggle from '../../../Components/StatusToggle';
 import ConfirmModal from '../../../Components/ConfirmModal';
@@ -135,15 +136,7 @@ export default function Index({ products, categories = [], filters = {} }) {
         <AdminLayout
             title="Products Catalog"
             subtitle="Manage product catalog, sizes, inventory stock, and pricing"
-            action={
-                <Link
-                    href={route('admin.products.create')}
-                    className="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs rounded-lg flex items-center gap-1.5 shadow-xs transition"
-                >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Add Product</span>
-                </Link>
-            }
+            action={<HeaderActionButton href={route('admin.products.create')} icon={Plus} label="Add Product" />}
         >
             <Head title="Products - Admin Console" />
 
