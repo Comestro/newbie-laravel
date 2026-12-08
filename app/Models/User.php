@@ -6,6 +6,7 @@ namespace App\Models;
 use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -46,6 +47,8 @@ class User extends Authenticatable
         'is_active',
         'is_member',
         'loyalty_points',
+        'current_loyalty_level_id',
+        'lifetime_eligible_spending',
         'membership_paid_at',
         'membership_expires_at',
         'profile_pic',
@@ -85,6 +88,7 @@ class User extends Authenticatable
             'is_active' => 'boolean',
             'is_member' => 'boolean',
             'loyalty_points' => 'integer',
+            'lifetime_eligible_spending' => 'decimal:2',
             'membership_paid_at' => 'datetime',
             'membership_expires_at' => 'datetime',
             'last_login_at' => 'datetime',
@@ -241,6 +245,21 @@ class User extends Authenticatable
     public function loyaltyTransactions(): HasMany
     {
         return $this->hasMany(LoyaltyTransaction::class);
+    }
+
+    public function currentLoyaltyLevel(): BelongsTo
+    {
+        return $this->belongsTo(LoyaltyLevel::class, 'current_loyalty_level_id');
+    }
+
+    public function loyaltyLevelHistories(): HasMany
+    {
+        return $this->hasMany(UserLoyaltyLevelHistory::class);
+    }
+
+    public function loyaltyMilestoneAchievements(): HasMany
+    {
+        return $this->hasMany(UserLoyaltyMilestone::class);
     }
 
     public function hasActiveMembership(): bool

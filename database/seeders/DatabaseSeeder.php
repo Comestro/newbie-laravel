@@ -53,6 +53,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call([
+            LoyaltyLevelSeeder::class,
             CategorySeeder::class,
             ProductSeeder::class,
             BannerSeeder::class,

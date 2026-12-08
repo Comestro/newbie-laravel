@@ -30,6 +30,9 @@ class AdminSettingsController extends Controller
             'membership_required_for' => 'nullable|in:both,retailer',
             'earn_points_on_order' => 'required|boolean',
             'points_per_100_rupees' => 'required|integer|min:0',
+            'shopping_levels_enabled' => 'nullable|boolean',
+            'level_up_rewards_enabled' => 'nullable|boolean',
+            'milestone_rewards_enabled' => 'nullable|boolean',
         ]);
 
         if (empty($validated['membership_required_for'])) {

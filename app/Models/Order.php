@@ -28,6 +28,7 @@ class Order extends Model
         'delivered_at' => 'datetime',
         'cancelled_at' => 'datetime',
         'total_amount' => 'decimal:2',
+        'refunded_amount' => 'decimal:2',
         'subtotal' => 'decimal:2',
         'discount' => 'decimal:2',
         'coupon_discount' => 'decimal:2',

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminBannerController;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminCouponController;
 use App\Http\Controllers\Admin\AdminCustomerController;
+use App\Http\Controllers\Admin\AdminCustomerLoyaltyController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminOfferController;
 use App\Http\Controllers\Admin\AdminOrderController;
@@ -165,6 +166,18 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
             Route::get('/customers/{user}', [AdminCustomerController::class, 'show'])->name('customers.show');
             Route::put('/customers/{user}', [AdminCustomerController::class, 'update'])->name('customers.update');
             Route::post('/customers/{user}/toggle-active', [AdminCustomerController::class, 'toggleActive'])->name('customers.toggle-active');
+
+            Route::get('/customer-loyalty', [AdminCustomerLoyaltyController::class, 'index'])->name('customer-loyalty');
+            Route::get('/customer-loyalty/customers/{user}', [AdminCustomerLoyaltyController::class, 'customerProgress'])->name('customer-loyalty.progress');
+            Route::post('/customer-loyalty/settings', [AdminCustomerLoyaltyController::class, 'updateSettings'])->name('customer-loyalty.settings');
+            Route::post('/customer-loyalty/levels', [AdminCustomerLoyaltyController::class, 'storeLevel'])->name('customer-loyalty.levels.store');
+            Route::put('/customer-loyalty/levels/{level}', [AdminCustomerLoyaltyController::class, 'updateLevel'])->name('customer-loyalty.levels.update');
+            Route::post('/customer-loyalty/levels/{level}/toggle', [AdminCustomerLoyaltyController::class, 'toggleLevel'])->name('customer-loyalty.levels.toggle');
+            Route::delete('/customer-loyalty/levels/{level}', [AdminCustomerLoyaltyController::class, 'destroyLevel'])->name('customer-loyalty.levels.destroy');
+            Route::post('/customer-loyalty/milestones', [AdminCustomerLoyaltyController::class, 'storeMilestone'])->name('customer-loyalty.milestones.store');
+            Route::put('/customer-loyalty/milestones/{milestone}', [AdminCustomerLoyaltyController::class, 'updateMilestone'])->name('customer-loyalty.milestones.update');
+            Route::post('/customer-loyalty/milestones/{milestone}/toggle', [AdminCustomerLoyaltyController::class, 'toggleMilestone'])->name('customer-loyalty.milestones.toggle');
+            Route::delete('/customer-loyalty/milestones/{milestone}', [AdminCustomerLoyaltyController::class, 'destroyMilestone'])->name('customer-loyalty.milestones.destroy');
         });
 
         Route::middleware(EnsureUserIsAdmin::class . ':coupons')->group(function () {

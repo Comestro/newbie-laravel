@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
 use App\Models\LoyaltyTransaction;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\LifetimeShoppingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +19,7 @@ use Inertia\Response;
 
 class LoyaltyController extends Controller
 {
-    public function index(): Response
+    public function index(LifetimeShoppingService $shoppingService): Response
     {
         $user = Auth::user();
 
@@ -25,6 +27,9 @@ class LoyaltyController extends Controller
             'config' => Setting::getLoyaltyConfig(),
             'transactions' => $user->loyaltyTransactions()->latest()->take(25)->get(),
             'pendingPoints' => (int) $user->loyaltyTransactions()->where('type', 'ORDER_EARN_PENDING')->sum('points'),
+            'shoppingProgress' => $user->role === UserRole::USER
+                ? $shoppingService->getUserProgress($user)
+                : null,
         ]);
     }
 

@@ -13,6 +13,7 @@ import {
     Image as ImageIcon,
     UserCog,
     Zap,
+    Award,
 } from 'lucide-react';
 import PanelSidebar from './Portal/PanelSidebar';
 
@@ -30,6 +31,7 @@ export default function AdminSidebar() {
         { label: 'Quick Order', href: '/admin/orders/create', icon: Zap, module: 'orders' },
         { label: 'Orders', href: '/admin/orders', icon: ShoppingBag, module: 'orders' },
         { label: 'Customers', href: '/admin/customers', icon: Users, module: 'customers' },
+        { label: 'Shopping Levels', href: '/admin/customer-loyalty', icon: Award, module: 'customers' },
         { label: 'Retailer', href: '/admin/review-retailer', icon: ShieldCheck, module: 'retailers' },
         { label: 'Coupons', href: '/admin/coupons', icon: Ticket, module: 'coupons' },
         { label: 'Offers', href: '/admin/offers', icon: Tag, module: 'offers' },

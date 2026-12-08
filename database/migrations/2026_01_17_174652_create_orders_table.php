@@ -13,10 +13,14 @@ return new class extends Migration {
             $table->foreignId('address_id')->nullable()->constrained()->nullOnDelete();
             $table->string('order_number')->unique();
             $table->decimal('total_amount', 10, 2);
+            $table->decimal('refunded_amount', 10, 2)->default(0);
             $table->decimal('subtotal', 10, 2);
             $table->decimal('discount', 10, 2)->default(0);
             $table->string('coupon_code')->nullable();
             $table->decimal('coupon_discount', 10, 2)->default(0);
+            $table->unsignedBigInteger('offer_id')->nullable()->index();
+            $table->string('offer_title')->nullable();
+            $table->decimal('offer_discount', 10, 2)->default(0);
             $table->integer('points_used')->default(0);
             $table->decimal('delivery_fee', 10, 2)->default(0);
             $table->string('status')->default('PENDING');

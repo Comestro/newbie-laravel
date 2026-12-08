@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
+            $table->string('google_id')->nullable()->unique();
             $table->string('phone')->nullable();
             $table->string('mobile')->nullable();
             $table->timestamp('email_verified_at')->nullable();
@@ -23,10 +24,14 @@ return new class extends Migration
             $table->text('two_factor_recovery_codes')->nullable();
             $table->timestamp('two_factor_confirmed_at')->nullable();
             $table->string('role')->default('USER');
+            $table->json('staff_permissions')->nullable();
             $table->boolean('is_active')->default(true);
             $table->boolean('is_member')->default(false);
             $table->integer('loyalty_points')->default(0);
+            $table->unsignedBigInteger('current_loyalty_level_id')->nullable()->index();
+            $table->decimal('lifetime_eligible_spending', 12, 2)->default(0);
             $table->timestamp('membership_paid_at')->nullable();
+            $table->timestamp('membership_expires_at')->nullable();
             $table->string('profile_pic')->nullable();
             $table->timestamp('last_login_at')->nullable();
             $table->rememberToken();
