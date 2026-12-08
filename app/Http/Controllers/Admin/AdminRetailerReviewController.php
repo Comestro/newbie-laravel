@@ -141,7 +141,7 @@ class AdminRetailerReviewController extends Controller
         $profile = RetailerProfile::where('user_id', $user->id)->first();
         RetailerProfile::where('user_id', $user->id)->update([
             'status' => 'REJECTED',
-            'rejection_reason' => $reason,
+            'rejection_reason' => ucfirst(trim((string) $reason)),
         ]);
 
         $this->sendKycStatusMail($user, 'REJECTED', $profile?->shop_name, $reason);

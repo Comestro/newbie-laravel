@@ -307,7 +307,7 @@ class CustomerPortalController extends Controller
             'city' => 'required|string|max:100',
             'state' => 'required|string|max:100',
             'pincode' => 'required|string|size:6',
-            'gst_number' => 'required|string|max:20',
+            'gst_number' => 'nullable|string|max:20',
             'shop_image' => ($existingProfile?->shop_image ? 'nullable' : 'required') . '|image|max:4096',
             'avatar' => 'nullable|image|max:2048',
             'aadhaar_card' => 'required|string|size:12',

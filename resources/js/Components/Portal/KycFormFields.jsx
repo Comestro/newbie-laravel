@@ -20,7 +20,7 @@ export default function KycFormFields({
     aadhaarFrontPreview = null,
     aadhaarBackPreview = null,
     onFileChange,
-    requireGst = true,
+    requireGst = false,
     requireShopImage = true,
     requireAadhaar = true,
     requireAadhaarDocs = true,
@@ -79,7 +79,7 @@ export default function KycFormFields({
 
                     <div>
                         <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            GST Number (GSTIN) {requireGst ? <span className="text-rose-500">*</span> : <span className="text-slate-400 font-normal">(Optional)</span>}
+                            GST Number (GSTIN) {requireGst && <span className="text-rose-500">*</span>}
                         </label>
                         <div className="relative">
                             <input
@@ -168,7 +168,7 @@ export default function KycFormFields({
                             showPhone={false}
                             line1Label="Shop / Building / Street Address"
                             line1Placeholder="Shop / Plot No., Market / Building Name, Street"
-                            line2Placeholder="Area, Landmark, Sector (Optional)"
+                            line2Placeholder="Area, Landmark, Sector"
                         />
                     </div>
                     {showAddressCopyNote && (
@@ -183,7 +183,7 @@ export default function KycFormFields({
                 {/* Shop Front Photo Upload */}
                 <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Shop Front / Storefront Image {requireShopImage ? <span className="text-rose-500">*</span> : <span className="text-slate-400 font-normal">(Optional)</span>}
+                        Shop Front / Storefront Image {requireShopImage && <span className="text-rose-500">*</span>}
                     </label>
                     <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl border-2 border-dashed border-slate-200 hover:border-purple-300 bg-slate-50/50 transition">
                         {shopImagePreview ? (
@@ -235,7 +235,7 @@ export default function KycFormFields({
 
                 <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Aadhaar Card Number (12 Digits) {requireAadhaar ? <span className="text-rose-500">*</span> : <span className="text-slate-400 font-normal">(Optional)</span>}
+                        Aadhaar Card Number (12 Digits) {requireAadhaar && <span className="text-rose-500">*</span>}
                     </label>
                     <div className="relative">
                         <input
@@ -254,7 +254,7 @@ export default function KycFormFields({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            Aadhaar Card Front Photo {requireAadhaarDocs ? <span className="text-rose-500">*</span> : <span className="text-slate-400 font-normal">(Optional)</span>}
+                            Aadhaar Card Front Photo {requireAadhaarDocs && <span className="text-rose-500">*</span>}
                         </label>
                         <div className="border-2 border-dashed border-slate-200 hover:border-purple-400 rounded-xl p-3.5 flex flex-col items-center justify-center gap-2 bg-slate-50/50 hover:bg-purple-50/20 transition">
                             {aadhaarFrontPreview ? (
@@ -288,7 +288,7 @@ export default function KycFormFields({
 
                     <div>
                         <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            Aadhaar Card Back Photo {requireAadhaarDocs ? <span className="text-rose-500">*</span> : <span className="text-slate-400 font-normal">(Optional)</span>}
+                            Aadhaar Card Back Photo {requireAadhaarDocs && <span className="text-rose-500">*</span>}
                         </label>
                         <div className="border-2 border-dashed border-slate-200 hover:border-purple-400 rounded-xl p-3.5 flex flex-col items-center justify-center gap-2 bg-slate-50/50 hover:bg-purple-50/20 transition">
                             {aadhaarBackPreview ? (

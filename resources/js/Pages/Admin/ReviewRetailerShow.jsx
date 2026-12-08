@@ -468,7 +468,7 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                                 <ShieldAlert className="w-4 h-4 text-rose-600" />
                                 Rejection Reason
                             </p>
-                            <p>{applicant.rejection_reason}</p>
+                            <p className="first-letter:uppercase">{applicant.rejection_reason}</p>
                         </div>
                     )}
 

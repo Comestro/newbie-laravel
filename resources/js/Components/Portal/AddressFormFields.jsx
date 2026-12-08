@@ -103,7 +103,7 @@ export default function AddressFormFields({
 
             <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Address Line 2 <span className="text-slate-400 font-normal">(Optional)</span>
+                    Address Line 2
                 </label>
                 <input
                     type="text"

@@ -105,9 +105,7 @@ export default function KycManager({ user, isRetailer = false }) {
             onSuccess: () => {
                 setIsEditing(false);
             },
-            onError: (errs) => {
-                const firstError = Object.values(errs || {})[0];
-                toast.error(firstError || 'Please check all required KYC fields.');
+            onError: () => {
                 formCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             },
         });
@@ -168,7 +166,7 @@ export default function KycManager({ user, isRetailer = false }) {
                             <h3 className="font-bold text-sm text-rose-900">KYC Verification Rejected</h3>
                             <div className="mt-2 p-3 bg-white/80 rounded-xl border border-rose-200 text-xs text-rose-900">
                                 <strong className="font-semibold block text-[11px] uppercase tracking-wider text-rose-600 mb-0.5">Reason for rejection:</strong>
-                                <span>{user?.kyc_reject_reason || 'Please provide clear, legible documents and a valid shop address.'}</span>
+                                <span className="block first-letter:uppercase">{user?.kyc_reject_reason || 'Please provide clear, legible documents and a valid shop address.'}</span>
                             </div>
                             <p className="text-xs text-rose-700 mt-2">
                                 Please correct the highlighted issues below and resubmit your application.
@@ -341,17 +339,6 @@ export default function KycManager({ user, isRetailer = false }) {
                             aadhaarBackPreview={aadhaarBackPreview}
                             onFileChange={handleFileChange}
                         />
-
-                        {Object.keys(errors).length > 0 && (
-                            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 space-y-1">
-                                <p className="font-semibold">Please fix the following before submitting:</p>
-                                <ul className="list-disc pl-4 space-y-0.5">
-                                    {Object.values(errors).map((err, idx) => (
-                                        <li key={idx}>{err}</li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
 
                         {/* Submit Actions */}
                         <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">

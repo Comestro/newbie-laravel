@@ -355,7 +355,7 @@ class RetailerKycOrderTest extends TestCase
             // address and gst_number omitted
         ]);
 
-        $response->assertSessionHasErrors(['line1', 'city', 'state', 'pincode', 'gst_number']);
+        $response->assertSessionHasErrors(['line1', 'city', 'state', 'pincode']);
     }
 
     public function test_submitting_retailer_kyc_successfully_saves_all_fields_and_syncs_address(): void
@@ -447,7 +447,7 @@ class RetailerKycOrderTest extends TestCase
         $this->assertEquals('302005', $address->pincode);
     }
 
-    public function test_submitting_retailer_kyc_requires_gst_number(): void
+    public function test_submitting_retailer_kyc_allows_optional_gst_number(): void
     {
         $customer = User::create([
             'name' => 'KYC Applicant',
@@ -458,14 +458,20 @@ class RetailerKycOrderTest extends TestCase
 
         $response = $this->actingAs($customer)->post('/apply-to-retailer', [
             'shop_name' => 'Demo Shop',
+            'phone' => '9876543210',
             'line1' => 'Street 1',
             'city' => 'Jaipur',
             'state' => 'Rajasthan',
             'pincode' => '302001',
             'aadhaar_card' => '123456789012',
+            'shop_image' => \Illuminate\Http\UploadedFile::fake()->image('shop.jpg'),
+            'aadhaar_front' => \Illuminate\Http\UploadedFile::fake()->image('front.jpg'),
+            'aadhaar_back' => \Illuminate\Http\UploadedFile::fake()->image('back.jpg'),
             // gst_number omitted
         ]);
 
-        $response->assertSessionHasErrors('gst_number');
+        $response->assertRedirect();
+        $response->assertSessionHasNoErrors();
+        $this->assertNull($customer->fresh()->retailerProfile->gst_number);
     }
 }
