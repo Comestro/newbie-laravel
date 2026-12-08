@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import GuestLayout from '../../Layouts/GuestLayout';
+import GoogleSignInButton from '../../Components/Auth/GoogleSignInButton';
 import { Eye, EyeOff, User, Mail, Lock, UserPlus, Store, ShoppingBag } from 'lucide-react';
 
 export default function Register() {
@@ -176,6 +177,8 @@ export default function Register() {
                     <UserPlus className="w-4 h-4" />
                     <span>Create Free Account</span>
                 </button>
+
+                <GoogleSignInButton label="Sign up with Google" />
 
                 <p className="text-center text-xs text-slate-500 pt-3">
                     Already registered?{' '}

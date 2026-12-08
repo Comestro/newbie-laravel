@@ -61,6 +61,25 @@ class AdminCustomerController extends Controller
         ]);
     }
 
+    public function update(Request $request, User $user): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
+            'phone' => ['nullable', 'string', 'max:20'],
+        ]);
+
+        $user->update([
+            'name' => $validated['name'],
+            'email' => strtolower(trim($validated['email'])),
+            'phone' => $validated['phone'] !== null && trim($validated['phone']) !== ''
+                ? trim($validated['phone'])
+                : null,
+        ]);
+
+        return back()->with('success', 'Customer profile updated successfully.');
+    }
+
     public function toggleActive(User $user): RedirectResponse
     {
         $user->update(['is_active' => !$user->is_active]);

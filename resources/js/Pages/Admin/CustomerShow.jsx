@@ -1,13 +1,44 @@
-import React from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import React, { useState } from 'react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import UserOrderHistory from '../../Components/Admin/UserOrderHistory';
 import UserLoyaltyMembershipCard from '../../Components/Admin/UserLoyaltyMembershipCard';
-import { ArrowLeft, Coins, Crown, Mail, MapPin, Phone, User } from 'lucide-react';
+import { ArrowLeft, Check, Coins, Crown, Mail, MapPin, Pencil, Phone, User, X } from 'lucide-react';
 
 export default function CustomerShow({ customer, orders = [], loyaltyTransactions = [] }) {
+    const [editing, setEditing] = useState(false);
+    const { data, setData, put, processing, errors, reset, clearErrors } = useForm({
+        name: customer.name || '',
+        email: customer.email || '',
+        phone: customer.phone || '',
+    });
+
     const toggleActive = () => {
         router.post(route('admin.customers.toggle-active', customer.id), {}, { preserveScroll: true });
+    };
+
+    const startEditing = () => {
+        setData({
+            name: customer.name || '',
+            email: customer.email || '',
+            phone: customer.phone || '',
+        });
+        clearErrors();
+        setEditing(true);
+    };
+
+    const cancelEditing = () => {
+        reset();
+        clearErrors();
+        setEditing(false);
+    };
+
+    const handleUpdate = (e) => {
+        e.preventDefault();
+        put(route('admin.customers.update', customer.id), {
+            preserveScroll: true,
+            onSuccess: () => setEditing(false),
+        });
     };
 
     return (
@@ -36,6 +67,16 @@ export default function CustomerShow({ customer, orders = [], loyaltyTransaction
                                 <span>Customer Information</span>
                             </h2>
                             <div className="flex items-center gap-2">
+                                {!editing && (
+                                    <button
+                                        type="button"
+                                        onClick={startEditing}
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg text-purple-600 bg-purple-50 hover:bg-purple-100 transition cursor-pointer"
+                                    >
+                                        <Pencil className="w-3 h-3" />
+                                        <span>Edit</span>
+                                    </button>
+                                )}
                                 <span
                                     className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                                         customer.is_active
@@ -59,44 +100,112 @@ export default function CustomerShow({ customer, orders = [], loyaltyTransaction
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                            <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                                    <User className="w-3 h-3" /> Full Name
-                                </span>
-                                <p className="font-bold text-slate-900 mt-1">{customer.name}</p>
-                            </div>
+                        {editing ? (
+                            <form onSubmit={handleUpdate} className="space-y-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                                    <div>
+                                        <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                                            Full Name
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={data.name}
+                                            onChange={(e) => setData('name', e.target.value)}
+                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+                                            required
+                                        />
+                                        {errors.name && <p className="text-[11px] text-rose-600 mt-1">{errors.name}</p>}
+                                    </div>
 
-                            <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                                    <Mail className="w-3 h-3" /> Email Address
-                                </span>
-                                <p className="font-semibold text-slate-800 mt-1">{customer.email}</p>
-                            </div>
+                                    <div>
+                                        <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                                            Email Address
+                                        </label>
+                                        <input
+                                            type="email"
+                                            value={data.email}
+                                            onChange={(e) => setData('email', e.target.value)}
+                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+                                            required
+                                        />
+                                        {errors.email && <p className="text-[11px] text-rose-600 mt-1">{errors.email}</p>}
+                                    </div>
 
-                            <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                                    <Phone className="w-3 h-3" /> Phone Number
-                                </span>
-                                <p className="font-semibold text-slate-800 font-mono mt-1">{customer.phone || 'Not provided'}</p>
-                            </div>
-
-                            <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100 flex items-center justify-between">
-                                <div>
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                                        <Coins className="w-3 h-3" /> Loyalty &amp; Membership
-                                    </span>
-                                    <p className="font-bold text-purple-700 mt-1">
-                                        {Number(customer.loyalty_points || 0).toLocaleString()} pts
-                                    </p>
+                                    <div>
+                                        <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                                            Phone Number
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={data.phone}
+                                            onChange={(e) => setData('phone', e.target.value)}
+                                            placeholder="Enter phone number"
+                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 font-mono focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+                                        />
+                                        {errors.phone && <p className="text-[11px] text-rose-600 mt-1">{errors.phone}</p>}
+                                    </div>
                                 </div>
-                                {customer.is_member && (
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">
-                                        <Crown className="w-3 h-3" /> Member
+
+                                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                                    <button
+                                        type="button"
+                                        onClick={cancelEditing}
+                                        disabled={processing}
+                                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+                                    >
+                                        <X className="w-3.5 h-3.5" />
+                                        <span>Cancel</span>
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        disabled={processing}
+                                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-xs transition cursor-pointer disabled:opacity-50"
+                                    >
+                                        <Check className="w-3.5 h-3.5" />
+                                        <span>{processing ? 'Saving...' : 'Save Changes'}</span>
+                                    </button>
+                                </div>
+                            </form>
+                        ) : (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                                <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                                        <User className="w-3 h-3" /> Full Name
                                     </span>
-                                )}
+                                    <p className="font-bold text-slate-900 mt-1">{customer.name}</p>
+                                </div>
+
+                                <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                                        <Mail className="w-3 h-3" /> Email Address
+                                    </span>
+                                    <p className="font-semibold text-slate-800 mt-1">{customer.email}</p>
+                                </div>
+
+                                <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                                        <Phone className="w-3 h-3" /> Phone Number
+                                    </span>
+                                    <p className="font-semibold text-slate-800 font-mono mt-1">{customer.phone || 'Not provided'}</p>
+                                </div>
+
+                                <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100 flex items-center justify-between">
+                                    <div>
+                                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                                            <Coins className="w-3 h-3" /> Loyalty &amp; Membership
+                                        </span>
+                                        <p className="font-bold text-purple-700 mt-1">
+                                            {Number(customer.loyalty_points || 0).toLocaleString()} pts
+                                        </p>
+                                    </div>
+                                    {customer.is_member && (
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">
+                                            <Crown className="w-3 h-3" /> Member
+                                        </span>
+                                    )}
+                                </div>
                             </div>
-                        </div>
+                        )}
                     </div>
 
                     {/* Saved Addresses */}

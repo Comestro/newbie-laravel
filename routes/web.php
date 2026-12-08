@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\AdminRetailerReviewController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminStaffController;
 use App\Http\Controllers\Auth\ForgotPasswordOtpController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\LoyaltyController;
@@ -55,6 +56,9 @@ Route::middleware('guest')->group(function () {
         ->name('password.otp.verify');
     Route::post('/forgot-password/reset', [ForgotPasswordOtpController::class, 'resetPassword'])
         ->name('password.otp.reset');
+
+    Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 });
 Route::get('/search/suggestions', [ShopController::class, 'liveSearch'])->name('search.suggestions');
 Route::get('/product/{product:slug}', [ShopController::class, 'show'])->name('product.show');
@@ -159,6 +163,7 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
         Route::middleware(EnsureUserIsAdmin::class . ':customers')->group(function () {
             Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers');
             Route::get('/customers/{user}', [AdminCustomerController::class, 'show'])->name('customers.show');
+            Route::put('/customers/{user}', [AdminCustomerController::class, 'update'])->name('customers.update');
             Route::post('/customers/{user}/toggle-active', [AdminCustomerController::class, 'toggleActive'])->name('customers.toggle-active');
         });
 
