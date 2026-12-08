@@ -1,10 +1,32 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { usePage } from '@inertiajs/react';
 import { useCart } from '../Context/CartContext';
 
 export default function WhatsAppFloat() {
     const { businessConfig = {} } = usePage().props;
     const { isCartOpen } = useCart();
+    const [isBottomNavVisible, setIsBottomNavVisible] = useState(true);
+    const lastScrollY = useRef(0);
+
+    useEffect(() => {
+        const handleScroll = () => {
+            const currentY = window.scrollY || 0;
+            if (currentY <= 20) {
+                setIsBottomNavVisible(true);
+                lastScrollY.current = currentY;
+                return;
+            }
+
+            const delta = currentY - lastScrollY.current;
+            if (Math.abs(delta) < 8) return;
+
+            setIsBottomNavVisible(delta < 0);
+            lastScrollY.current = currentY;
+        };
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
 
     if (isCartOpen) {
         return null;
@@ -28,7 +50,9 @@ export default function WhatsAppFloat() {
             rel="noopener noreferrer"
             aria-label="Chat with us on WhatsApp"
             title="Chat on WhatsApp"
-            className="fixed right-4 bottom-20 md:right-6 md:bottom-6 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-[#25D366] to-[#1ebe57] text-white ring-2 ring-white/90 flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95"
+            className={`fixed right-4 md:right-6 md:bottom-6 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-[#25D366] to-[#1ebe57] text-white ring-2 ring-white/90 flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 ${
+                isBottomNavVisible ? 'bottom-20' : 'bottom-4'
+            }`}
         >
             <svg
                 viewBox="0 0 24 24"

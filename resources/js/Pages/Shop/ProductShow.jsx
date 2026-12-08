@@ -5,7 +5,7 @@ import ProductCard from '../../Components/ProductCard';
 import DirectQtyInput from '../../Components/DirectQtyInput';
 import { useCart } from '../../Context/CartContext';
 import { useWishlist } from '../../Context/WishlistContext';
-import { ArrowRight, CheckCircle2, Clock, Heart } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, Clock, Heart, Share2 } from 'lucide-react';
 import { optimizeImageUrl } from '../../utils/media';
 
 export default function ProductShow({
@@ -37,6 +37,33 @@ export default function ProductShow({
 
     const [activeImageIndex, setActiveImageIndex] = useState(0);
     const [showAllDetails, setShowAllDetails] = useState(false);
+    const [copiedShare, setCopiedShare] = useState(false);
+
+    const handleShare = async () => {
+        const shareUrl = window.location.href;
+        const shareData = {
+            title: product.name,
+            text: `Check out ${product.name} on Newbie Service`,
+            url: shareUrl,
+        };
+
+        if (navigator.share) {
+            try {
+                await navigator.share(shareData);
+                return;
+            } catch (err) {
+                if (err?.name === 'AbortError') return;
+            }
+        }
+
+        try {
+            await navigator.clipboard.writeText(shareUrl);
+            setCopiedShare(true);
+            setTimeout(() => setCopiedShare(false), 2000);
+        } catch {
+            // Ignore clipboard errors in restricted contexts
+        }
+    };
 
     const handleSelectVariant = (id) => {
         setSelectedVariantId(id);
@@ -139,21 +166,38 @@ export default function ProductShow({
                                 </span>
                             </div>
 
-                            <button
-                                type="button"
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    toggleWishlist(product.id, selectedVariantId);
-                                }}
-                                className={`absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded-full border flex items-center justify-center transition shadow-xs cursor-pointer ${
-                                    isWishlisted
-                                        ? 'bg-rose-50 border-rose-200 text-rose-500 hover:bg-rose-100'
-                                        : 'bg-white/95 border-slate-100 text-slate-400 hover:text-rose-500 hover:border-slate-200'
-                                }`}
-                                title={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-                            >
-                                <Heart className={`w-4 h-4 transition-colors ${isWishlisted ? 'fill-rose-500 text-rose-500' : ''}`} />
-                            </button>
+                            <div className="absolute top-3.5 right-3.5 z-10 flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={handleShare}
+                                    className={`w-9 h-9 rounded-full border flex items-center justify-center transition shadow-xs cursor-pointer ${
+                                        copiedShare
+                                            ? 'bg-emerald-50 border-emerald-200 text-emerald-600'
+                                            : 'bg-white/95 border-slate-100 text-slate-400 hover:text-purple-600 hover:border-slate-200'
+                                    }`}
+                                    title={copiedShare ? 'Link copied!' : 'Share product'}
+                                    aria-label={copiedShare ? 'Link copied' : 'Share product'}
+                                >
+                                    {copiedShare ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        toggleWishlist(product.id, selectedVariantId);
+                                    }}
+                                    className={`w-9 h-9 rounded-full border flex items-center justify-center transition shadow-xs cursor-pointer ${
+                                        isWishlisted
+                                            ? 'bg-rose-50 border-rose-200 text-rose-500 hover:bg-rose-100'
+                                            : 'bg-white/95 border-slate-100 text-slate-400 hover:text-rose-500 hover:border-slate-200'
+                                    }`}
+                                    title={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+                                    aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+                                >
+                                    <Heart className={`w-4 h-4 transition-colors ${isWishlisted ? 'fill-rose-500 text-rose-500' : ''}`} />
+                                </button>
+                            </div>
                         </div>
                     </div>
 
