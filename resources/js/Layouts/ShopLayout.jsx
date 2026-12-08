@@ -5,6 +5,7 @@ import Footer from '../Components/Footer';
 import CartDrawer from '../Components/CartDrawer';
 import BottomCartButton from '../Components/BottomCartButton';
 import MobileBottomNav from '../Components/MobileBottomNav';
+import WhatsAppFloat from '../Components/WhatsAppFloat';
 import FlashMessages from '../Components/FlashMessages';
 
 export default function ShopLayout({ children }) {
@@ -19,6 +20,7 @@ export default function ShopLayout({ children }) {
                     {children}
                 </main>
                 <Footer />
+                <WhatsAppFloat />
                 <MobileBottomNav />
             </div>
         </CartProvider>
