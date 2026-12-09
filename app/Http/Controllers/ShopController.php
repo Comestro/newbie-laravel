@@ -25,7 +25,7 @@ class ShopController extends Controller
     {
         $selectedCategory = $request->query('category');
         $search = $request->query('search');
-        $sort = $request->query('sort', 'newest');
+        $sort = $request->query('sort', 'default');
 
         $query = $this->activeVariantSearchQuery($search, $selectedCategory)
             ->with(['product.category']);
@@ -41,8 +41,11 @@ class ShopController extends Controller
                 $query->orderByDesc('is_default')->latest();
                 break;
             case 'newest':
+                $query->latest()->orderByDesc('id');
+                break;
+            case 'default':
             default:
-                $query->latest();
+                $query->orderBy('id', 'asc');
                 break;
         }
 
