@@ -21,7 +21,7 @@ class LifetimeShoppingService
     public function isOrderEligible(Order $order, ?User $owner = null): bool
     {
         $user = $owner ?: $order->user;
-        if (!$user || $user->role !== UserRole::USER) {
+        if (!$user || !in_array($user->role, [UserRole::USER, UserRole::RETAILER], true)) {
             return false;
         }
 
@@ -56,7 +56,7 @@ class LifetimeShoppingService
 
     public function calculateLifetimeSpending(User $user): float
     {
-        if ($user->role !== UserRole::USER) {
+        if (!in_array($user->role, [UserRole::USER, UserRole::RETAILER], true)) {
             return 0.0;
         }
 
@@ -95,7 +95,7 @@ class LifetimeShoppingService
             /** @var User $lockedUser */
             $lockedUser = User::where('id', $user->id)->lockForUpdate()->firstOrFail();
 
-            if ($lockedUser->role !== UserRole::USER) {
+            if (!in_array($lockedUser->role, [UserRole::USER, UserRole::RETAILER], true)) {
                 return [
                     'lifetime_spending' => 0.0,
                     'current_level' => null,
@@ -302,8 +302,7 @@ class LifetimeShoppingService
         $activeLevels = LoyaltyLevel::active()->ordered()->get();
 
         User::query()
-            ->where('role', UserRole::USER->value)
-            ->whereDoesntHave('retailerProfile')
+            ->whereIn('role', [UserRole::USER->value, UserRole::RETAILER->value])
             ->select(['id', 'lifetime_eligible_spending', 'current_loyalty_level_id'])
             ->chunkById(200, function ($users) use ($activeLevels) {
                 foreach ($users as $customer) {

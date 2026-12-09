@@ -27,7 +27,7 @@ class LoyaltyController extends Controller
             'config' => Setting::getLoyaltyConfig(),
             'transactions' => $user->loyaltyTransactions()->latest()->take(25)->get(),
             'pendingPoints' => (int) $user->loyaltyTransactions()->where('type', 'ORDER_EARN_PENDING')->sum('points'),
-            'shoppingProgress' => $user->role === UserRole::USER
+            'shoppingProgress' => in_array($user->role, [UserRole::USER, UserRole::RETAILER], true)
                 ? $shoppingService->getUserProgress($user)
                 : null,
         ]);

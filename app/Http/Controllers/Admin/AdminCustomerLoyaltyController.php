@@ -29,8 +29,7 @@ class AdminCustomerLoyaltyController extends Controller
             ->last();
 
         $customerQuery = User::query()
-            ->where('role', UserRole::USER->value)
-            ->whereDoesntHave('retailerProfile');
+            ->whereIn('role', [UserRole::USER->value, UserRole::RETAILER->value]);
 
         $totalCustomers = (clone $customerQuery)->count();
         $totalLifetimeShopping = (float) (clone $customerQuery)->sum('lifetime_eligible_spending');
@@ -102,7 +101,7 @@ class AdminCustomerLoyaltyController extends Controller
 
     public function customerProgress(User $user, LifetimeShoppingService $service): Response
     {
-        abort_if($user->role !== UserRole::USER || $user->retailerProfile()->exists(), 404);
+        abort_if(!in_array($user->role, [UserRole::USER, UserRole::RETAILER], true), 404);
 
         $progress = $service->getUserProgress($user);
         $transactions = $user->loyaltyTransactions()
