@@ -69,7 +69,14 @@ class LifetimeShoppingLevelTest extends TestCase
     {
         $service = app(LifetimeShoppingService::class);
         $customer = $this->createCustomer();
-        $retailer = User::where('email', 'retailer@newbie.com')->firstOrFail();
+        $retailer = User::create([
+            'name' => 'Test Retailer',
+            'email' => 'test-retailer@example.com',
+            'password' => bcrypt('password'),
+            'role' => UserRole::RETAILER,
+            'loyalty_points' => 0,
+            'is_active' => true,
+        ]);
 
         // Eligible delivered COD (points redeemed does NOT reduce merchandise total; delivery_fee excluded)
         $this->createOrderFor($customer, [
@@ -101,7 +108,7 @@ class LifetimeShoppingLevelTest extends TestCase
         $this->createOrderFor($customer, ['subtotal' => 900, 'status' => OrderStatus::DELIVERED, 'payment_status' => PaymentStatus::FAILED, 'payment_method' => PaymentMethod::ONLINE]);
         $this->createOrderFor($customer, ['subtotal' => 900, 'status' => OrderStatus::DELIVERED, 'payment_status' => PaymentStatus::REFUNDED, 'payment_method' => PaymentMethod::ONLINE]);
 
-        // Retailer order must not count
+        // Retailer delivered paid order also counts towards retailer's own lifetime shopping
         $this->createOrderFor($retailer, [
             'subtotal' => 5000,
             'total_amount' => 5000,
@@ -111,7 +118,7 @@ class LifetimeShoppingLevelTest extends TestCase
 
         // (2500 - 200 - 100) + 1000 = 3200
         $this->assertSame(3200.0, $service->calculateLifetimeSpending($customer));
-        $this->assertSame(0.0, $service->calculateLifetimeSpending($retailer));
+        $this->assertSame(5000.0, $service->calculateLifetimeSpending($retailer));
     }
 
     public function test_multiple_level_skips_and_milestone_rewards_on_delivery_and_duplicate_idempotency(): void
@@ -359,9 +366,23 @@ class LifetimeShoppingLevelTest extends TestCase
             'reward_points' => -5,
         ])->assertSessionHasErrors(['name', 'minimum_lifetime_spending', 'reward_points']);
 
-        // Non-customer (retailer) cannot be opened on customerProgress
-        $retailer = User::where('email', 'retailer@newbie.com')->firstOrFail();
-        $this->actingAs($this->admin)->get("/admin/customer-loyalty/customers/{$retailer->id}")->assertStatus(404);
+        // Retailer can also view shoppingProgress on /loyalty and admin can view retailer progress; admin user returns 404
+        $retailer = User::create([
+            'name' => 'Retailer Progress',
+            'email' => 'retailer-progress@example.com',
+            'password' => bcrypt('password'),
+            'role' => UserRole::RETAILER,
+            'loyalty_points' => 0,
+            'is_active' => true,
+        ]);
+        $this->actingAs($retailer)
+            ->get('/loyalty')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('shoppingProgress.current_level.id', $bronze->id)
+            );
+        $this->actingAs($this->admin)->get("/admin/customer-loyalty/customers/{$retailer->id}")->assertOk();
+        $this->actingAs($this->admin)->get("/admin/customer-loyalty/customers/{$this->admin->id}")->assertStatus(404);
     }
 
     public function test_zero_order_individual_reward_off_duplicate_refund_full_refund_toggle_disable_and_highest_level_dashboard(): void
