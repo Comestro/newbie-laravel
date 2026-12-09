@@ -25,7 +25,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
         store_phone: business.store_phone || '+91 9973386688',
         store_gstin: business.store_gstin ?? '',
         store_pan: business.store_pan ?? '',
-        store_address: business.store_address || 'Shop No 11, Station Road Khushkibagh, Purnea',
+        store_address: business.store_address || 'Sipahi Tola, Madhubani Road, Purnea',
     });
 
     const handleBusinessSubmit = (e) => {

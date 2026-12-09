@@ -119,13 +119,13 @@ class ProductSeeder extends Seeder
                 'details' => [
                     ['key' => 'Ingredients', 'value' => 'Milk Solids and Water'],
                     ['key' => 'Composition', 'value' => "Fat: 4.5% (min)\nSNF: 8.5% (min)"],
-                    ['key' => 'Availability In Packages', 'value' => '500ml'],
+                    ['key' => 'Availability In Packages', 'value' => '200ml, 500ml, 1000ml'],
                     ['key' => 'Benefits & Usage', 'value' => 'It is ideally suited for growing children, sportsman & hard-working people. It is also ideal for making sweets like chena, Khoya, and using cream out of milk for ghee making at home.'],
                     ['key' => 'Nutrition Information (per 100 ml approx.)', 'value' => "Total Energy: 91 kcal\nFat: 3 g\nAdded Sugar: 8 g\nTotal Carbohydrate: 12 g\nProtein: 3.2 g\nEnergy from Fat: 27 kcal\nAdded Vit. A (min): 77 IU\nAdded Vit. D (min): 55 IU"],
                 ],
                 'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-shakti-double-toned_my1EL6fBT.png',
                 'variants' => [
-                    ['sku' => 'MDH-DTN-1000', 'variant_name' => '1000ml (12 pcs)', 'unit_size' => '1000ml x 12pcs', 'mrp' => 624.00, 'retail_price' => 600.00, 'bulk_price' => 580.00, 'min_bulk_qty' => 1, 'is_default' => true],
+                    ['sku' => 'MDH-DTN-1000', 'variant_name' => '1000ml (12 pcs)', 'unit_size' => '1000ml x 12pcs', 'mrp' => 624.00, 'retail_price' => 600.00, 'bulk_price' => 580.00, 'min_bulk_qty' => 1, 'is_default' => true, 'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-double-toned-1000ml_4hBcltBS-.png'],
                     ['sku' => 'MDH-DTN-500', 'variant_name' => '500ml (24 pcs)', 'unit_size' => '500ml x 24pcs', 'mrp' => 624.00, 'retail_price' => 600.00, 'bulk_price' => 580.00, 'min_bulk_qty' => 1],
                     ['sku' => 'MDH-DTN-200', 'variant_name' => '200ml (50 pcs)', 'unit_size' => '200ml x 50pcs', 'mrp' => 500.00, 'retail_price' => 450.00, 'bulk_price' => 432.00, 'min_bulk_qty' => 1],
                 ],

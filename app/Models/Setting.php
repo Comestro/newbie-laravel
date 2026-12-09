@@ -72,7 +72,7 @@ class Setting extends Model
             'store_phone' => !empty($all['store_phone']) ? $all['store_phone'] : '+91 9973386688',
             'store_gstin' => $all['store_gstin'] ?? '',
             'store_pan' => $all['store_pan'] ?? '',
-            'store_address' => !empty($all['store_address']) ? $all['store_address'] : 'Shop No 11, Station Road Khushkibagh, Purnea',
+            'store_address' => !empty($all['store_address']) ? $all['store_address'] : 'Sipahi Tola, Madhubani Road, Purnea',
         ];
     }
 

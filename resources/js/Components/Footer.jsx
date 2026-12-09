@@ -16,7 +16,7 @@ export default function Footer() {
     const topCategories = Array.isArray(categories) ? categories.slice(0, 6) : [];
 
     const storeName = businessConfig?.store_name || 'Newbie Service';
-    const storeAddress = businessConfig?.store_address || 'Shop No 11, Station Road Khushkibagh, Purnea';
+    const storeAddress = businessConfig?.store_address || 'Sipahi Tola, Madhubani Road, Purnea';
     const storePhone = businessConfig?.store_phone || '+91 99733 86688';
     const storeEmail = businessConfig?.store_email || 'newbie.purnea@gmail.com';
     const storeGstin = businessConfig?.store_gstin || '';
