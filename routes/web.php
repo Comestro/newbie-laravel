@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminStaffController;
 use App\Http\Controllers\Auth\ForgotPasswordOtpController;
 use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\Auth\RegisterOtpController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\LoyaltyController;
@@ -48,6 +49,21 @@ Route::get('/{slug}', [ShopController::class, 'dairyLanding'])
 
 // OTP Forgot Password Routes
 Route::middleware('guest')->group(function () {
+    Route::get('/register', [RegisterOtpController::class, 'show'])->name('register');
+    Route::post('/register', [RegisterOtpController::class, 'sendOtp'])
+        ->middleware('throttle:password-otp-send');
+    Route::post('/register/send-otp', [RegisterOtpController::class, 'sendOtp'])
+        ->middleware('throttle:password-otp-send')
+        ->name('register.otp.send');
+    Route::post('/register/resend-otp', [RegisterOtpController::class, 'resendOtp'])
+        ->middleware('throttle:password-otp-send')
+        ->name('register.otp.resend');
+    Route::post('/register/verify-otp', [RegisterOtpController::class, 'verifyOtp'])
+        ->middleware('throttle:password-otp-verify')
+        ->name('register.otp.verify');
+    Route::post('/register/back', [RegisterOtpController::class, 'backToDetails'])
+        ->name('register.otp.back');
+
     Route::get('/forgot-password', [ForgotPasswordOtpController::class, 'show'])->name('password.request');
     Route::post('/forgot-password/send-otp', [ForgotPasswordOtpController::class, 'sendOtp'])
         ->middleware('throttle:password-otp-send')
@@ -252,7 +268,8 @@ Route::middleware(['auth', 'verified', EnsureUserIsRetailer::class])
 
 
 
-    Route::prefix('artisan')
+    Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class . ':staff'])
+        ->prefix('artisan')
         ->group(function () {
         $artisanCommands = [
             'migrate' => [

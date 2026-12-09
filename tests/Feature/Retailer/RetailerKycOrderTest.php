@@ -28,14 +28,19 @@ class RetailerKycOrderTest extends TestCase
 
     public function test_retailer_registration_creates_account_with_pending_kyc(): void
     {
-        $response = $this->post('/register', [
+        \Illuminate\Support\Facades\Mail::fake();
+
+        $this->post('/register/send-otp', [
             'name' => 'Test Retailer',
             'email' => 'newretailer@example.com',
             'shop_name' => 'Test Retail Store',
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'role' => 'RETAILER',
-        ]);
+        ])->assertRedirect();
+
+        $otp = \Illuminate\Support\Facades\Mail::queued(\App\Mail\RegistrationOtpMail::class)->last()->otp;
+        $response = $this->post('/register/verify-otp', ['otp' => $otp]);
 
         $response->assertRedirect('/');
 

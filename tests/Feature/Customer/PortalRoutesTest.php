@@ -234,12 +234,17 @@ class PortalRoutesTest extends TestCase
         // Visiting retailer route while guest sets url.intended to /retailer/dashboard
         $this->get('/retailer/dashboard')->assertRedirect('/login');
 
-        $this->post('/register', [
+        \Illuminate\Support\Facades\Mail::fake();
+
+        $this->post('/register/send-otp', [
             'name' => 'Fresh Customer',
             'email' => 'fresh.customer@example.com',
             'password' => 'Password123!',
             'password_confirmation' => 'Password123!',
             'role' => 'USER',
-        ])->assertRedirect(route('home'));
+        ])->assertRedirect();
+
+        $otp = \Illuminate\Support\Facades\Mail::queued(\App\Mail\RegistrationOtpMail::class)->last()->otp;
+        $this->post('/register/verify-otp', ['otp' => $otp])->assertRedirect(route('home'));
     }
 }

@@ -36,15 +36,18 @@ class AdminNotificationTest extends TestCase
     public function test_customer_and_retailer_registration_send_notifications_to_admin(): void
     {
         Notification::fake();
+        \Illuminate\Support\Facades\Mail::fake();
 
         // 1. Customer registers
-        $this->post('/register', [
+        $this->post('/register/send-otp', [
             'name' => 'Amit Customer',
             'email' => 'amit@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'role' => 'USER',
-        ])->assertRedirect('/');
+        ])->assertRedirect();
+        $otp1 = \Illuminate\Support\Facades\Mail::queued(\App\Mail\RegistrationOtpMail::class)->last()->otp;
+        $this->post('/register/verify-otp', ['otp' => $otp1])->assertRedirect('/');
 
         Notification::assertSentTo(
             $this->admin,
@@ -58,14 +61,16 @@ class AdminNotificationTest extends TestCase
         // 2. Logout customer, then Retailer registers
         auth()->logout();
 
-        $this->post('/register', [
+        $this->post('/register/send-otp', [
             'name' => 'Ramesh Trader',
             'email' => 'ramesh@example.com',
             'shop_name' => 'Ramesh Kirana Store',
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'role' => 'RETAILER',
-        ])->assertRedirect('/');
+        ])->assertRedirect();
+        $otp2 = \Illuminate\Support\Facades\Mail::queued(\App\Mail\RegistrationOtpMail::class)->last()->otp;
+        $this->post('/register/verify-otp', ['otp' => $otp2])->assertRedirect('/');
 
         Notification::assertSentTo(
             $this->admin,
@@ -79,15 +84,18 @@ class AdminNotificationTest extends TestCase
     public function test_notifications_are_stored_in_database_and_can_be_marked_as_read(): void
     {
         config()->set('broadcasting.default', 'null');
+        \Illuminate\Support\Facades\Mail::fake();
 
-        $this->post('/register', [
+        $this->post('/register/send-otp', [
             'name' => 'Suresh Mart',
             'email' => 'suresh@example.com',
             'shop_name' => 'Suresh Super Mart',
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'role' => 'RETAILER',
-        ]);
+        ])->assertRedirect();
+        $otp = \Illuminate\Support\Facades\Mail::queued(\App\Mail\RegistrationOtpMail::class)->last()->otp;
+        $this->post('/register/verify-otp', ['otp' => $otp]);
 
         $this->assertEquals(1, $this->admin->fresh()->unreadNotifications()->count());
 

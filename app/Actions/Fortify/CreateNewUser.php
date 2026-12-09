@@ -9,6 +9,7 @@ use App\Mail\WelcomeMail;
 use App\Models\RetailerProfile;
 use App\Models\User;
 use App\Notifications\NewUserRegisteredNotification;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
@@ -35,24 +36,28 @@ class CreateNewUser implements CreatesNewUsers
         ])->validate();
 
         $role = ($input['role'] ?? 'USER') === 'RETAILER' ? UserRole::RETAILER : UserRole::USER;
-
-        $user = User::create([
-            'name' => $input['name'],
-            'email' => $input['email'],
-            'password' => $input['password'],
-            'role' => $role,
-        ]);
-
         $shopName = null;
-        if ($role === UserRole::RETAILER) {
-            $shopName = $input['shop_name'] ?? ($user->name . "'s Store");
 
-            RetailerProfile::create([
-                'user_id' => $user->id,
-                'shop_name' => $shopName,
-                'status' => 'PENDING',
+        $user = DB::transaction(function () use ($input, $role, &$shopName) {
+            $user = User::create([
+                'name' => $input['name'],
+                'email' => $input['email'],
+                'password' => $input['password'],
+                'role' => $role,
             ]);
-        }
+
+            if ($role === UserRole::RETAILER) {
+                $shopName = $input['shop_name'] ?? ($user->name . "'s Store");
+
+                RetailerProfile::create([
+                    'user_id' => $user->id,
+                    'shop_name' => $shopName,
+                    'status' => 'PENDING',
+                ]);
+            }
+
+            return $user;
+        });
 
         NewUserRegisteredNotification::notifyAdmins($user, $shopName);
 

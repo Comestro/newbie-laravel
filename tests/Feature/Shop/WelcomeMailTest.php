@@ -16,8 +16,8 @@ class WelcomeMailTest extends TestCase
     {
         Mail::fake();
 
-        // 1. Customer registration
-        $this->post('/register', [
+        // 1. Customer registration via OTP
+        $this->post('/register/send-otp', [
             'name' => 'Aarav Sharma',
             'email' => 'aarav@example.com',
             'password' => 'password123',
@@ -25,12 +25,15 @@ class WelcomeMailTest extends TestCase
             'role' => 'USER',
         ])->assertRedirect();
 
+        $customerOtp = Mail::queued(\App\Mail\RegistrationOtpMail::class)->last()->otp;
+        $this->post('/register/verify-otp', ['otp' => $customerOtp])->assertRedirect();
+
         Mail::assertQueued(WelcomeMail::class, fn ($mail) => $mail->hasTo('aarav@example.com') && !$mail->user->isRetailer());
 
         $this->post('/logout');
 
-        // 2. Retailer registration
-        $this->post('/register', [
+        // 2. Retailer registration via OTP
+        $this->post('/register/send-otp', [
             'name' => 'Vikram Store',
             'email' => 'vikram@example.com',
             'password' => 'password123',
@@ -38,6 +41,9 @@ class WelcomeMailTest extends TestCase
             'role' => 'RETAILER',
             'shop_name' => 'Vikram Dairy Mart',
         ])->assertRedirect();
+
+        $retailerOtp = Mail::queued(\App\Mail\RegistrationOtpMail::class)->last()->otp;
+        $this->post('/register/verify-otp', ['otp' => $retailerOtp])->assertRedirect();
 
         Mail::assertQueued(WelcomeMail::class, fn ($mail) => $mail->hasTo('vikram@example.com') && $mail->user->isRetailer());
     }
