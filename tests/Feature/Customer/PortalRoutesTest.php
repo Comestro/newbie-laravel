@@ -109,7 +109,7 @@ class PortalRoutesTest extends TestCase
         $user = User::where('email', 'user@newbie.com')->first();
         $response = $this->actingAs($user)->post('/profile', [
             'name' => 'Ramesh Kumar',
-            'email' => 'user@newbie.com',
+            'email' => 'tampered-email@example.com',
             'phone' => '9876543210',
         ]);
 
@@ -118,6 +118,7 @@ class PortalRoutesTest extends TestCase
 
         $user->refresh();
         $this->assertEquals('Ramesh Kumar', $user->name);
+        $this->assertEquals('user@newbie.com', $user->email);
         $this->assertEquals('9876543210', $user->phone);
     }
 

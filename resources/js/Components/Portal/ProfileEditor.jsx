@@ -28,7 +28,6 @@ export default function ProfileEditor({ user: propUser }) {
 
     const { data, setData, post, processing, errors, recentlySuccessful } = useForm({
         name: user?.name || '',
-        email: user?.email || '',
         phone: user?.phone || '',
         password: '',
         avatar: null,
@@ -229,18 +228,14 @@ export default function ProfileEditor({ user: propUser }) {
                             <div className="relative">
                                 <input
                                     type="email"
-                                    value={data.email}
-                                    onChange={(e) => setData('email', e.target.value)}
-                                    placeholder="Enter your email"
-                                    className={`w-full text-xs pl-9 pr-3 py-2.5 rounded-xl border bg-white text-slate-900 outline-none transition ${
-                                        errors.email
-                                            ? 'border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-100'
-                                            : 'border-slate-200/80 focus:border-purple-500 focus:ring-2 focus:ring-purple-100'
-                                    }`}
+                                    value={user?.email || ''}
+                                    disabled
+                                    readOnly
+                                    className="w-full text-xs pl-9 pr-3 py-2.5 rounded-xl border border-slate-200/80 bg-slate-50 text-slate-500 cursor-not-allowed outline-none"
                                 />
                                 <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                             </div>
-                            {errors.email && <p className="text-[11px] text-rose-600 mt-1 font-medium">{errors.email}</p>}
+                            <p className="text-[11px] text-slate-400 mt-1">Email address cannot be changed.</p>
                         </div>
 
                         <div>

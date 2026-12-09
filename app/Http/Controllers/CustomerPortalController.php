@@ -219,14 +219,12 @@ class CustomerPortalController extends Controller
                 'max:100',
                 'regex:/^[\pL\s\.\'\-]+$/u',
             ],
-            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
             'phone' => ['nullable', 'string', 'regex:/^[6-9]\d{9}$/'],
             'password' => 'nullable|string|min:6|max:100',
             'avatar' => 'nullable|image|max:2048',
         ]);
 
         $user->name = trim($validated['name']);
-        $user->email = trim($validated['email']);
         $user->phone = !empty($validated['phone']) ? trim($validated['phone']) : null;
 
         if (!empty($validated['password'])) {
