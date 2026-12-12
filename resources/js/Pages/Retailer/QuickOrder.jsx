@@ -4,12 +4,13 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import RetailerLayout from '../../Layouts/RetailerLayout';
 import PosProductPicker from '../../Components/Orders/PosProductPicker';
-import { openRazorpayCheckout } from '../../utils/razorpay';
+import { openRazorpayCheckout, startMembershipCheckout } from '../../utils/razorpay';
 import { clearDraft, loadDraft, saveDraft } from '../../utils/draftStorage';
 import {
     Banknote,
     Coins,
     CreditCard,
+    Crown,
     MapPin,
     Minus,
     Plus,
@@ -42,6 +43,14 @@ export default function QuickOrder({
     const [usePoints, setUsePoints] = useState(false);
     const [pointsToUse, setPointsToUse] = useState(0);
     const [payingOnline, setPayingOnline] = useState(false);
+    const [activatingMembership, setActivatingMembership] = useState(false);
+
+    const handleActivateMembership = () => {
+        startMembershipCheckout({
+            user: auth?.user,
+            setLoading: setActivatingMembership,
+        });
+    };
 
     const { data, setData, post, transform, processing, errors } = useForm(() => {
         const draft = loadDraft(DRAFT_KEY, {
@@ -298,12 +307,25 @@ export default function QuickOrder({
                                 : `KYC verification (${shopProfile.status || 'PENDING'}) is required before placing orders.`}
                         </span>
                     </div>
-                    <Link
-                        href={needsMembership ? '/loyalty' : '/retailer/kyc'}
-                        className="shrink-0 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition"
-                    >
-                        {needsMembership ? 'Activate Membership' : 'View KYC'}
-                    </Link>
+                    {needsMembership ? (
+                        <button
+                            type="button"
+                            onClick={handleActivateMembership}
+                            disabled={activatingMembership}
+                            className="shrink-0 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white text-xs font-semibold transition cursor-pointer"
+                        >
+                            {activatingMembership
+                                ? 'Opening Payment...'
+                                : `Activate Membership (Pay ₹${loyaltyConfig.membership_fee ?? 49})`}
+                        </button>
+                    ) : (
+                        <Link
+                            href="/retailer/kyc"
+                            className="shrink-0 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition"
+                        >
+                            View KYC
+                        </Link>
+                    )}
                 </div>
             )}
 
@@ -625,25 +647,41 @@ export default function QuickOrder({
                                     Clear
                                 </button>
                             )}
-                            <button
-                                type="submit"
-                                disabled={
-                                    processing ||
-                                    payingOnline ||
-                                    !canPlaceOrder ||
-                                    data.items.length === 0
-                                }
-                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold shadow-xs transition"
-                            >
-                                <Zap className="w-4 h-4" />
-                                <span>
-                                    {processing || payingOnline
-                                        ? 'Processing...'
-                                        : data.payment_method === 'ONLINE' && grandTotal > 0
-                                        ? `Pay & Place Order • ₹${grandTotal.toFixed(2)}`
-                                        : `Place Quick Order • ₹${grandTotal.toFixed(2)}`}
-                                </span>
-                            </button>
+                            {needsMembership ? (
+                                <button
+                                    type="button"
+                                    onClick={handleActivateMembership}
+                                    disabled={activatingMembership}
+                                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+                                >
+                                    <Crown className="w-4 h-4" />
+                                    <span>
+                                        {activatingMembership
+                                            ? 'Opening Payment...'
+                                            : `Activate Membership (Pay ₹${loyaltyConfig.membership_fee ?? 49}) →`}
+                                    </span>
+                                </button>
+                            ) : (
+                                <button
+                                    type="submit"
+                                    disabled={
+                                        processing ||
+                                        payingOnline ||
+                                        !canPlaceOrder ||
+                                        data.items.length === 0
+                                    }
+                                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold shadow-xs transition"
+                                >
+                                    <Zap className="w-4 h-4" />
+                                    <span>
+                                        {processing || payingOnline
+                                            ? 'Processing...'
+                                            : data.payment_method === 'ONLINE' && grandTotal > 0
+                                            ? `Pay & Place Order • ₹${grandTotal.toFixed(2)}`
+                                            : `Place Quick Order • ₹${grandTotal.toFixed(2)}`}
+                                    </span>
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div>

@@ -373,18 +373,14 @@ class RetailerController extends Controller
                     $summary['coupon']->increment('used_count');
                 }
 
-                if ($summary['points_used'] > 0) {
-                    $lockedUser->decrement('loyalty_points', $summary['points_used']);
-
-                    LoyaltyTransaction::create([
-                        'user_id' => $lockedUser->id,
-                        'type' => 'ORDER_REDEEM',
-                        'points' => -$summary['points_used'],
-                        'amount' => $summary['points_discount'],
-                        'description' => "Redeemed on Order #{$orderNumber}",
-                        'order_id' => $order->id,
-                    ]);
-                }
+                LoyaltyTransaction::applyOrderLoyalty(
+                    $lockedUser,
+                    $order->id,
+                    $orderNumber,
+                    (int) $summary['points_used'],
+                    (float) $summary['points_discount'],
+                    (float) $summary['payable_total']
+                );
 
                 foreach ($summary['line_items'] as $item) {
                     $variant = $item['variant'];
