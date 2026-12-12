@@ -109,6 +109,11 @@ export default function Footer() {
                                     Retailer Partner
                                 </Link>
                             </li>
+                            <li>
+                                <Link href="/privacy-policy" className="hover:text-purple-600 transition">
+                                    Privacy Policy
+                                </Link>
+                            </li>
                         </ul>
                     </div>
 
@@ -147,7 +152,13 @@ export default function Footer() {
                 {/* Bottom Bar */}
                 <div className="border-t border-slate-100 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
                     <p>&copy; {new Date().getFullYear()} {storeName}. All rights reserved.</p>
-                    <p>Fresh Dairy & Grocery Delivery</p>
+                    <div className="flex items-center gap-4">
+                        <Link href="/privacy-policy" className="hover:text-purple-600 transition">
+                            Privacy Policy
+                        </Link>
+                        <span>•</span>
+                        <span>Fresh Dairy &amp; Grocery Delivery</span>
+                    </div>
                 </div>
             </div>
         </footer>

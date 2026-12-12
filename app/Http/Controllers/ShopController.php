@@ -291,6 +291,13 @@ class ShopController extends Controller
             'priority' => '1.0',
         ];
 
+        $urls[] = [
+            'loc' => route('privacy-policy'),
+            'lastmod' => now()->toAtomString(),
+            'changefreq' => 'monthly',
+            'priority' => '0.4',
+        ];
+
         foreach ($this->seo->landingPages() as $landing) {
             $urls[] = [
                 'loc' => route('seo.landing', ['slug' => $landing['slug']]),
@@ -334,6 +341,22 @@ class ShopController extends Controller
         $xml = view('sitemap', ['urls' => $urls])->render();
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+
+    public function privacyPolicy(): Response
+    {
+        $business = Setting::getBusinessConfig();
+        $storeName = $business['store_name'] ?? 'Newbie Service';
+        $canonical = route('privacy-policy');
+
+        return Inertia::render('Shop/StorePolicy')->withViewData([
+            'seo' => [
+                'title' => "Privacy Policy | {$storeName}",
+                'description' => "Read the Privacy Policy of {$storeName} covering data collection, Razorpay payments, account security, and data deletion requests.",
+                'canonical' => $canonical,
+                'robots' => 'index, follow',
+            ],
+        ]);
     }
 }
 
