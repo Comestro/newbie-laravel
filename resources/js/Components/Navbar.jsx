@@ -4,6 +4,7 @@ import SearchBar from './SearchBar';
 import NotificationBell from './NotificationBell';
 import LoyaltyCoinPill from './LoyaltyCoinPill';
 import { useWishlist } from '../Context/WishlistContext';
+import { useCart } from '../Context/CartContext';
 import {
     ChevronDown,
     Coins,
@@ -15,6 +16,7 @@ import {
     Package,
     ShieldCheck,
     ShoppingBag,
+    ShoppingCart,
     User,
     Users,
 } from 'lucide-react';
@@ -33,6 +35,7 @@ export default function Navbar() {
     const menuRef = useRef(null);
 
     const { wishlistCount } = useWishlist();
+    const { itemCount: cartCount, openCart } = useCart();
     const user = auth?.user;
 
     useEffect(() => {
@@ -152,6 +155,21 @@ export default function Navbar() {
                                 </span>
                             )}
                         </Link>
+
+                        {/* Cart */}
+                        <button
+                            type="button"
+                            onClick={openCart}
+                            className="relative p-2 text-slate-600 hover:text-purple-600 hover:bg-slate-50 rounded-lg transition cursor-pointer"
+                            aria-label="Open cart"
+                        >
+                            <ShoppingCart className="w-5 h-5" />
+                            {cartCount > 0 && (
+                                <span className="absolute top-1 right-1 bg-purple-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-4 text-center leading-none">
+                                    {cartCount}
+                                </span>
+                            )}
+                        </button>
 
                         {/* Notifications (authenticated users) */}
                         {user && <NotificationBell compact />}
