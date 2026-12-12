@@ -45,7 +45,6 @@ export default function ProductCard({ product, variant = null, className = '', c
     const mrp = selectedVariant?.mrp ? Number(selectedVariant.mrp) : null;
     const hasDiscount = Boolean(mrp && mrp > price);
     const discountPercent = hasDiscount ? Math.round(((mrp - price) / mrp) * 100) : 0;
-    const isOutOfStock = Number(selectedVariant?.stock ?? 0) <= 0;
     const isWishlisted = checkWishlisted(product.id, activeVariantId);
     const cartItem = items.find((item) => Number(item.id) === Number(activeVariantId));
 
@@ -102,9 +101,7 @@ export default function ProductCard({ product, variant = null, className = '', c
                         height="140"
                         loading="lazy"
                         decoding="async"
-                        className={`max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105 ${
-                            isOutOfStock ? 'opacity-45 grayscale-[30%]' : ''
-                        }`}
+                        className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
                         onError={() => setImageError(true)}
                     />
                 ) : (
@@ -196,10 +193,6 @@ export default function ProductCard({ product, variant = null, className = '', c
                                 <Plus className="w-3 h-3 stroke-[2.5]" />
                             </button>
                         </div>
-                    ) : isOutOfStock ? (
-                        <span className="h-8 px-2.5 inline-flex items-center bg-slate-100 text-slate-400 font-semibold text-[10px] rounded-lg uppercase tracking-wide cursor-not-allowed shrink-0">
-                            Out of Stock
-                        </span>
                     ) : (
                         <button
                             type="button"

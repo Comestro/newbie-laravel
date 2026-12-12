@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import ShopLayout from '../../Layouts/ShopLayout';
 import AddressFormFields from '../../Components/Portal/AddressFormFields';
 import { useCart } from '../../Context/CartContext';
-import { openRazorpayCheckout } from '../../utils/razorpay';
+import { openRazorpayCheckout, startMembershipCheckout } from '../../utils/razorpay';
 import { ShieldAlert, Clock, AlertCircle, CreditCard, Banknote, Coins, Crown, Ticket, X } from 'lucide-react';
 
 export default function Checkout({ addresses = [], deliveryCharge = 15, appliedOffer = null }) {
@@ -43,6 +43,7 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
     const [selectedAddressId, setSelectedAddressId] = useState(defaultAddress?.id || null);
     const [paymentMethod, setPaymentMethod] = useState('COD');
     const [placingOrder, setPlacingOrder] = useState(false);
+    const [activatingMembership, setActivatingMembership] = useState(false);
     const [showAddressForm, setShowAddressForm] = useState(addresses.length === 0);
     const [editingAddressId, setEditingAddressId] = useState(null);
 
@@ -92,17 +93,6 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
         });
     };
 
-    const loadRazorpayScript = () => {
-        if (window.Razorpay) return Promise.resolve(true);
-        return new Promise((resolve) => {
-            const script = document.createElement('script');
-            script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-            script.onload = () => resolve(true);
-            script.onerror = () => resolve(false);
-            document.body.appendChild(script);
-        });
-    };
-
     const handleApplyCoupon = async (e) => {
         e.preventDefault();
         if (!couponInput.trim()) return;
@@ -121,6 +111,13 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
     const handleRemoveCoupon = () => {
         setAppliedCoupon(null);
         setCouponInput('');
+    };
+
+    const handleActivateMembership = () => {
+        startMembershipCheckout({
+            user: auth?.user,
+            setLoading: setActivatingMembership,
+        });
     };
 
     const handlePlaceOrder = async () => {
@@ -227,12 +224,16 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                 </span>{' '}
                                 instantly.
                             </p>
-                            <Link
-                                href="/loyalty"
-                                className="inline-flex items-center gap-1 mt-2 px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition"
+                            <button
+                                type="button"
+                                onClick={handleActivateMembership}
+                                disabled={activatingMembership}
+                                className="inline-flex items-center gap-1 mt-2 px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold transition cursor-pointer"
                             >
-                                Activate Membership &rarr;
-                            </Link>
+                                {activatingMembership
+                                    ? 'Opening Payment...'
+                                    : `Activate Membership (Pay ₹${loyaltyConfig.membership_fee ?? 49}) →`}
+                            </button>
                         </div>
                     </div>
                 )}
@@ -612,28 +613,42 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                 </div>
                             </div>
 
-                            <button
-                                type="button"
-                                onClick={handlePlaceOrder}
-                                disabled={!selectedAddressId || !canPlaceOrder || placingOrder}
-                                className={`w-full mt-5 py-3 rounded-xl font-bold text-xs transition shadow-xs ${
-                                    selectedAddressId && canPlaceOrder && !placingOrder
-                                        ? 'bg-purple-600 hover:bg-purple-700 text-white cursor-pointer'
-                                        : 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                                }`}
-                            >
-                                {needsMembership
-                                    ? 'Membership Required to Place Order'
-                                    : !canPlaceOrder
-                                    ? 'KYC Approval Required to Place Order'
-                                    : placingOrder
-                                    ? 'Processing...'
-                                    : grandTotal <= 0
-                                    ? 'Place Order (Paid with Points) →'
-                                    : paymentMethod === 'ONLINE'
-                                    ? `Pay ₹${grandTotal.toLocaleString()} & Place Order →`
-                                    : 'Place Order →'}
-                            </button>
+                            {needsMembership ? (
+                                <button
+                                    type="button"
+                                    onClick={handleActivateMembership}
+                                    disabled={activatingMembership}
+                                    className="w-full mt-5 py-3 rounded-xl font-bold text-xs transition shadow-xs bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white flex items-center justify-center gap-1.5 cursor-pointer"
+                                >
+                                    <Crown className="w-4 h-4" />
+                                    <span>
+                                        {activatingMembership
+                                            ? 'Opening Payment...'
+                                            : `Activate Membership (Pay ₹${loyaltyConfig.membership_fee ?? 49}) →`}
+                                    </span>
+                                </button>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={handlePlaceOrder}
+                                    disabled={!selectedAddressId || !canPlaceOrder || placingOrder}
+                                    className={`w-full mt-5 py-3 rounded-xl font-bold text-xs transition shadow-xs ${
+                                        selectedAddressId && canPlaceOrder && !placingOrder
+                                            ? 'bg-purple-600 hover:bg-purple-700 text-white cursor-pointer'
+                                            : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                                    }`}
+                                >
+                                    {!canPlaceOrder
+                                        ? 'KYC Approval Required to Place Order'
+                                        : placingOrder
+                                        ? 'Processing...'
+                                        : grandTotal <= 0
+                                        ? 'Place Order (Paid with Points) →'
+                                        : paymentMethod === 'ONLINE'
+                                        ? `Pay ₹${grandTotal.toLocaleString()} & Place Order →`
+                                        : 'Place Order →'}
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div>

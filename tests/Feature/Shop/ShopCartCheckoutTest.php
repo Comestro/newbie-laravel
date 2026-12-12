@@ -310,33 +310,26 @@ class ShopCartCheckoutTest extends TestCase
         $this->assertArrayNotHasKey($variant->id, $updatedCart);
     }
 
-    public function test_cannot_add_or_update_cart_beyond_available_stock(): void
+    public function test_can_add_and_update_cart_even_when_out_of_stock(): void
     {
         $variant = ProductVariant::first();
-        $variant->update(['stock' => 3]);
+        $variant->update(['stock' => 0]);
 
-        // 1. Adding 4 units when stock is 3 should fail
+        // 1. Adding 4 units when stock is 0 should succeed
         $res = $this->post('/cart/add', [
             'variant_id' => $variant->id,
             'quantity' => 4,
         ]);
-        $res->assertSessionHas('error');
-        $this->assertEmpty(session('cart', []));
+        $res->assertSessionMissing('error');
+        $this->assertEquals(4, session('cart')[$variant->id]['quantity']);
 
-        // 2. Adding 3 units succeeds
-        $this->post('/cart/add', [
-            'variant_id' => $variant->id,
-            'quantity' => 3,
-        ]);
-        $this->assertEquals(3, session('cart')[$variant->id]['quantity']);
-
-        // 3. Incrementing past 3 should fail and keep quantity at 3
+        // 2. Incrementing past stock should also succeed
         $incRes = $this->post('/cart/update', [
             'variant_id' => $variant->id,
             'change' => 1,
         ]);
-        $incRes->assertSessionHas('error');
-        $this->assertEquals(3, session('cart')[$variant->id]['quantity']);
+        $incRes->assertSessionMissing('error');
+        $this->assertEquals(5, session('cart')[$variant->id]['quantity']);
     }
 
     public function test_razorpay_order_creation_and_signature_verification(): void
