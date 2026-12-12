@@ -43,7 +43,7 @@ export default function Index({ coupons, filters = {} }) {
 
             <div className="space-y-4">
                 {/* Search */}
-                <div className="bg-white p-3.5 rounded-xl border border-slate-100 shadow-xs flex items-center justify-between">
+                <div className="bg-[#FFFDF9] p-3.5 rounded-2xl border border-[#E6DFD3] shadow-xs flex items-center justify-between">
                     <SearchBar
                         value={search}
                         onChange={setSearch}
@@ -54,10 +54,10 @@ export default function Index({ coupons, filters = {} }) {
                 </div>
 
                 {/* Table */}
-                <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
+                <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] shadow-xs overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
-                            <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase">
+                            <thead className="bg-[#FAF7F2] border-b border-[#EFE9DE] text-[10px] font-bold text-stone-500 uppercase">
                                 <tr>
                                     <th className="py-3 px-4">Code</th>
                                     <th className="py-3 px-4">Discount</th>
@@ -68,36 +68,36 @@ export default function Index({ coupons, filters = {} }) {
                                     <th className="py-3 px-4 text-right">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100">
+                            <tbody className="divide-y divide-[#EFE9DE]">
                                 {coupons?.data?.length === 0 ? (
                                     <tr>
-                                        <td colSpan="7" className="py-10 text-center text-slate-400">
+                                        <td colSpan="7" className="py-10 text-center text-stone-400">
                                             No coupons found. Create your first promo code!
                                         </td>
                                     </tr>
                                 ) : (
                                     coupons.data.map((coupon) => (
-                                        <tr key={coupon.id} className="hover:bg-slate-50/50 transition">
-                                            <td className="py-3 px-4 font-mono font-bold text-purple-700">
+                                        <tr key={coupon.id} className="hover:bg-[#FAF7F2] transition">
+                                            <td className="py-3 px-4 font-mono font-bold text-[#14532D]">
                                                 {coupon.code}
                                             </td>
-                                            <td className="py-3 px-4 font-semibold text-slate-800">
+                                            <td className="py-3 px-4 font-semibold text-stone-800">
                                                 {coupon.type === 'FIXED'
                                                     ? `₹${Number(coupon.value)}`
                                                     : `${Number(coupon.value)}%`}
                                                 {coupon.max_discount_amount && coupon.type === 'PERCENT' && (
-                                                    <span className="text-[10px] text-slate-400 ml-1">
+                                                    <span className="text-[10px] text-stone-400 ml-1">
                                                         (max ₹{Number(coupon.max_discount_amount)})
                                                     </span>
                                                 )}
                                             </td>
-                                            <td className="py-3 px-4 text-slate-600">
+                                            <td className="py-3 px-4 text-stone-600 tabular-nums">
                                                 ₹{Number(coupon.min_order_amount || 0)}
                                             </td>
-                                            <td className="py-3 px-4 text-slate-600">
+                                            <td className="py-3 px-4 text-stone-600">
                                                 {coupon.used_count} / {coupon.usage_limit ?? '∞'}
                                             </td>
-                                            <td className="py-3 px-4 text-slate-500">
+                                            <td className="py-3 px-4 text-stone-500">
                                                 {coupon.expires_at ? new Date(coupon.expires_at).toLocaleDateString() : 'Never'}
                                             </td>
                                             <td className="py-3 px-4">
@@ -113,14 +113,14 @@ export default function Index({ coupons, filters = {} }) {
                                                 <div className="inline-flex items-center justify-end gap-1">
                                                     <Link
                                                         href={`/admin/coupons/${coupon.id}/edit`}
-                                                        className="inline-flex p-1.5 text-slate-500 hover:text-purple-600 rounded-md hover:bg-slate-100"
+                                                        className="inline-flex p-1.5 text-stone-400 hover:text-[#14532D] rounded-lg hover:bg-[#EDF5F0] transition"
                                                     >
                                                         <Pencil className="w-3.5 h-3.5" />
                                                     </Link>
                                                     <button
                                                         type="button"
                                                         onClick={() => setDeleteTarget(coupon)}
-                                                        className="inline-flex p-1.5 text-slate-500 hover:text-rose-600 rounded-md hover:bg-rose-50 cursor-pointer"
+                                                        className="inline-flex p-1.5 text-stone-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 cursor-pointer transition"
                                                     >
                                                         <Trash2 className="w-3.5 h-3.5" />
                                                     </button>

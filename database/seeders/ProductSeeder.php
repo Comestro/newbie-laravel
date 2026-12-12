@@ -327,15 +327,22 @@ class ProductSeeder extends Seeder
 
         foreach ($catalog as $item) {
             $category = $categories->get($item['category']);
-            if (!$category) {
+            if (! $category) {
                 continue;
             }
+
+            $defaultVariantData = collect($item['variants'])->firstWhere('is_default', true) ?? $item['variants'][0];
 
             $product = Product::updateOrCreate(
                 ['slug' => Str::slug($item['name'])],
                 [
                     'category_id' => $category->id,
                     'name' => $item['name'],
+                    'sku' => $defaultVariantData['sku'],
+                    'unit' => $defaultVariantData['unit_size'],
+                    'price' => $defaultVariantData['bulk_price'] ?? $defaultVariantData['retail_price'],
+                    'default_min_qty' => max(1, (int) ($defaultVariantData['min_bulk_qty'] ?? 1)),
+                    'is_active' => true,
                     'description' => $item['description'],
                     'details' => $item['details'] ?? null,
                     'brand' => $item['brand'],

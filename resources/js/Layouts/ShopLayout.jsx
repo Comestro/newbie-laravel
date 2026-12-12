@@ -11,7 +11,7 @@ import FlashMessages from '../Components/FlashMessages';
 export default function ShopLayout({ children }) {
     return (
         <CartProvider>
-            <div className="min-h-screen flex flex-col bg-slate-50/60 text-slate-800 font-sans">
+            <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans">
                 <FlashMessages />
                 <Navbar />
                 <CartDrawer />

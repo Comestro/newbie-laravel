@@ -38,7 +38,7 @@ export default function Form({ offer = null, categories = [] }) {
             action={
                 <Link
                     href="/admin/offers"
-                    className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
+                    className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 hover:text-[#14532D]"
                 >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Back to Offers</span>
@@ -47,26 +47,26 @@ export default function Form({ offer = null, categories = [] }) {
         >
             <Head title={`${isEditing ? 'Edit' : 'Create'} Offer - Admin Console`} />
 
-            <form onSubmit={handleSubmit} noValidate className="max-w-2xl bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5">
+            <form onSubmit={handleSubmit} noValidate className="max-w-2xl bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-6 shadow-xs space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="sm:col-span-2">
-                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Offer Title *</label>
+                        <label className="block text-xs font-semibold text-stone-700 mb-1.5">Offer Title *</label>
                         <input
                             type="text"
                             value={data.title}
                             onChange={(e) => setData('title', e.target.value)}
                             placeholder="e.g. New User ₹100 Off or 10% Off on Milk"
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                         />
                         {errors.title && <p className="text-xs text-rose-500 mt-1">{errors.title}</p>}
                     </div>
 
                     <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Audience *</label>
+                        <label className="block text-xs font-semibold text-stone-700 mb-1.5">Audience *</label>
                         <select
                             value={data.audience}
                             onChange={(e) => setData('audience', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 bg-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                         >
                             <option value="ALL">All Users (Special Discount)</option>
                             <option value="NEW_USERS">New Users (First Order)</option>
@@ -77,11 +77,11 @@ export default function Form({ offer = null, categories = [] }) {
                     </div>
 
                     <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Applies To *</label>
+                        <label className="block text-xs font-semibold text-stone-700 mb-1.5">Applies To *</label>
                         <select
                             value={data.scope}
                             onChange={(e) => setData('scope', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 bg-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                         >
                             <option value="ALL_PRODUCTS">All Products</option>
                             <option value="CATEGORY">Specific Category (+ Subcategories)</option>
@@ -91,11 +91,11 @@ export default function Form({ offer = null, categories = [] }) {
 
                     {data.scope === 'CATEGORY' && (
                         <div className="sm:col-span-2">
-                            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Select Category *</label>
+                            <label className="block text-xs font-semibold text-stone-700 mb-1.5">Select Category *</label>
                             <select
                                 value={data.category_id}
                                 onChange={(e) => setData('category_id', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 bg-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                             >
                                 <option value="">-- Choose Category --</option>
                                 {categories.map((cat) => (
@@ -109,11 +109,11 @@ export default function Form({ offer = null, categories = [] }) {
                     )}
 
                     <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Discount Type *</label>
+                        <label className="block text-xs font-semibold text-stone-700 mb-1.5">Discount Type *</label>
                         <select
                             value={data.type}
                             onChange={(e) => setData('type', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 bg-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                         >
                             <option value="FIXED">Flat Amount (₹)</option>
                             <option value="PERCENT">Percentage (%)</option>
@@ -122,7 +122,7 @@ export default function Form({ offer = null, categories = [] }) {
                     </div>
 
                     <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        <label className="block text-xs font-semibold text-stone-700 mb-1.5">
                             {data.type === 'FIXED' ? 'Discount Amount (₹) *' : 'Discount Percentage (%) *'}
                         </label>
                         <input
@@ -131,13 +131,13 @@ export default function Form({ offer = null, categories = [] }) {
                             step="0.01"
                             value={data.value}
                             onChange={(e) => setData('value', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                         />
                         {errors.value && <p className="text-xs text-rose-500 mt-1">{errors.value}</p>}
                     </div>
 
                     <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        <label className="block text-xs font-semibold text-stone-700 mb-1.5">
                             Minimum Purchase Amount (₹)
                         </label>
                         <input
@@ -146,14 +146,14 @@ export default function Form({ offer = null, categories = [] }) {
                             step="0.01"
                             value={data.min_order_amount}
                             onChange={(e) => setData('min_order_amount', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                         />
                         {errors.min_order_amount && <p className="text-xs text-rose-500 mt-1">{errors.min_order_amount}</p>}
                     </div>
 
                     {data.type === 'PERCENT' && (
                         <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                            <label className="block text-xs font-semibold text-stone-700 mb-1.5">
                                 Max Discount Cap (₹, optional)
                             </label>
                             <input
@@ -162,65 +162,65 @@ export default function Form({ offer = null, categories = [] }) {
                                 step="0.01"
                                 value={data.max_discount_amount}
                                 onChange={(e) => setData('max_discount_amount', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                             />
                             {errors.max_discount_amount && <p className="text-xs text-rose-500 mt-1">{errors.max_discount_amount}</p>}
                         </div>
                     )}
 
                     <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Badge Label (Optional)</label>
+                        <label className="block text-xs font-semibold text-stone-700 mb-1.5">Badge Label (Optional)</label>
                         <input
                             type="text"
                             value={data.badge_text}
                             onChange={(e) => setData('badge_text', e.target.value)}
                             placeholder="e.g. ₹100 OFF"
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                         />
                         {errors.badge_text && <p className="text-xs text-rose-500 mt-1">{errors.badge_text}</p>}
                     </div>
 
                     <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Starts At (Optional)</label>
+                        <label className="block text-xs font-semibold text-stone-700 mb-1.5">Starts At (Optional)</label>
                         <input
                             type="date"
                             value={data.starts_at}
                             onChange={(e) => setData('starts_at', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                         />
                         {errors.starts_at && <p className="text-xs text-rose-500 mt-1">{errors.starts_at}</p>}
                     </div>
 
                     <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Expires At (Optional)</label>
+                        <label className="block text-xs font-semibold text-stone-700 mb-1.5">Expires At (Optional)</label>
                         <input
                             type="date"
                             value={data.expires_at}
                             onChange={(e) => setData('expires_at', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                         />
                         {errors.expires_at && <p className="text-xs text-rose-500 mt-1">{errors.expires_at}</p>}
                     </div>
 
                     <div className="sm:col-span-2">
-                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Description (Optional)</label>
+                        <label className="block text-xs font-semibold text-stone-700 mb-1.5">Description (Optional)</label>
                         <input
                             type="text"
                             value={data.description}
                             onChange={(e) => setData('description', e.target.value)}
                             placeholder="Short description shown at checkout"
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                         />
                         {errors.description && <p className="text-xs text-rose-500 mt-1">{errors.description}</p>}
                     </div>
                 </div>
 
-                <label className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <label className="flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer">
                     <input
                         type="checkbox"
                         checked={data.is_active}
                         onChange={(e) => setData('is_active', e.target.checked)}
-                        className="rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                        className="rounded border-[#E6DFD3] accent-[#14532D] text-[#14532D] focus:ring-[#14532D]"
                     />
                     <span>Offer is active and auto-applies at checkout</span>
                 </label>
@@ -229,14 +229,14 @@ export default function Form({ offer = null, categories = [] }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl shadow-xs transition disabled:opacity-50 cursor-pointer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#14532D] hover:bg-[#0D351D] text-white text-xs font-bold rounded-xl shadow-xs transition disabled:opacity-50 cursor-pointer"
                     >
                         <Save className="w-3.5 h-3.5" />
                         <span>{isEditing ? 'Update Offer' : 'Create Offer'}</span>
                     </button>
                     <Link
                         href="/admin/offers"
-                        className="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
+                        className="px-4 py-2.5 text-xs font-semibold text-stone-600 hover:text-stone-900"
                     >
                         Cancel
                     </Link>

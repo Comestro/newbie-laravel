@@ -10,8 +10,8 @@ export default function StatusToggle({ checked, onChange, label }) {
             aria-checked={isOn}
             aria-label={label || (isOn ? 'Active' : 'Inactive')}
             onClick={onChange}
-            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-1 ${
-                isOn ? 'bg-emerald-500 hover:bg-emerald-600' : 'bg-slate-300 hover:bg-slate-400'
+            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#14532D] focus:ring-offset-1 ${
+                isOn ? 'bg-[#166534] hover:bg-[#14532D]' : 'bg-stone-300 hover:bg-stone-400'
             }`}
             title={isOn ? 'Active (Click to turn off)' : 'Inactive (Click to turn on)'}
         >

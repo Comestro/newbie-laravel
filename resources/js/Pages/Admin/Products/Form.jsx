@@ -357,7 +357,7 @@ export default function ProductForm({ product = null, categories = [] }) {
             action={
                 <Link
                     href={route('admin.products.index')}
-                    className="hidden sm:inline-flex text-xs font-semibold text-slate-500 hover:text-slate-800 items-center gap-1.5 transition"
+                    className="hidden sm:inline-flex text-xs font-semibold text-stone-500 hover:text-[#14532D] items-center gap-1.5 transition"
                 >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Back to Products</span>
@@ -368,15 +368,15 @@ export default function ProductForm({ product = null, categories = [] }) {
 
             <form onSubmit={handleSubmit} className="max-w-4xl space-y-6">
                 {/* General Info Card */}
-                <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-xs space-y-4">
-                    <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-slate-800 font-semibold text-sm">
-                        {isEdit ? <Edit3 className="w-4 h-4 text-purple-600" /> : <PlusCircle className="w-4 h-4 text-purple-600" />}
+                <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-5 shadow-xs space-y-4">
+                    <div className="flex items-center gap-2 pb-2.5 border-b border-[#EFE9DE] text-stone-900 font-display font-semibold text-base">
+                        {isEdit ? <Edit3 className="w-4 h-4 text-[#14532D]" /> : <PlusCircle className="w-4 h-4 text-[#14532D]" />}
                         <span>Product Information</span>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            <label className="block text-xs font-semibold text-stone-700 mb-1">
                                 Product Name <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -384,17 +384,17 @@ export default function ProductForm({ product = null, categories = [] }) {
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
                                 placeholder="e.g. Fresh Cow Milk"
-                                className={`w-full text-xs px-3 py-2 rounded-lg border bg-white text-slate-900 outline-none transition ${
+                                className={`w-full text-xs px-3 py-2.5 rounded-xl border bg-[#FAF7F2] focus:bg-white text-stone-900 outline-none transition ${
                                     errors.name
                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                        : 'border-slate-200/80 focus:border-purple-500 focus:ring-1 focus:ring-purple-500'
+                                        : 'border-[#E6DFD3] focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D]'
                                 }`}
                             />
                             {errors.name && <p className="text-rose-500 text-[10px] mt-1">{errors.name}</p>}
                         </div>
 
                         <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            <label className="block text-xs font-semibold text-stone-700 mb-1">
                                 Brand Name <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -402,10 +402,10 @@ export default function ProductForm({ product = null, categories = [] }) {
                                 value={data.brand}
                                 onChange={(e) => setData('brand', e.target.value)}
                                 placeholder="e.g. FarmFresh"
-                                className={`w-full text-xs px-3 py-2 rounded-lg border bg-white text-slate-900 outline-none transition ${
+                                className={`w-full text-xs px-3 py-2.5 rounded-xl border bg-[#FAF7F2] focus:bg-white text-stone-900 outline-none transition ${
                                     errors.brand
                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                        : 'border-slate-200/80 focus:border-purple-500 focus:ring-1 focus:ring-purple-500'
+                                        : 'border-[#E6DFD3] focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D]'
                                 }`}
                             />
                             {errors.brand && <p className="text-rose-500 text-[10px] mt-1">{errors.brand}</p>}
@@ -413,12 +413,12 @@ export default function ProductForm({ product = null, categories = [] }) {
 
                         <div>
                             <div className="flex items-center justify-between mb-1">
-                                <label className="block text-xs font-semibold text-slate-700">
+                                <label className="block text-xs font-semibold text-stone-700">
                                     Category <span className="text-rose-500">*</span>
                                 </label>
                                 <Link
                                     href={route('admin.categories.create')}
-                                    className="text-[11px] font-semibold text-purple-600 hover:text-purple-700"
+                                    className="text-[11px] font-bold text-[#14532D] hover:text-[#0D351D]"
                                 >
                                     + Add New Category
                                 </Link>
@@ -426,10 +426,10 @@ export default function ProductForm({ product = null, categories = [] }) {
                             <select
                                 value={data.category_id}
                                 onChange={(e) => setData('category_id', e.target.value)}
-                                className={`w-full text-xs px-3 py-2 rounded-lg border bg-white text-slate-900 outline-none transition ${
+                                className={`w-full text-xs px-3 py-2.5 rounded-xl border bg-[#FAF7F2] focus:bg-white text-stone-900 outline-none transition ${
                                     errors.category_id
                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                        : 'border-slate-200/80 focus:border-purple-500 focus:ring-1 focus:ring-purple-500'
+                                        : 'border-[#E6DFD3] focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D]'
                                 }`}
                             >
                                 {categories.length === 0 ? (
@@ -446,7 +446,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                         </div>
 
                         <div className="flex items-center pt-6">
-                            <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <label className="flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer">
                                 <input
                                     type="checkbox"
                                     checked={data.status === 'active'}
@@ -458,7 +458,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                             is_active: e.target.checked,
                                         }));
                                     }}
-                                    className="rounded accent-purple-600 h-4 w-4"
+                                    className="rounded accent-[#14532D] h-4 w-4"
                                 />
                                 <span>Active Product (Visible on Store)</span>
                             </label>
@@ -468,16 +468,16 @@ export default function ProductForm({ product = null, categories = [] }) {
                     </div>
 
                     <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+                        <label className="block text-xs font-semibold text-stone-700 mb-1">Description</label>
                         <textarea
                             value={data.description}
                             onChange={(e) => setData('description', e.target.value)}
                             rows="3"
                             placeholder="Detailed product information, ingredients, nutritional values, storage instructions..."
-                            className={`w-full text-xs px-3 py-2 rounded-lg border bg-white text-slate-900 outline-none transition ${
+                            className={`w-full text-xs px-3 py-2.5 rounded-xl border bg-[#FAF7F2] focus:bg-white text-stone-900 outline-none transition ${
                                 errors.description
                                     ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                    : 'border-slate-200/80 focus:border-purple-500 focus:ring-1 focus:ring-purple-500'
+                                    : 'border-[#E6DFD3] focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D]'
                             }`}
                         />
                         {errors.description && <p className="text-rose-500 text-[10px] mt-1">{errors.description}</p>}
@@ -485,21 +485,21 @@ export default function ProductForm({ product = null, categories = [] }) {
                 </div>
 
                 {/* Variants Card */}
-                <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-xs space-y-4">
-                    <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-5 shadow-xs space-y-4">
+                    <div className="flex items-center justify-between pb-2.5 border-b border-[#EFE9DE]">
                         <div>
-                            <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                                <Layers className="w-4 h-4 text-purple-600" />
-                                <span>Product Variants & Pricing</span>
+                            <h3 className="font-display font-semibold text-base text-stone-900 flex items-center gap-2">
+                                <Layers className="w-4 h-4 text-[#14532D]" />
+                                <span>Product Variants &amp; Pricing</span>
                             </h3>
-                            <p className="text-[11px] text-slate-400 mt-0.5">
+                            <p className="text-[11px] text-stone-500 mt-0.5">
                                 Add sizes, weights, or packages with retail, bulk pricing, and multiple images.
                             </p>
                         </div>
                         <button
                             type="button"
                             onClick={addVariant}
-                            className="px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 font-semibold text-xs rounded-lg flex items-center gap-1.5 transition cursor-pointer"
+                            className="px-3.5 py-1.5 bg-[#EDF5F0] hover:bg-[#D5E8DC] text-[#14532D] font-bold text-xs rounded-xl flex items-center gap-1.5 transition cursor-pointer"
                         >
                             <Plus className="w-3.5 h-3.5" />
                             <span>Add Variant</span>
@@ -518,29 +518,29 @@ export default function ProductForm({ product = null, categories = [] }) {
                             return (
                                 <div
                                     key={v.id || index}
-                                    className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white transition space-y-3 relative group"
+                                    className="p-4 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] hover:bg-white transition space-y-3 relative group"
                                 >
                                     <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                                            <Package className="w-3.5 h-3.5 text-purple-500" />
-                                            <span>Variant #{index + 1} {index === 0 && <span className="text-purple-600 font-semibold">(Default)</span>}</span>
+                                        <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5">
+                                            <Package className="w-3.5 h-3.5 text-[#14532D]" />
+                                            <span>Variant #{index + 1} {index === 0 && <span className="text-[#14532D] font-bold">(Default)</span>}</span>
                                             <span
                                                 className={`ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold capitalize ${
                                                     (v.status || 'active') === 'active'
-                                                        ? 'bg-emerald-50 text-emerald-700'
-                                                        : 'bg-slate-200 text-slate-600'
+                                                        ? 'bg-[#EDF5F0] text-[#14532D]'
+                                                        : 'bg-stone-200 text-stone-600'
                                                 }`}
                                             >
                                                 {v.status || 'active'}
                                             </span>
                                         </span>
                                         <div className="flex items-center gap-3">
-                                            <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                                            <label className="flex items-center gap-1.5 text-[11px] font-semibold text-stone-700 cursor-pointer">
                                                 <input
                                                     type="checkbox"
                                                     checked={(v.status || 'active') === 'active'}
                                                     onChange={(e) => updateVariant(index, 'status', e.target.checked ? 'active' : 'inactive')}
-                                                    className="rounded accent-purple-600 h-3.5 w-3.5"
+                                                    className="rounded accent-[#14532D] h-3.5 w-3.5"
                                                 />
                                                 <span>Active Variant</span>
                                             </label>
@@ -548,7 +548,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                 <button
                                                     type="button"
                                                     onClick={() => removeVariant(index)}
-                                                    className="text-slate-400 hover:text-rose-600 p-1 rounded-md hover:bg-rose-50 transition cursor-pointer"
+                                                    className="text-stone-400 hover:text-rose-600 p-1 rounded-md hover:bg-rose-50 transition cursor-pointer"
                                                     title="Remove Variant"
                                                 >
                                                     <Trash2 className="w-3.5 h-3.5" />
@@ -559,7 +559,7 @@ export default function ProductForm({ product = null, categories = [] }) {
 
                                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                                         <div>
-                                            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                                            <label className="block text-[11px] font-semibold text-stone-600 mb-1">
                                                 Size / Unit <span className="text-rose-500">*</span>
                                             </label>
                                             <input
@@ -567,10 +567,10 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                 value={v.unit_size}
                                                 onChange={(e) => updateVariant(index, 'unit_size', e.target.value)}
                                                 placeholder="e.g. 500ml, 1kg, Pack of 6"
-                                                className={`w-full text-xs px-2.5 py-1.5 rounded-lg border bg-white text-slate-900 outline-none transition ${
+                                                className={`w-full text-xs px-2.5 py-1.5 rounded-lg border bg-white text-stone-900 outline-none transition ${
                                                     getVariantError(index, 'unit_size')
                                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                                        : 'border-slate-200 focus:border-purple-500'
+                                                        : 'border-[#E6DFD3] focus:border-[#14532D]'
                                                 }`}
                                             />
                                             {getVariantError(index, 'unit_size') && (
@@ -579,7 +579,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                         </div>
 
                                         <div>
-                                            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                                            <label className="block text-[11px] font-semibold text-stone-600 mb-1">
                                                 MRP (₹) <span className="text-rose-500">*</span>
                                             </label>
                                             <input
@@ -589,10 +589,10 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                 value={v.mrp}
                                                 onChange={(e) => updateVariant(index, 'mrp', e.target.value)}
                                                 placeholder="e.g. 35.00"
-                                                className={`w-full text-xs px-2.5 py-1.5 rounded-lg border bg-white text-slate-900 outline-none transition ${
+                                                className={`w-full text-xs px-2.5 py-1.5 rounded-lg border bg-white text-stone-900 outline-none transition ${
                                                     getVariantError(index, 'mrp')
                                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                                        : 'border-slate-200 focus:border-purple-500'
+                                                        : 'border-[#E6DFD3] focus:border-[#14532D]'
                                                 }`}
                                             />
                                             {getVariantError(index, 'mrp') && (
@@ -601,7 +601,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                         </div>
 
                                         <div>
-                                            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                                            <label className="block text-[11px] font-semibold text-stone-600 mb-1">
                                                 Retail Price (₹) <span className="text-rose-500">*</span>
                                             </label>
                                             <input
@@ -611,10 +611,10 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                 value={v.retail_price}
                                                 onChange={(e) => updateVariant(index, 'retail_price', e.target.value)}
                                                 placeholder="e.g. 30.00"
-                                                className={`w-full text-xs px-2.5 py-1.5 rounded-lg border bg-white text-slate-900 outline-none transition ${
+                                                className={`w-full text-xs px-2.5 py-1.5 rounded-lg border bg-white text-stone-900 outline-none transition ${
                                                     getVariantError(index, 'retail_price')
                                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                                        : 'border-slate-200 focus:border-purple-500'
+                                                        : 'border-[#E6DFD3] focus:border-[#14532D]'
                                                 }`}
                                             />
                                             {getVariantError(index, 'retail_price') && (
@@ -623,8 +623,8 @@ export default function ProductForm({ product = null, categories = [] }) {
                                         </div>
 
                                         <div>
-                                            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                                                Bulk Price (₹) <span className="text-rose-500">*</span> <span className="text-slate-400 font-normal">(Retailer)</span>
+                                            <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                                                Bulk Price (₹) <span className="text-rose-500">*</span> <span className="text-stone-400 font-normal">(Retailer)</span>
                                             </label>
                                             <input
                                                 type="number"
@@ -633,10 +633,10 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                 value={v.bulk_price}
                                                 onChange={(e) => updateVariant(index, 'bulk_price', e.target.value)}
                                                 placeholder="e.g. 25.00"
-                                                className={`w-full text-xs px-2.5 py-1.5 rounded-lg border bg-white text-slate-900 outline-none transition ${
+                                                className={`w-full text-xs px-2.5 py-1.5 rounded-lg border bg-white text-stone-900 outline-none transition ${
                                                     getVariantError(index, 'bulk_price')
                                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                                        : 'border-slate-200 focus:border-purple-500'
+                                                        : 'border-[#E6DFD3] focus:border-[#14532D]'
                                                 }`}
                                             />
                                             {getVariantError(index, 'bulk_price') && (
@@ -645,7 +645,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                         </div>
 
                                         <div>
-                                            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                                            <label className="block text-[11px] font-semibold text-stone-600 mb-1">
                                                 Min Bulk Qty
                                             </label>
                                             <input
@@ -654,10 +654,10 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                 value={v.min_bulk_qty}
                                                 onChange={(e) => updateVariant(index, 'min_bulk_qty', e.target.value)}
                                                 placeholder="e.g. 10"
-                                                className={`w-full text-xs px-2.5 py-1.5 rounded-lg border bg-white text-slate-900 outline-none transition ${
+                                                className={`w-full text-xs px-2.5 py-1.5 rounded-lg border bg-white text-stone-900 outline-none transition ${
                                                     getVariantError(index, 'min_bulk_qty')
                                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                                        : 'border-slate-200 focus:border-purple-500'
+                                                        : 'border-[#E6DFD3] focus:border-[#14532D]'
                                                 }`}
                                             />
                                             {getVariantError(index, 'min_bulk_qty') && (
@@ -666,7 +666,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                         </div>
 
                                         <div>
-                                            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                                            <label className="block text-[11px] font-semibold text-stone-600 mb-1">
                                                 Stock Units <span className="text-rose-500">*</span>
                                             </label>
                                             <input
@@ -675,10 +675,10 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                 value={v.stock}
                                                 onChange={(e) => updateVariant(index, 'stock', e.target.value)}
                                                 placeholder="100"
-                                                className={`w-full text-xs px-2.5 py-1.5 rounded-lg border bg-white text-slate-900 outline-none transition ${
+                                                className={`w-full text-xs px-2.5 py-1.5 rounded-lg border bg-white text-stone-900 outline-none transition ${
                                                     getVariantError(index, 'stock')
                                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                                        : 'border-slate-200 focus:border-purple-500'
+                                                        : 'border-[#E6DFD3] focus:border-[#14532D]'
                                                 }`}
                                             />
                                             {getVariantError(index, 'stock') && (
@@ -688,13 +688,13 @@ export default function ProductForm({ product = null, categories = [] }) {
                                     </div>
 
                                     {/* Variant Images Gallery (Multiple Images per Variant, Upload only) */}
-                                    <div className="pt-2 border-t border-slate-200/60">
+                                    <div className="pt-2 border-t border-[#EFE9DE]">
                                         <div className="flex items-center justify-between gap-2 mb-2">
-                                            <label className="text-[11px] font-semibold text-slate-700 flex items-center gap-1.5">
-                                                <ImageIcon className="w-3.5 h-3.5 text-purple-600" />
+                                            <label className="text-[11px] font-semibold text-stone-700 flex items-center gap-1.5">
+                                                <ImageIcon className="w-3.5 h-3.5 text-[#14532D]" />
                                                 <span>Variant Images</span>
                                             </label>
-                                            <span className="text-[10px] text-slate-400 font-medium">
+                                            <span className="text-[10px] text-stone-400 font-medium">
                                                 {totalImages} image{totalImages === 1 ? '' : 's'}
                                             </span>
                                         </div>
@@ -708,8 +708,8 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                 return (
                                                     <div
                                                         key={img.id}
-                                                        className={`relative group w-18 h-18 rounded-lg border overflow-hidden bg-slate-100 shadow-2xs shrink-0 transition ${
-                                                            isCover ? 'ring-2 ring-purple-600 ring-offset-1 border-purple-500' : 'border-slate-200 hover:border-slate-300'
+                                                        className={`relative group w-18 h-18 rounded-lg border overflow-hidden bg-[#F4EFE6] shadow-2xs shrink-0 transition ${
+                                                            isCover ? 'ring-2 ring-[#14532D] ring-offset-1 border-[#14532D]' : 'border-[#E6DFD3] hover:border-stone-400'
                                                         }`}
                                                     >
                                                         <img
@@ -718,7 +718,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                             className="w-full h-full object-cover"
                                                         />
                                                         {isCover ? (
-                                                            <span className="absolute bottom-1 left-1 bg-purple-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-xs flex items-center gap-0.5 pointer-events-none select-none">
+                                                            <span className="absolute bottom-1 left-1 bg-[#14532D] text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-xs flex items-center gap-0.5 pointer-events-none select-none">
                                                                 <Star className="w-2.5 h-2.5 fill-current" />
                                                                 <span>Cover</span>
                                                             </span>
@@ -726,7 +726,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleSetCover(index, img, true)}
-                                                                className="absolute bottom-1 left-1 bg-white/95 hover:bg-purple-600 text-slate-700 hover:text-white px-1.5 py-0.5 rounded shadow-xs border border-slate-200 hover:border-purple-600 flex items-center gap-1 text-[9px] font-medium transition cursor-pointer group/btn"
+                                                                className="absolute bottom-1 left-1 bg-white/95 hover:bg-[#14532D] text-stone-700 hover:text-white px-1.5 py-0.5 rounded shadow-xs border border-[#E6DFD3] hover:border-[#14532D] flex items-center gap-1 text-[9px] font-medium transition cursor-pointer group/btn"
                                                                 title="Set as cover image"
                                                             >
                                                                 <Star className="w-2.5 h-2.5 text-amber-500 fill-amber-400 group-hover/btn:text-white group-hover/btn:fill-white transition" />
@@ -754,8 +754,8 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                 return (
                                                     <div
                                                         key={item.id}
-                                                        className={`relative group w-18 h-18 rounded-lg border overflow-hidden bg-purple-50/50 shadow-2xs shrink-0 transition ${
-                                                            isCover ? 'ring-2 ring-purple-600 ring-offset-1 border-purple-500' : 'border-purple-200 hover:border-purple-300'
+                                                        className={`relative group w-18 h-18 rounded-lg border overflow-hidden bg-[#EDF5F0] shadow-2xs shrink-0 transition ${
+                                                            isCover ? 'ring-2 ring-[#14532D] ring-offset-1 border-[#14532D]' : 'border-[#D5E8DC] hover:border-[#14532D]'
                                                         }`}
                                                     >
                                                         <img
@@ -763,11 +763,11 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                             alt="New upload"
                                                             className="w-full h-full object-cover"
                                                         />
-                                                        <span className="absolute top-1 left-1 bg-emerald-600/90 text-white text-[8px] font-bold px-1 py-0.2 rounded shadow-2xs pointer-events-none">
+                                                        <span className="absolute top-1 left-1 bg-amber-400 text-stone-950 text-[8px] font-bold px-1 py-0.2 rounded shadow-2xs pointer-events-none">
                                                             New
                                                         </span>
                                                         {isCover ? (
-                                                            <span className="absolute bottom-1 left-1 bg-purple-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-xs flex items-center gap-0.5 pointer-events-none select-none">
+                                                            <span className="absolute bottom-1 left-1 bg-[#14532D] text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-xs flex items-center gap-0.5 pointer-events-none select-none">
                                                                 <Star className="w-2.5 h-2.5 fill-current" />
                                                                 <span>Cover</span>
                                                             </span>
@@ -775,7 +775,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleSetCover(index, item, false)}
-                                                                className="absolute bottom-1 left-1 bg-white/95 hover:bg-purple-600 text-slate-700 hover:text-white px-1.5 py-0.5 rounded shadow-xs border border-purple-200 hover:border-purple-600 flex items-center gap-1 text-[9px] font-medium transition cursor-pointer group/btn"
+                                                                className="absolute bottom-1 left-1 bg-white/95 hover:bg-[#14532D] text-stone-700 hover:text-white px-1.5 py-0.5 rounded shadow-xs border border-[#D5E8DC] hover:border-[#14532D] flex items-center gap-1 text-[9px] font-medium transition cursor-pointer group/btn"
                                                                 title="Set as cover image"
                                                             >
                                                                 <Star className="w-2.5 h-2.5 text-amber-500 fill-amber-400 group-hover/btn:text-white group-hover/btn:fill-white transition" />
@@ -795,7 +795,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                             })}
 
                                             {/* Add Images Tile */}
-                                            <label className="w-18 h-18 rounded-lg border-2 border-dashed border-slate-300 hover:border-purple-500 bg-white hover:bg-purple-50/40 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-purple-600 cursor-pointer transition shrink-0 group">
+                                            <label className="w-18 h-18 rounded-lg border-2 border-dashed border-[#D6CCBC] hover:border-[#14532D] bg-white hover:bg-[#EDF5F0]/50 flex flex-col items-center justify-center gap-1 text-stone-400 hover:text-[#14532D] cursor-pointer transition shrink-0 group">
                                                 <Upload className="w-4 h-4 group-hover:scale-110 transition" />
                                                 <span className="text-[10px] font-semibold">+ Add</span>
                                                 <input
@@ -824,14 +824,14 @@ export default function ProductForm({ product = null, categories = [] }) {
                 </div>
 
                 {/* Product Details (Dynamic Key-Value Specifications) */}
-                <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-xs space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-5 shadow-xs space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#EFE9DE]">
                         <div>
-                            <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                                <ListChecks className="w-4 h-4 text-purple-600" />
+                            <h3 className="font-display font-semibold text-base text-stone-900 flex items-center gap-2">
+                                <ListChecks className="w-4 h-4 text-[#14532D]" />
                                 <span>Product Details &amp; Specifications</span>
                             </h3>
-                            <p className="text-[11px] text-slate-400 mt-0.5">
+                            <p className="text-[11px] text-stone-500 mt-0.5">
                                 Fill relevant fields or add custom attributes. Empty rows are automatically skipped when saving.
                             </p>
                         </div>
@@ -839,14 +839,14 @@ export default function ProductForm({ product = null, categories = [] }) {
                             <button
                                 type="button"
                                 onClick={addNutritionPreset}
-                                className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg transition cursor-pointer"
+                                className="px-3 py-1.5 bg-[#F4EFE6] hover:bg-[#EBE3D5] text-stone-700 font-semibold text-xs rounded-xl transition cursor-pointer"
                             >
                                 + Nutrition Fields
                             </button>
                             <button
                                 type="button"
                                 onClick={addDetailRow}
-                                className="px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 font-semibold text-xs rounded-lg flex items-center gap-1.5 transition cursor-pointer"
+                                className="px-3 py-1.5 bg-[#EDF5F0] hover:bg-[#D5E8DC] text-[#14532D] font-bold text-xs rounded-xl flex items-center gap-1.5 transition cursor-pointer"
                             >
                                 <Plus className="w-3.5 h-3.5" />
                                 <span>Add Custom Field</span>
@@ -856,14 +856,14 @@ export default function ProductForm({ product = null, categories = [] }) {
 
                     <div className="space-y-2.5">
                         {data.details.map((row, idx) => (
-                            <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start p-2.5 rounded-xl border border-slate-100 bg-slate-50/50">
+                            <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start p-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2]">
                                 <div className="sm:col-span-4">
                                     <input
                                         type="text"
                                         value={row.key}
                                         onChange={(e) => updateDetailRow(idx, 'key', e.target.value)}
                                         placeholder="Field name (e.g. Shelf Life)"
-                                        className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200/80 bg-white text-slate-900 font-semibold focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none"
+                                        className="w-full text-xs px-3 py-2 rounded-lg border border-[#E6DFD3] bg-white text-stone-900 font-semibold focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                     />
                                 </div>
                                 <div className="sm:col-span-7">
@@ -872,14 +872,14 @@ export default function ProductForm({ product = null, categories = [] }) {
                                         value={row.value}
                                         onChange={(e) => updateDetailRow(idx, 'value', e.target.value)}
                                         placeholder="Value (leave blank to omit)"
-                                        className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200/80 bg-white text-slate-800 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none"
+                                        className="w-full text-xs px-3 py-2 rounded-lg border border-[#E6DFD3] bg-white text-stone-800 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                     />
                                 </div>
                                 <div className="sm:col-span-1 flex justify-end sm:justify-center pt-1">
                                     <button
                                         type="button"
                                         onClick={() => removeDetailRow(idx)}
-                                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer"
+                                        className="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer"
                                         title="Remove field"
                                     >
                                         <Trash2 className="w-3.5 h-3.5" />
@@ -894,14 +894,14 @@ export default function ProductForm({ product = null, categories = [] }) {
                 <div className="flex items-center justify-end gap-3 pt-2">
                     <Link
                         href={route('admin.products.index')}
-                        className="px-4 py-2 border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold text-xs rounded-lg transition"
+                        className="px-4 py-2 border border-[#E6DFD3] text-stone-700 hover:bg-[#F4EFE6] font-semibold text-xs rounded-xl transition"
                     >
                         Cancel
                     </Link>
                     <button
                         type="submit"
                         disabled={processing}
-                        className="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs rounded-lg shadow-xs flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer"
+                        className="px-5 py-2.5 bg-[#14532D] hover:bg-[#0D351D] text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer"
                     >
                         <Save className="w-3.5 h-3.5" />
                         <span>{isEdit ? 'Save Changes' : 'Create Product'}</span>

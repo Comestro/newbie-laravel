@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import { Coins, Package, Zap } from 'lucide-react';
+import { Coins, Home, Package, User, Zap } from 'lucide-react';
 
 export default function MobileBottomNav() {
     const { url, props } = usePage();
@@ -20,24 +20,12 @@ export default function MobileBottomNav() {
             const delta = currentY - lastScrollY.current;
             if (Math.abs(delta) < 8) return;
 
-            if (delta > 0) {
-                setIsVisible(false);
-            } else {
-                setIsVisible(true);
-            }
+            setIsVisible(delta <= 0);
             lastScrollY.current = currentY;
         };
 
         window.addEventListener('scroll', handleScroll, { passive: true });
-        const isRetailer = Boolean(auth?.user?.is_retailer);
-    const shortcutHref = isRetailer
-        ? '/retailer/quick-order'
-        : (auth?.user ? '/loyalty' : '/login');
-    const isShortcutActive = isRetailer
-        ? isCurrent('/retailer/quick-order')
-        : isCurrent('/loyalty');
-
-    return () => window.removeEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
     const isCurrent = (path) => (path === '/' ? url === '/' : url.startsWith(path));
@@ -48,35 +36,34 @@ export default function MobileBottomNav() {
 
     const isRetailer = Boolean(auth?.user?.is_retailer);
     const shortcutHref = isRetailer
-        ? '/retailer/quick-order'
+        ? '/retailer/dashboard'
         : (auth?.user ? '/loyalty' : '/login');
     const isShortcutActive = isRetailer
-        ? isCurrent('/retailer/quick-order')
+        ? isCurrent('/retailer/dashboard')
         : isCurrent('/loyalty');
+    const isAccountActive = isCurrent('/profile') || isCurrent('/retailer/profile') || isCurrent('/accounts');
 
     return (
         <div
-            className={`md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 pb-safe z-50 shadow-xs transition-all duration-300 ease-in-out ${
+            className={`md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe z-50 shadow-[0_-8px_24px_rgba(15,23,42,0.06)] transition-all duration-300 ease-in-out ${
                 isVisible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'
             }`}
         >
-            <div className="flex justify-around items-center h-16">
+            <div className="flex justify-around items-center h-16 px-2">
                 <Link
                     href="/"
-                    className={`flex flex-col items-center justify-center w-full h-full ${
-                        isCurrent('/') ? 'text-purple-600 font-semibold' : 'text-slate-500 hover:text-slate-800'
+                    className={`flex flex-col items-center justify-center w-full h-full rounded-xl transition ${
+                        isCurrent('/') ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
                     }`}
                 >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
-                    </svg>
+                    <Home className="w-5 h-5" />
                     <span className="text-[11px] mt-1">Home</span>
                 </Link>
 
                 <Link
                     href={shortcutHref}
-                    className={`flex flex-col items-center justify-center w-full h-full ${
-                        isShortcutActive ? 'text-purple-600 font-semibold' : 'text-slate-500 hover:text-slate-800'
+                    className={`flex flex-col items-center justify-center w-full h-full rounded-xl transition ${
+                        isShortcutActive ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
                     }`}
                 >
                     {isRetailer ? <Zap className="w-5 h-5" /> : <Coins className="w-5 h-5" />}
@@ -85,8 +72,8 @@ export default function MobileBottomNav() {
 
                 <Link
                     href={ordersHref}
-                    className={`flex flex-col items-center justify-center w-full h-full ${
-                        isOrdersActive ? 'text-purple-600 font-semibold' : 'text-slate-500 hover:text-slate-800'
+                    className={`flex flex-col items-center justify-center w-full h-full rounded-xl transition ${
+                        isOrdersActive ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
                     }`}
                 >
                     <Package className="w-5 h-5" />
@@ -95,13 +82,11 @@ export default function MobileBottomNav() {
 
                 <Link
                     href={auth?.user ? (auth.user.is_retailer ? '/retailer/profile' : '/profile') : '/login'}
-                    className={`flex flex-col items-center justify-center w-full h-full ${
-                        isCurrent('/profile') || isCurrent('/retailer/profile') ? 'text-purple-600 font-semibold' : 'text-slate-500 hover:text-slate-800'
+                    className={`flex flex-col items-center justify-center w-full h-full rounded-xl transition ${
+                        isAccountActive ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-900'
                     }`}
                 >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                    </svg>
+                    <User className="w-5 h-5" />
                     <span className="text-[11px] mt-1">Account</span>
                 </Link>
             </div>

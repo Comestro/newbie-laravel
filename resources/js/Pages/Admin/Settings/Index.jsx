@@ -74,14 +74,14 @@ export default function Index({ settings, business = {}, delivery = {} }) {
 
             <div className="max-w-2xl space-y-6">
                 {/* Settings Tabs */}
-                <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/70">
+                <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F4EFE6] border border-[#E6DFD3]">
                     <button
                         type="button"
                         onClick={() => switchTab('business')}
                         className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                             activeTab === 'business'
-                                ? 'bg-white text-purple-700 shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900'
+                                ? 'bg-[#FFFDF9] text-[#14532D] shadow-xs border border-[#E6DFD3]'
+                                : 'text-stone-600 hover:text-stone-900'
                         }`}
                     >
                         <Building2 className="w-3.5 h-3.5" />
@@ -92,8 +92,8 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                         onClick={() => switchTab('loyalty')}
                         className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                             activeTab === 'loyalty'
-                                ? 'bg-white text-purple-700 shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900'
+                                ? 'bg-[#FFFDF9] text-[#14532D] shadow-xs border border-[#E6DFD3]'
+                                : 'text-stone-600 hover:text-stone-900'
                         }`}
                     >
                         <Coins className="w-3.5 h-3.5" />
@@ -104,8 +104,8 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                         onClick={() => switchTab('delivery')}
                         className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                             activeTab === 'delivery'
-                                ? 'bg-white text-purple-700 shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900'
+                                ? 'bg-[#FFFDF9] text-[#14532D] shadow-xs border border-[#E6DFD3]'
+                                : 'text-stone-600 hover:text-stone-900'
                         }`}
                     >
                         <Truck className="w-3.5 h-3.5" />
@@ -116,20 +116,20 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                 {/* Business & Tax Details */}
                 {activeTab === 'business' && (
                 <form onSubmit={handleBusinessSubmit} className="space-y-4">
-                    <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5">
-                        <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-                            <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-6 shadow-xs space-y-5">
+                        <div className="flex items-center gap-2.5 pb-3 border-b border-[#EFE9DE]">
+                            <div className="w-9 h-9 rounded-xl bg-[#EDF5F0] text-[#14532D] border border-[#D5E8DC] flex items-center justify-center">
                                 <Building2 className="w-5 h-5" />
                             </div>
                             <div>
-                                <h2 className="text-sm font-bold text-slate-900">Business &amp; Tax Details</h2>
-                                <p className="text-[11px] text-slate-400">Update your official store name, email, phone, GSTIN, PAN, and address</p>
+                                <h2 className="font-display text-base font-bold text-stone-900">Business &amp; Tax Details</h2>
+                                <p className="text-[11px] text-stone-400">Update your official store name, email, phone, GSTIN, PAN, and address</p>
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <label className="block text-xs font-semibold text-stone-700 mb-1.5">
                                     Business / Store Name <span className="text-rose-500">*</span>
                                 </label>
                                 <input
@@ -137,13 +137,13 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                     value={businessForm.data.store_name}
                                     onChange={(e) => businessForm.setData('store_name', e.target.value)}
                                     placeholder="Newbie Services"
-                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                    className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                 />
                                 {businessForm.errors.store_name && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_name}</p>}
                             </div>
 
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <label className="block text-xs font-semibold text-stone-700 mb-1.5">
                                     Proprietor Name
                                 </label>
                                 <input
@@ -151,13 +151,13 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                     value={businessForm.data.store_proprietor}
                                     onChange={(e) => businessForm.setData('store_proprietor', e.target.value)}
                                     placeholder="Waseem Reza"
-                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                    className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                 />
                                 {businessForm.errors.store_proprietor && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_proprietor}</p>}
                             </div>
 
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <label className="block text-xs font-semibold text-stone-700 mb-1.5">
                                     Official Email <span className="text-rose-500">*</span>
                                 </label>
                                 <input
@@ -165,13 +165,13 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                     value={businessForm.data.store_email}
                                     onChange={(e) => businessForm.setData('store_email', e.target.value)}
                                     placeholder="support@newbieservice.com"
-                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                    className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                 />
                                 {businessForm.errors.store_email && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_email}</p>}
                             </div>
 
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <label className="block text-xs font-semibold text-stone-700 mb-1.5">
                                     Contact Phone
                                 </label>
                                 <input
@@ -179,13 +179,13 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                     value={businessForm.data.store_phone}
                                     onChange={(e) => businessForm.setData('store_phone', e.target.value)}
                                     placeholder="+91 98765 43210"
-                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                    className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                 />
                                 {businessForm.errors.store_phone && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_phone}</p>}
                             </div>
 
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <label className="block text-xs font-semibold text-stone-700 mb-1.5">
                                     GST Number (GSTIN)
                                 </label>
                                 <input
@@ -193,13 +193,13 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                     value={businessForm.data.store_gstin}
                                     onChange={(e) => businessForm.setData('store_gstin', e.target.value.toUpperCase())}
                                     placeholder="27ABCDE1234F1Z5"
-                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 uppercase focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                    className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 uppercase focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                 />
                                 {businessForm.errors.store_gstin && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_gstin}</p>}
                             </div>
 
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                <label className="block text-xs font-semibold text-stone-700 mb-1.5">
                                     PAN Number
                                 </label>
                                 <input
@@ -207,14 +207,14 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                     value={businessForm.data.store_pan}
                                     onChange={(e) => businessForm.setData('store_pan', e.target.value.toUpperCase())}
                                     placeholder="ABCDE1234F"
-                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 uppercase focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                    className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 uppercase focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                 />
                                 {businessForm.errors.store_pan && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_pan}</p>}
                             </div>
                         </div>
 
                         <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                            <label className="block text-xs font-semibold text-stone-700 mb-1.5">
                                 Registered Business Address
                             </label>
                             <textarea
@@ -222,7 +222,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                 value={businessForm.data.store_address}
                                 onChange={(e) => businessForm.setData('store_address', e.target.value)}
                                 placeholder="Shop / Warehouse address, City, State - Pincode"
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                             />
                             {businessForm.errors.store_address && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_address}</p>}
                         </div>
@@ -232,7 +232,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                         <button
                             type="submit"
                             disabled={businessForm.processing}
-                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#14532D] hover:bg-[#0D351D] disabled:opacity-60 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer"
                         >
                             <Save className="w-4 h-4" />
                             <span>{businessForm.processing ? 'Saving...' : 'Save Business Details'}</span>
@@ -244,20 +244,20 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                 {activeTab === 'loyalty' && (
                 <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Membership Plan Configuration */}
-                <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5">
-                    <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-                        <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-6 shadow-xs space-y-5">
+                    <div className="flex items-center gap-2.5 pb-3 border-b border-[#EFE9DE]">
+                        <div className="w-9 h-9 rounded-xl bg-[#EDF5F0] text-[#14532D] border border-[#D5E8DC] flex items-center justify-center">
                             <ShieldCheck className="w-5 h-5" />
                         </div>
                         <div>
-                            <h2 className="text-sm font-bold text-slate-900">Membership Plan & Order Access</h2>
-                            <p className="text-[11px] text-slate-400">Control membership pricing and whether non-members can place orders</p>
+                            <h2 className="font-display text-base font-bold text-stone-900">Membership Plan & Order Access</h2>
+                            <p className="text-[11px] text-stone-400">Control membership pricing and whether non-members can place orders</p>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                            <label className="block text-xs font-semibold text-stone-700 mb-1.5">
                                 Monthly Membership Fee (₹ / month)
                             </label>
                             <input
@@ -266,13 +266,13 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                 step="0.01"
                                 value={data.membership_fee}
                                 onChange={(e) => setData('membership_fee', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                             />
                             {errors.membership_fee && <p className="text-xs text-rose-500 mt-1">{errors.membership_fee}</p>}
                         </div>
 
                         <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                            <label className="block text-xs font-semibold text-stone-700 mb-1.5">
                                 Bonus Loyalty Points on Join
                             </label>
                             <input
@@ -281,40 +281,40 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                 step="1"
                                 value={data.membership_bonus_points}
                                 onChange={(e) => setData('membership_bonus_points', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                             />
                             {errors.membership_bonus_points && <p className="text-xs text-rose-500 mt-1">{errors.membership_bonus_points}</p>}
                         </div>
                     </div>
 
-                    <label className="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
+                    <label className="flex items-start gap-3 p-4 rounded-xl bg-[#FAF7F2] border border-[#E6DFD3] cursor-pointer">
                         <input
                             type="checkbox"
                             checked={data.require_membership_for_order}
                             onChange={(e) => setData('require_membership_for_order', e.target.checked)}
-                            className="mt-0.5 rounded accent-purple-600"
+                            className="mt-0.5 rounded accent-[#14532D]"
                         />
                         <div>
-                            <span className="text-xs font-bold text-slate-900 block">
+                            <span className="text-xs font-bold text-stone-900 block">
                                 Require Membership Plan to Place Orders
                             </span>
-                            <span className="text-[11px] text-slate-500">
+                            <span className="text-[11px] text-stone-500">
                                 When enabled, selected account types must purchase the membership plan before placing an order. Disable to allow orders without membership.
                             </span>
                         </div>
                     </label>
 
                     {data.require_membership_for_order && (
-                        <div className="p-4 rounded-xl bg-purple-50/40 border border-purple-100 space-y-2.5">
-                            <span className="block text-xs font-bold text-slate-900">
+                        <div className="p-4 rounded-xl bg-[#EDF5F0]/70 border border-[#D5E8DC] space-y-2.5">
+                            <span className="block text-xs font-bold text-stone-900">
                                 Who requires membership to place orders?
                             </span>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 <label
                                     className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition ${
                                         data.membership_required_for === 'retailer'
-                                            ? 'bg-white border-purple-400 shadow-xs'
-                                            : 'bg-white/60 border-slate-200/80 hover:border-slate-300'
+                                            ? 'bg-[#FFFDF9] border-[#14532D] shadow-xs'
+                                            : 'bg-[#FFFDF9]/70 border-[#E6DFD3] hover:border-[#D6CEC0]'
                                     }`}
                                 >
                                     <input
@@ -323,11 +323,11 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                         value="retailer"
                                         checked={data.membership_required_for === 'retailer'}
                                         onChange={() => setData('membership_required_for', 'retailer')}
-                                        className="mt-0.5 accent-purple-600"
+                                        className="mt-0.5 accent-[#14532D]"
                                     />
                                     <div>
-                                        <span className="text-xs font-bold text-slate-900 block">Retailers Only</span>
-                                        <span className="text-[11px] text-slate-500">
+                                        <span className="text-xs font-bold text-stone-900 block">Retailers Only</span>
+                                        <span className="text-[11px] text-stone-500">
                                             Only retailers need membership; regular customers can order without it.
                                         </span>
                                     </div>
@@ -336,8 +336,8 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                 <label
                                     className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition ${
                                         data.membership_required_for === 'both'
-                                            ? 'bg-white border-purple-400 shadow-xs'
-                                            : 'bg-white/60 border-slate-200/80 hover:border-slate-300'
+                                            ? 'bg-[#FFFDF9] border-[#14532D] shadow-xs'
+                                            : 'bg-[#FFFDF9]/70 border-[#E6DFD3] hover:border-[#D6CEC0]'
                                     }`}
                                 >
                                     <input
@@ -346,11 +346,11 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                         value="both"
                                         checked={data.membership_required_for === 'both'}
                                         onChange={() => setData('membership_required_for', 'both')}
-                                        className="mt-0.5 accent-purple-600"
+                                        className="mt-0.5 accent-[#14532D]"
                                     />
                                     <div>
-                                        <span className="text-xs font-bold text-slate-900 block">Customers &amp; Retailers</span>
-                                        <span className="text-[11px] text-slate-500">
+                                        <span className="text-xs font-bold text-stone-900 block">Customers &amp; Retailers</span>
+                                        <span className="text-[11px] text-stone-500">
                                             Both customers and retailers must have an active membership to order.
                                         </span>
                                     </div>
@@ -364,20 +364,20 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                 </div>
 
                 {/* Loyalty Point Value Configuration */}
-                <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5">
-                    <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-                        <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-6 shadow-xs space-y-5">
+                    <div className="flex items-center gap-2.5 pb-3 border-b border-[#EFE9DE]">
+                        <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center">
                             <Coins className="w-5 h-5" />
                         </div>
                         <div>
-                            <h2 className="text-sm font-bold text-slate-900">Loyalty Points Conversion Rate</h2>
-                            <p className="text-[11px] text-slate-400">Set how many loyalty points equal ₹1 during checkout &amp; top-ups</p>
+                            <h2 className="font-display text-base font-bold text-stone-900">Loyalty Points Conversion Rate</h2>
+                            <p className="text-[11px] text-stone-400">Set how many loyalty points equal ₹1 during checkout &amp; top-ups</p>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                            <label className="block text-xs font-semibold text-stone-700 mb-1.5">
                                 Points Required per ₹1 (Redeem / Top-up)
                             </label>
                             <input
@@ -386,13 +386,13 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                 step="1"
                                 value={data.points_per_rupee}
                                 onChange={(e) => setData('points_per_rupee', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                             />
                             {errors.points_per_rupee && <p className="text-xs text-rose-500 mt-1">{errors.points_per_rupee}</p>}
                         </div>
 
                         <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                            <label className="block text-xs font-semibold text-stone-700 mb-1.5">
                                 Points Earned per ₹100 Spent
                             </label>
                             <input
@@ -402,47 +402,47 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                 disabled={!data.earn_points_on_order}
                                 value={data.points_per_100_rupees}
                                 onChange={(e) => setData('points_per_100_rupees', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 disabled:bg-slate-100 disabled:text-slate-400"
+                                className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none disabled:bg-[#F4EFE6] disabled:text-stone-400"
                             />
                             {errors.points_per_100_rupees && <p className="text-xs text-rose-500 mt-1">{errors.points_per_100_rupees}</p>}
                         </div>
                     </div>
 
-                    <label className="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
+                    <label className="flex items-start gap-3 p-4 rounded-xl bg-[#FAF7F2] border border-[#E6DFD3] cursor-pointer">
                         <input
                             type="checkbox"
                             checked={data.earn_points_on_order}
                             onChange={(e) => setData('earn_points_on_order', e.target.checked)}
-                            className="mt-0.5 rounded accent-purple-600"
+                            className="mt-0.5 rounded accent-[#14532D]"
                         />
                         <div>
-                            <span className="text-xs font-bold text-slate-900 block">
+                            <span className="text-xs font-bold text-stone-900 block">
                                 Award Loyalty Points on Order Placement
                             </span>
-                            <span className="text-[11px] text-slate-500">
+                            <span className="text-[11px] text-stone-500">
                                 When enabled, customers earn {Number(data.points_per_100_rupees || 0)} point(s) for every ₹100 spent on an order.
                             </span>
                         </div>
                     </label>
 
-                    <label className="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
+                    <label className="flex items-start gap-3 p-4 rounded-xl bg-[#FAF7F2] border border-[#E6DFD3] cursor-pointer">
                         <input
                             type="checkbox"
                             checked={data.level_up_rewards_enabled}
                             onChange={(e) => setData('level_up_rewards_enabled', e.target.checked)}
-                            className="mt-0.5 rounded accent-purple-600"
+                            className="mt-0.5 rounded accent-[#14532D]"
                         />
                         <div>
-                            <span className="text-xs font-bold text-slate-900 block">
+                            <span className="text-xs font-bold text-stone-900 block">
                                 Award Loyalty Points on Shopping Level-Up
                             </span>
-                            <span className="text-[11px] text-slate-500">
+                            <span className="text-[11px] text-stone-500">
                                 When enabled, customers earn the configured bonus points when reaching a new shopping level (Bronze, Silver, Gold, etc.).
                             </span>
                         </div>
                     </label>
 
-                    <div className="p-4 rounded-xl bg-purple-50/70 border border-purple-100 text-xs text-purple-900 space-y-1">
+                    <div className="p-4 rounded-xl bg-[#EDF5F0] border border-[#D5E8DC] text-xs text-[#14532D] space-y-1">
                         <p className="font-bold">Live Preview:</p>
                         <p>&bull; Conversion rate: <span className="font-bold">{pointsPerRupee} Points = ₹1.00</span></p>
                         <p>&bull; Member pays <span className="font-bold">₹{data.membership_fee || 0}/month</span> and receives <span className="font-bold">{Number(data.membership_bonus_points || 0).toLocaleString()} Points</span> (worth <span className="font-bold">₹{bonusWorth}</span>)</p>
@@ -454,7 +454,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                     Earn {Number(data.points_per_100_rupees || 0)} point(s) per ₹100 spent (₹500 order = {5 * Number(data.points_per_100_rupees || 0)} points)
                                 </span>
                             ) : (
-                                <span className="font-bold text-slate-600">Disabled (0 points earned on orders)</span>
+                                <span className="font-bold text-stone-600">Disabled (0 points earned on orders)</span>
                             )}
                         </p>
                     </div>
@@ -464,7 +464,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#14532D] hover:bg-[#0D351D] disabled:opacity-60 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer"
                     >
                         <Save className="w-4 h-4" />
                         <span>{processing ? 'Saving...' : 'Save Settings'}</span>
@@ -475,33 +475,33 @@ export default function Index({ settings, business = {}, delivery = {} }) {
 
                 {activeTab === 'delivery' && (
                     <form onSubmit={handleDeliverySubmit} className="space-y-6">
-                        <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5">
-                            <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-                                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-6 shadow-xs space-y-5">
+                            <div className="flex items-center gap-2.5 pb-3 border-b border-[#EFE9DE]">
+                                <div className="w-9 h-9 rounded-xl bg-[#EDF5F0] text-[#14532D] border border-[#D5E8DC] flex items-center justify-center">
                                     <Truck className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h2 className="text-sm font-bold text-slate-900">Delivery Charge Rules</h2>
-                                    <p className="text-[11px] text-slate-400">
+                                    <h2 className="font-display text-base font-bold text-stone-900">Delivery Charge Rules</h2>
+                                    <p className="text-[11px] text-stone-400">
                                         Configure whether delivery fees apply and the minimum order for free delivery
                                     </p>
                                 </div>
                             </div>
 
-                            <label className="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
+                            <label className="flex items-start gap-3 p-4 rounded-xl bg-[#FAF7F2] border border-[#E6DFD3] cursor-pointer">
                                 <input
                                     type="checkbox"
                                     checked={deliveryForm.data.delivery_charge_enabled}
                                     onChange={(e) =>
                                         deliveryForm.setData('delivery_charge_enabled', e.target.checked)
                                     }
-                                    className="mt-0.5 rounded accent-purple-600"
+                                    className="mt-0.5 rounded accent-[#14532D]"
                                 />
                                 <div>
-                                    <span className="text-xs font-bold text-slate-900 block">
+                                    <span className="text-xs font-bold text-stone-900 block">
                                         Charge Delivery Fee on Orders
                                     </span>
-                                    <span className="text-[11px] text-slate-500">
+                                    <span className="text-[11px] text-stone-500">
                                         Disable this option to offer free delivery on every order regardless of order value.
                                     </span>
                                 </div>
@@ -510,7 +510,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                             {deliveryForm.data.delivery_charge_enabled && (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                                        <label className="block text-[11px] font-semibold text-stone-600 mb-1">
                                             Delivery Charge (₹)
                                         </label>
                                         <input
@@ -521,7 +521,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                             onChange={(e) =>
                                                 deliveryForm.setData('delivery_charge_amount', e.target.value)
                                             }
-                                            className="w-full rounded-xl border border-slate-200 text-xs py-2.5 px-3 font-mono"
+                                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white text-stone-900 text-xs py-2.5 px-3 font-mono focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                         />
                                         {deliveryForm.errors.delivery_charge_amount && (
                                             <p className="text-xs text-rose-500 mt-1">
@@ -531,7 +531,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                     </div>
 
                                     <div>
-                                        <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                                        <label className="block text-[11px] font-semibold text-stone-600 mb-1">
                                             Free Delivery Min. Order (₹)
                                         </label>
                                         <input
@@ -542,9 +542,9 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                             onChange={(e) =>
                                                 deliveryForm.setData('free_delivery_min_order', e.target.value)
                                             }
-                                            className="w-full rounded-xl border border-slate-200 text-xs py-2.5 px-3 font-mono"
+                                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white text-stone-900 text-xs py-2.5 px-3 font-mono focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                         />
-                                        <p className="text-[10px] text-slate-400 mt-1">
+                                        <p className="text-[10px] text-stone-400 mt-1">
                                             Set 0 to charge delivery fee on all orders.
                                         </p>
                                         {deliveryForm.errors.free_delivery_min_order && (
@@ -556,7 +556,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                 </div>
                             )}
 
-                            <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100 text-xs text-emerald-900">
+                            <div className="p-3.5 rounded-xl bg-[#EDF5F0] border border-[#D5E8DC] text-xs text-[#14532D]">
                                 {!deliveryForm.data.delivery_charge_enabled ? (
                                     <span className="font-semibold">
                                         Delivery is FREE on all orders.
@@ -584,7 +584,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                             <button
                                 type="submit"
                                 disabled={deliveryForm.processing}
-                                className="inline-flex items-center gap-2 px-5 py-2.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#14532D] hover:bg-[#0D351D] disabled:opacity-60 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer"
                             >
                                 <Save className="w-4 h-4" />
                                 <span>{deliveryForm.processing ? 'Saving...' : 'Save Delivery Settings'}</span>

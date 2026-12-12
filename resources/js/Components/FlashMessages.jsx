@@ -23,25 +23,25 @@ export default function FlashMessages() {
             toastOptions={{
                 duration: 3500,
                 style: {
-                    background: '#ffffff',
-                    color: '#0f172a',
-                    border: '1px solid #f1f5f9',
-                    boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05)',
+                    background: '#FFFFFF',
+                    color: '#0F172A',
+                    border: '1px solid #E2E8F0',
+                    boxShadow: '0 10px 25px -5px rgb(15 23 42 / 0.08), 0 4px 10px -4px rgb(15 23 42 / 0.05)',
                     borderRadius: '12px',
                     fontSize: '13px',
-                    fontWeight: '500',
+                    fontWeight: '600',
                     padding: '12px 16px',
                 },
                 success: {
                     iconTheme: {
-                        primary: '#10b981',
-                        secondary: '#ffffff',
+                        primary: '#059669',
+                        secondary: '#ECFDF5',
                     },
                 },
                 error: {
                     iconTheme: {
-                        primary: '#f43f5e',
-                        secondary: '#ffffff',
+                        primary: '#E11D48',
+                        secondary: '#FFF1F2',
                     },
                 },
             }}

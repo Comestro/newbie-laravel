@@ -2,8 +2,10 @@ import React from 'react';
 import { Link } from '@inertiajs/react';
 
 const ACCENT_STYLES = {
-    purple: 'bg-purple-600 hover:bg-purple-700',
-    emerald: 'bg-emerald-600 hover:bg-emerald-700',
+    purple: 'bg-[#14532D] hover:bg-[#0D351D] text-white',
+    forest: 'bg-[#14532D] hover:bg-[#0D351D] text-white',
+    emerald: 'bg-[#166534] hover:bg-[#14532D] text-white',
+    gold: 'bg-amber-600 hover:bg-amber-700 text-white',
 };
 
 export default function HeaderActionButton({

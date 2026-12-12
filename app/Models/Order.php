@@ -34,12 +34,23 @@ class Order extends Model
         'coupon_discount' => 'decimal:2',
         'delivery_fee' => 'decimal:2',
         'address' => 'array',
+        'is_b2b' => 'boolean',
 
     ];
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function retailerProfile(): BelongsTo
+    {
+        return $this->belongsTo(RetailerProfile::class);
+    }
+
+    public function placedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'placed_by_user_id');
     }
 
     public function address(): BelongsTo
@@ -55,6 +66,16 @@ class Order extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function ledgerEntries(): HasMany
+    {
+        return $this->hasMany(LedgerEntry::class);
+    }
+
+    public function coinTransactions(): HasMany
+    {
+        return $this->hasMany(CoinTransaction::class);
     }
 
     public function latestPayment(): HasOne
@@ -135,6 +156,7 @@ class Order extends Model
             $bucket = $grouped->get($cursor->format($groupFormat), collect());
             $revenue = $bucket->filter(function (Order $o) {
                 $status = $o->status instanceof \BackedEnum ? $o->status->value : (string) $o->status;
+
                 return strtoupper($status) !== OrderStatus::CANCELLED->value;
             })->sum('total_amount');
 

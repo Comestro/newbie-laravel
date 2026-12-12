@@ -2,13 +2,16 @@
 
 use App\Http\Controllers\Admin\AdminBannerController;
 use App\Http\Controllers\Admin\AdminCategoryController;
+use App\Http\Controllers\Admin\AdminCoinController;
 use App\Http\Controllers\Admin\AdminCouponController;
 use App\Http\Controllers\Admin\AdminCustomerController;
 use App\Http\Controllers\Admin\AdminCustomerLoyaltyController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminOfferController;
 use App\Http\Controllers\Admin\AdminOrderController;
+use App\Http\Controllers\Admin\AdminPaymentController;
 use App\Http\Controllers\Admin\AdminProductController;
+use App\Http\Controllers\Admin\AdminRetailerLedgerController;
 use App\Http\Controllers\Admin\AdminRetailerReviewController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminStaffController;
@@ -132,21 +135,28 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
     ->name('admin.')
     ->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])
-            ->middleware(EnsureUserIsAdmin::class . ':dashboard')
+            ->middleware(EnsureUserIsAdmin::class.':dashboard')
             ->name('dashboard');
 
-        Route::middleware(EnsureUserIsAdmin::class . ':products')->group(function () {
+        Route::post('/payments', [AdminPaymentController::class, 'store'])
+            ->name('payments.store');
+
+        Route::middleware(EnsureUserIsAdmin::class.':products')->group(function () {
             Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
             Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');
             Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
             Route::get('/products/{product:id}/edit', [AdminProductController::class, 'edit'])->name('products.edit');
             Route::match(['put', 'patch', 'post'], '/products/{product:id}', [AdminProductController::class, 'update'])->name('products.update');
+            Route::patch('/products/{product:id}/quick-update', [AdminProductController::class, 'quickUpdate'])->name('products.quick-update');
             Route::post('/products/{product:id}/toggle-active', [AdminProductController::class, 'toggleActive'])->name('products.toggle-active');
             Route::post('/products/{product:id}/add-qty', [AdminProductController::class, 'addQty'])->name('products.add-qty');
             Route::delete('/products/{product:id}', [AdminProductController::class, 'destroy'])->name('products.destroy');
+
+            Route::post('/coin-settings', [AdminCoinController::class, 'updateSettings'])->name('coin-settings.update');
+            Route::post('/coins/bonus', [AdminCoinController::class, 'awardBonus'])->name('coins.bonus');
         });
 
-        Route::middleware(EnsureUserIsAdmin::class . ':categories')->group(function () {
+        Route::middleware(EnsureUserIsAdmin::class.':categories')->group(function () {
             Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
             Route::get('/categories/create', [AdminCategoryController::class, 'create'])->name('categories.create');
             Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
@@ -156,7 +166,7 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
             Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
         });
 
-        Route::middleware(EnsureUserIsAdmin::class . ':orders')->group(function () {
+        Route::middleware(EnsureUserIsAdmin::class.':orders')->group(function () {
             Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
             Route::get('/orders/create', [AdminOrderController::class, 'create'])->name('orders.create');
             Route::post('/orders', [AdminOrderController::class, 'store'])->name('orders.store');
@@ -168,7 +178,12 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
             Route::get('/orders/{order}/invoice', [AdminOrderController::class, 'invoice'])->name('orders.invoice');
         });
 
-        Route::middleware(EnsureUserIsAdmin::class . ':retailers')->group(function () {
+        Route::middleware(EnsureUserIsAdmin::class.':retailers')->group(function () {
+            Route::get('/retailers', [AdminRetailerLedgerController::class, 'index'])->name('retailers.index');
+            Route::get('/retailers/{retailerProfile}', [AdminRetailerLedgerController::class, 'show'])->name('retailers.show');
+            Route::post('/retailers/{retailerProfile}/moqs', [AdminRetailerLedgerController::class, 'upsertMoq'])->name('retailers.moqs.upsert');
+            Route::delete('/retailers/{retailerProfile}/moqs/{moq}', [AdminRetailerLedgerController::class, 'destroyMoq'])->name('retailers.moqs.destroy');
+
             Route::get('/review-retailer', [AdminRetailerReviewController::class, 'index'])->name('reviewretailer');
             Route::get('/review-retailer/create', [AdminRetailerReviewController::class, 'create'])->name('reviewretailer.create');
             Route::post('/review-retailer', [AdminRetailerReviewController::class, 'store'])->name('reviewretailer.store');
@@ -178,7 +193,7 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
             Route::post('/review-retailer/{user}/reject', [AdminRetailerReviewController::class, 'reject'])->name('reviewretailer.reject');
         });
 
-        Route::middleware(EnsureUserIsAdmin::class . ':customers')->group(function () {
+        Route::middleware(EnsureUserIsAdmin::class.':customers')->group(function () {
             Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers');
             Route::get('/customers/{user}', [AdminCustomerController::class, 'show'])->name('customers.show');
             Route::put('/customers/{user}', [AdminCustomerController::class, 'update'])->name('customers.update');
@@ -197,7 +212,7 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
             Route::delete('/customer-loyalty/milestones/{milestone}', [AdminCustomerLoyaltyController::class, 'destroyMilestone'])->name('customer-loyalty.milestones.destroy');
         });
 
-        Route::middleware(EnsureUserIsAdmin::class . ':coupons')->group(function () {
+        Route::middleware(EnsureUserIsAdmin::class.':coupons')->group(function () {
             Route::get('/coupons', [AdminCouponController::class, 'index'])->name('coupons.index');
             Route::get('/coupons/create', [AdminCouponController::class, 'create'])->name('coupons.create');
             Route::post('/coupons', [AdminCouponController::class, 'store'])->name('coupons.store');
@@ -207,7 +222,7 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
             Route::delete('/coupons/{coupon}', [AdminCouponController::class, 'destroy'])->name('coupons.destroy');
         });
 
-        Route::middleware(EnsureUserIsAdmin::class . ':offers')->group(function () {
+        Route::middleware(EnsureUserIsAdmin::class.':offers')->group(function () {
             Route::get('/offers', [AdminOfferController::class, 'index'])->name('offers.index');
             Route::get('/offers/create', [AdminOfferController::class, 'create'])->name('offers.create');
             Route::post('/offers', [AdminOfferController::class, 'store'])->name('offers.store');
@@ -217,14 +232,14 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
             Route::delete('/offers/{offer}', [AdminOfferController::class, 'destroy'])->name('offers.destroy');
         });
 
-        Route::middleware(EnsureUserIsAdmin::class . ':settings')->group(function () {
+        Route::middleware(EnsureUserIsAdmin::class.':settings')->group(function () {
             Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings');
             Route::post('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
             Route::post('/settings/business', [AdminSettingsController::class, 'updateBusiness'])->name('settings.business.update');
             Route::post('/settings/delivery', [AdminSettingsController::class, 'updateDelivery'])->name('settings.delivery.update');
         });
 
-        Route::middleware(EnsureUserIsAdmin::class . ':banners')->group(function () {
+        Route::middleware(EnsureUserIsAdmin::class.':banners')->group(function () {
             Route::get('/banners', [AdminBannerController::class, 'index'])->name('banners.index');
             Route::get('/banners/create', [AdminBannerController::class, 'create'])->name('banners.create');
             Route::post('/banners', [AdminBannerController::class, 'store'])->name('banners.store');
@@ -234,7 +249,7 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
             Route::delete('/banners/{banner}', [AdminBannerController::class, 'destroy'])->name('banners.destroy');
         });
 
-        Route::middleware(EnsureUserIsAdmin::class . ':staff')->group(function () {
+        Route::middleware(EnsureUserIsAdmin::class.':staff')->group(function () {
             Route::get('/staff', [AdminStaffController::class, 'index'])->name('staff.index');
             Route::get('/staff/create', [AdminStaffController::class, 'create'])->name('staff.create');
             Route::post('/staff', [AdminStaffController::class, 'store'])->name('staff.store');
@@ -251,6 +266,7 @@ Route::middleware(['auth', 'verified', EnsureUserIsRetailer::class])
     ->name('retailer.')
     ->group(function () {
         Route::get('/dashboard', [RetailerController::class, 'dashboard'])->name('dashboard');
+        Route::post('/orders', [RetailerController::class, 'storeDashboardOrder'])->name('orders.store');
         Route::get('/quick-order', [RetailerController::class, 'quickOrder'])->name('quick-order');
         Route::post('/quick-order', [RetailerController::class, 'storeQuickOrder'])->name('quick-order.store');
         Route::post('/quick-order/cart', [RetailerController::class, 'syncQuickCart'])->name('quick-order.cart.sync');
@@ -264,14 +280,9 @@ Route::middleware(['auth', 'verified', EnsureUserIsRetailer::class])
         Route::get('/kyc', [RetailerController::class, 'kyc'])->name('kyc');
     });
 
-
-
-
-
-
-    Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class . ':staff'])
-        ->prefix('artisan')
-        ->group(function () {
+Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class.':staff'])
+    ->prefix('artisan')
+    ->group(function () {
         $artisanCommands = [
             'migrate' => [
                 'label' => '🚀 php artisan migrate',
@@ -352,11 +363,11 @@ Route::middleware(['auth', 'verified', EnsureUserIsRetailer::class])
         $renderArtisanOutput = function (string $title, string $color, string $output, string $fallback) {
             return response(
                 '<div style="background:#0f172a;color:#f8fafc;padding:30px;min-height:100vh;font-family:system-ui;">'
-                . '<div style="max-width:700px;margin:0 auto;">'
-                . '<h2 style="color:' . $color . ';">' . e($title) . '</h2>'
-                . '<pre style="background:#1e293b;color:#4ade80;padding:16px;border-radius:8px;border:1px solid #334155;font-family:monospace;white-space:pre-wrap;">' . e($output ?: $fallback) . '</pre>'
-                . '<br><a href="/artisan" style="color:#38bdf8;text-decoration:none;font-weight:bold;">← Back to Artisan Tools</a>'
-                . '</div></div>'
+                .'<div style="max-width:700px;margin:0 auto;">'
+                .'<h2 style="color:'.$color.';">'.e($title).'</h2>'
+                .'<pre style="background:#1e293b;color:#4ade80;padding:16px;border-radius:8px;border:1px solid #334155;font-family:monospace;white-space:pre-wrap;">'.e($output ?: $fallback).'</pre>'
+                .'<br><a href="/artisan" style="color:#38bdf8;text-decoration:none;font-weight:bold;">← Back to Artisan Tools</a>'
+                .'</div></div>'
             );
         };
 
@@ -365,12 +376,12 @@ Route::middleware(['auth', 'verified', EnsureUserIsRetailer::class])
             $buttons = '';
 
             foreach ($artisanCommands as $slug => $cfg) {
-                $onsubmit = isset($cfg['confirm']) ? ' onsubmit="return confirm(\'' . e($cfg['confirm']) . '\')"' : '';
-                $cls = trim('btn ' . ($cfg['buttonClass'] ?? ''));
-                $buttons .= '<form method="POST" action="/artisan/' . e($slug) . '"' . $onsubmit . '>'
-                    . '<input type="hidden" name="_token" value="' . $csrf . '">'
-                    . '<button type="submit" class="' . $cls . '">' . e($cfg['label']) . '</button>'
-                    . '</form>';
+                $onsubmit = isset($cfg['confirm']) ? ' onsubmit="return confirm(\''.e($cfg['confirm']).'\')"' : '';
+                $cls = trim('btn '.($cfg['buttonClass'] ?? ''));
+                $buttons .= '<form method="POST" action="/artisan/'.e($slug).'"'.$onsubmit.'>'
+                    .'<input type="hidden" name="_token" value="'.$csrf.'">'
+                    .'<button type="submit" class="'.$cls.'">'.e($cfg['label']).'</button>'
+                    .'</form>';
             }
 
             $html = <<<HTML

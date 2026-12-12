@@ -62,7 +62,7 @@ export default function CategoryForm({ category = null, parentCategories = [] })
             action={
                 <Link
                     href={route('admin.categories.index')}
-                    className="hidden sm:inline-flex text-xs font-semibold text-slate-500 hover:text-slate-800 items-center gap-1"
+                    className="hidden sm:inline-flex text-xs font-semibold text-stone-500 hover:text-[#14532D] items-center gap-1"
                 >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Back to Categories</span>
@@ -72,21 +72,21 @@ export default function CategoryForm({ category = null, parentCategories = [] })
             <Head title={`${isEdit ? 'Edit ' + category.name : 'Create Category'} - Admin Console`} />
 
             <div className="max-w-xl">
-                <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-slate-100 p-6 shadow-xs space-y-5">
-                    <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-slate-800 font-semibold text-sm">
-                        {isEdit ? <Edit3 className="w-4 h-4 text-purple-600" /> : <PlusCircle className="w-4 h-4 text-purple-600" />}
+                <form onSubmit={handleSubmit} className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-6 shadow-xs space-y-5">
+                    <div className="flex items-center gap-2 pb-2.5 border-b border-[#EFE9DE] text-stone-900 font-display font-semibold text-base">
+                        {isEdit ? <Edit3 className="w-4 h-4 text-[#14532D]" /> : <PlusCircle className="w-4 h-4 text-[#14532D]" />}
                         <span>{isEdit ? 'Edit Category Details' : 'New Category Details'}</span>
                     </div>
 
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">
-                                Parent Category <span className="text-slate-400 font-normal">(optional, leave empty for Main Category)</span>
+                            <label className="block text-xs font-semibold text-stone-700 mb-1">
+                                Parent Category <span className="text-stone-400 font-normal">(optional, leave empty for Main Category)</span>
                             </label>
                             <select
                                 value={data.parent_id}
                                 onChange={(e) => setData('parent_id', e.target.value)}
-                                className="w-full text-xs px-3 py-2.5 rounded-lg border border-slate-200/80 bg-white text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none"
+                                className="w-full text-xs px-3 py-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                             >
                                 <option value="">None (Main Category)</option>
                                 {parentCategories.map((p) => (
@@ -99,7 +99,7 @@ export default function CategoryForm({ category = null, parentCategories = [] })
                         </div>
 
                         <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            <label className="block text-xs font-semibold text-stone-700 mb-1">
                                 Category Name <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -107,7 +107,7 @@ export default function CategoryForm({ category = null, parentCategories = [] })
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
                                 placeholder="e.g. Milk & Dairy, Bakery, Fresh Produce..."
-                                className="w-full text-xs px-3 py-2.5 rounded-lg border border-slate-200/80 bg-white text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none"
+                                className="w-full text-xs px-3 py-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                 required
                                 autoFocus
                             />
@@ -115,33 +115,33 @@ export default function CategoryForm({ category = null, parentCategories = [] })
                         </div>
 
                         <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">
-                                URL Slug <span className="text-slate-400 font-normal">(optional, auto-generated from name)</span>
+                            <label className="block text-xs font-semibold text-stone-700 mb-1">
+                                URL Slug <span className="text-stone-400 font-normal">(optional, auto-generated from name)</span>
                             </label>
                             <input
                                 type="text"
                                 value={data.slug}
                                 onChange={(e) => setData('slug', e.target.value)}
                                 placeholder="e.g. milk-and-dairy"
-                                className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200/80 bg-white text-slate-900 font-mono text-[11px] focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none"
+                                className="w-full text-xs px-3 py-2 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white text-stone-900 font-mono text-[11px] focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                             />
                             {errors.slug && <p className="text-rose-500 text-[10px] mt-1">{errors.slug}</p>}
                         </div>
 
                         {/* Category Icon / Image */}
                         <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                                Category Image / Icon <span className="text-slate-400 font-normal">(defaults to 📦)</span>
+                            <label className="block text-xs font-semibold text-stone-700 mb-1.5">
+                                Category Image / Icon <span className="text-stone-400 font-normal">(defaults to 📦)</span>
                             </label>
-                            <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl border border-slate-200/80 bg-slate-50/60">
-                                <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden">
+                            <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2]">
+                                <div className="w-12 h-12 rounded-xl bg-white border border-[#E6DFD3] flex items-center justify-center shrink-0 overflow-hidden">
                                     <CategoryIcon icon={previewIcon} name={data.name} className="w-10 h-10" textClassName="text-2xl" />
                                 </div>
 
                                 <div className="flex-1 min-w-[180px] space-y-2">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-purple-300 text-xs font-semibold text-slate-700 cursor-pointer transition">
-                                            <Upload className="w-3.5 h-3.5 text-purple-600" />
+                                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E6DFD3] hover:border-[#14532D] text-xs font-semibold text-stone-700 cursor-pointer transition">
+                                            <Upload className="w-3.5 h-3.5 text-[#14532D]" />
                                             <span>Upload Image</span>
                                             <input
                                                 type="file"
@@ -176,7 +176,7 @@ export default function CategoryForm({ category = null, parentCategories = [] })
                                             }));
                                         }}
                                         placeholder="Or paste an emoji / icon URL (optional)"
-                                        className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200/80 bg-white text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none"
+                                        className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-[#E6DFD3] bg-white text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                     />
                                 </div>
                             </div>
@@ -185,12 +185,12 @@ export default function CategoryForm({ category = null, parentCategories = [] })
                         </div>
 
                         <div className="pt-1">
-                            <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <label className="flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer">
                                 <input
                                     type="checkbox"
                                     checked={data.is_active}
                                     onChange={(e) => setData('is_active', e.target.checked)}
-                                    className="rounded accent-purple-600 h-4 w-4"
+                                    className="rounded accent-[#14532D] h-4 w-4"
                                 />
                                 <span>Active</span>
                             </label>
@@ -198,17 +198,17 @@ export default function CategoryForm({ category = null, parentCategories = [] })
                     </div>
 
                     {/* Submit Actions */}
-                    <div className="border-t border-slate-100 pt-5 flex items-center justify-end gap-3">
+                    <div className="border-t border-[#EFE9DE] pt-5 flex items-center justify-end gap-3">
                         <Link
                             href={route('admin.categories.index')}
-                            className="px-4 py-2 border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold text-xs rounded-lg transition"
+                            className="px-4 py-2 border border-[#E6DFD3] text-stone-600 hover:bg-[#F4EFE6] font-semibold text-xs rounded-xl transition"
                         >
                             Cancel
                         </Link>
                         <button
                             type="submit"
                             disabled={processing}
-                            className="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs rounded-lg shadow-xs flex items-center gap-1.5 transition disabled:opacity-50"
+                            className="px-5 py-2.5 bg-[#14532D] hover:bg-[#0D351D] text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer"
                         >
                             <Save className="w-3.5 h-3.5" />
                             <span>{isEdit ? 'Save Changes' : 'Create Category'}</span>

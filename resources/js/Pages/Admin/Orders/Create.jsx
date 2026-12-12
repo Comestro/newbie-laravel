@@ -167,17 +167,17 @@ export default function Create({
                 </div>
 
                 {/* RIGHT: POS Receipt / Bill Panel (5 cols) */}
-                <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col lg:h-full min-h-0">
+                <div className="lg:col-span-5 bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] shadow-sm overflow-hidden flex flex-col lg:h-full min-h-0">
                     {/* Bill Header + Retailer Picker */}
-                    <div className="shrink-0 p-3.5 bg-slate-900 text-white space-y-2.5">
+                    <div className="shrink-0 p-3.5 bg-[#0D351D] text-white space-y-2.5">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                                <Receipt className="w-4 h-4 text-purple-400" />
+                                <Receipt className="w-4 h-4 text-amber-300" />
                                 <span className="text-xs font-bold uppercase tracking-wider">
                                     Current Bill
                                 </span>
                             </div>
-                            <span className="text-[11px] text-slate-300">
+                            <span className="text-[11px] text-amber-100">
                                 {data.items.length} items • {totalUnits} units
                             </span>
                         </div>
@@ -187,49 +187,49 @@ export default function Create({
                             <button
                                 type="button"
                                 onClick={() => setRetailerDropdownOpen((o) => !o)}
-                                className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700/90 border border-slate-700 text-left transition"
+                                className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-left transition"
                             >
                                 <div className="flex items-center gap-2 min-w-0">
-                                    <Store className="w-4 h-4 text-purple-400 shrink-0" />
+                                    <Store className="w-4 h-4 text-amber-300 shrink-0" />
                                     {selectedRetailer ? (
                                         <div className="min-w-0">
                                             <p className="text-xs font-bold text-white truncate">
                                                 {selectedRetailer.shop_name || selectedRetailer.name}
                                             </p>
-                                            <p className="text-[10px] text-slate-300 truncate">
+                                            <p className="text-[10px] text-emerald-100/80 truncate">
                                                 {selectedRetailer.name}
                                                 {selectedRetailer.phone ? ` • ${selectedRetailer.phone}` : ''}
                                             </p>
                                         </div>
                                     ) : (
-                                        <span className="text-xs text-slate-300">
+                                        <span className="text-xs text-emerald-100/80">
                                             Select Retailer / Customer...
                                         </span>
                                     )}
                                 </div>
-                                <span className="text-[10px] font-semibold text-purple-300 shrink-0">
+                                <span className="text-[10px] font-bold text-amber-300 shrink-0">
                                     {selectedRetailer ? 'Change' : 'Select'}
                                 </span>
                             </button>
 
                             {retailerDropdownOpen && (
-                                <div className="absolute left-0 right-0 mt-1.5 z-30 bg-white text-slate-900 rounded-xl border border-slate-200 shadow-xl overflow-hidden">
-                                    <div className="p-2 border-b border-slate-100 bg-slate-50">
+                                <div className="absolute left-0 right-0 mt-1.5 z-30 bg-[#FFFDF9] text-stone-900 rounded-xl border border-[#E6DFD3] shadow-xl overflow-hidden">
+                                    <div className="p-2 border-b border-[#EFE9DE] bg-[#FAF7F2]">
                                         <div className="relative">
-                                            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                                            <Search className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                                             <input
                                                 type="text"
                                                 value={retailerQuery}
                                                 onChange={(e) => setRetailerQuery(e.target.value)}
                                                 placeholder="Search shop, owner, phone..."
                                                 autoFocus
-                                                className="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg border border-slate-200 focus:border-purple-500 focus:ring-purple-500"
+                                                className="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg border border-[#E6DFD3] bg-white focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] focus:outline-none"
                                             />
                                         </div>
                                     </div>
-                                    <div className="max-h-56 overflow-y-auto divide-y divide-slate-100">
+                                    <div className="max-h-56 overflow-y-auto divide-y divide-[#EFE9DE]">
                                         {filteredRetailers.length === 0 ? (
-                                            <p className="p-3 text-xs text-slate-400 text-center">
+                                            <p className="p-3 text-xs text-stone-400 text-center">
                                                 No retailers found.
                                             </p>
                                         ) : (
@@ -240,15 +240,15 @@ export default function Create({
                                                         key={r.id}
                                                         type="button"
                                                         onClick={() => selectRetailer(r)}
-                                                        className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 hover:bg-purple-50/70 transition ${
-                                                            active ? 'bg-purple-50' : ''
+                                                        className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 hover:bg-[#EDF5F0] transition ${
+                                                            active ? 'bg-[#EDF5F0]' : ''
                                                         }`}
                                                     >
                                                         <div className="min-w-0">
-                                                            <p className="text-xs font-bold text-slate-900 truncate">
+                                                            <p className="text-xs font-bold text-stone-900 truncate">
                                                                 {r.shop_name || r.name}
                                                             </p>
-                                                            <p className="text-[11px] text-slate-500 truncate">
+                                                            <p className="text-[11px] text-stone-500 truncate">
                                                                 {r.name}
                                                                 {r.phone ? ` • ${r.phone}` : ''}
                                                             </p>
@@ -258,9 +258,9 @@ export default function Create({
                                                                 <span
                                                                     className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
                                                                         r.kyc_status === 'VERIFIED'
-                                                                            ? 'bg-emerald-100 text-emerald-700'
+                                                                            ? 'bg-[#EDF5F0] text-[#14532D]'
                                                                             : r.kyc_status === 'PENDING'
-                                                                            ? 'bg-amber-100 text-amber-700'
+                                                                            ? 'bg-amber-100 text-amber-800'
                                                                             : 'bg-rose-100 text-rose-700'
                                                                     }`}
                                                                 >
@@ -268,7 +268,7 @@ export default function Create({
                                                                 </span>
                                                             )}
                                                             {active && (
-                                                                <Check className="w-3.5 h-3.5 text-purple-600" />
+                                                                <Check className="w-3.5 h-3.5 text-[#14532D]" />
                                                             )}
                                                         </div>
                                                     </button>
@@ -281,16 +281,16 @@ export default function Create({
                         </div>
 
                         {selectedRetailer && (
-                            <div className="flex items-center gap-1.5 text-[11px] text-slate-300">
-                                <MapPin className="w-3 h-3 text-purple-400 shrink-0" />
+                            <div className="flex items-center gap-1.5 text-[11px] text-emerald-100">
+                                <MapPin className="w-3 h-3 text-amber-300 shrink-0" />
                                 {selectedRetailer.addresses?.length > 1 ? (
                                     <select
                                         value={data.address_id}
                                         onChange={(e) => setData('address_id', e.target.value)}
-                                        className="w-full text-[11px] rounded-lg border border-slate-700 bg-slate-800 text-slate-200 py-1 px-2"
+                                        className="w-full text-[11px] rounded-lg border border-white/20 bg-white/10 text-white py-1 px-2"
                                     >
                                         {selectedRetailer.addresses.map((addr) => (
-                                            <option key={addr.id} value={addr.id}>
+                                            <option key={addr.id} value={addr.id} className="text-stone-900">
                                                 [{addr.label || 'Address'}] {addr.line1}, {addr.city}
                                             </option>
                                         ))}
@@ -313,9 +313,9 @@ export default function Create({
                     )}
 
                     {/* Bill Line Items */}
-                    <div className="px-4 py-2.5 flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100 max-h-60 lg:max-h-none">
+                    <div className="px-4 py-2.5 flex-1 min-h-0 overflow-y-auto divide-y divide-[#EFE9DE] max-h-60 lg:max-h-none">
                         {data.items.length === 0 ? (
-                            <div className="py-10 text-center text-slate-400">
+                            <div className="py-10 text-center text-stone-400">
                                 <ShoppingBag className="w-7 h-7 mx-auto mb-1.5 opacity-40" />
                                 <p className="text-xs">Select a product on the left to add to bill</p>
                             </div>
@@ -326,15 +326,15 @@ export default function Create({
                                     className="py-2.5 first:pt-0 last:pb-0 flex items-center gap-2.5"
                                 >
                                     <div className="min-w-0 flex-1">
-                                        <p className="text-xs font-semibold text-slate-900 truncate">
+                                        <p className="text-xs font-semibold text-stone-900 truncate">
                                             {item.product_name}
                                         </p>
-                                        <p className="text-[11px] text-slate-500">
+                                        <p className="text-[11px] text-stone-500">
                                             {item.unit_size} • ₹{item.price.toFixed(2)}
                                         </p>
                                     </div>
 
-                                    <div className="inline-flex items-center border border-slate-200 rounded-lg bg-slate-50 shrink-0">
+                                    <div className="inline-flex items-center border border-[#E6DFD3] rounded-lg bg-[#FAF7F2] shrink-0">
                                         <button
                                             type="button"
                                             onClick={() =>
@@ -342,7 +342,7 @@ export default function Create({
                                                     ? removeItem(item.variant_id)
                                                     : updateQty(item.variant_id, item.quantity - 1)
                                             }
-                                            className="px-2 py-1 text-slate-600 hover:text-purple-700"
+                                            className="px-2 py-1 text-stone-600 hover:text-[#14532D]"
                                         >
                                             <Minus className="w-3 h-3" />
                                         </button>
@@ -361,14 +361,14 @@ export default function Create({
                                             onClick={() =>
                                                 updateQty(item.variant_id, item.quantity + 1)
                                             }
-                                            className="px-2 py-1 text-slate-600 hover:text-purple-700"
+                                            className="px-2 py-1 text-stone-600 hover:text-[#14532D]"
                                         >
                                             <Plus className="w-3 h-3" />
                                         </button>
                                     </div>
 
                                     <div className="text-right shrink-0 min-w-[72px]">
-                                        <p className="text-xs font-bold text-slate-900 tabular-nums">
+                                        <p className="text-xs font-bold text-stone-900 tabular-nums">
                                             ₹{(item.price * item.quantity).toFixed(2)}
                                         </p>
                                     </div>
@@ -376,7 +376,7 @@ export default function Create({
                                     <button
                                         type="button"
                                         onClick={() => removeItem(item.variant_id)}
-                                        className="p-1 text-slate-400 hover:text-rose-600 shrink-0 transition"
+                                        className="p-1 text-stone-400 hover:text-rose-600 shrink-0 transition"
                                         title="Remove"
                                     >
                                         <Trash2 className="w-3.5 h-3.5" />
@@ -387,16 +387,16 @@ export default function Create({
                     </div>
 
                     {/* Billing Adjustments & Payment Controls */}
-                    <div className="shrink-0 p-3.5 bg-slate-50/90 border-t border-slate-200/80 space-y-2.5">
+                    <div className="shrink-0 p-3.5 bg-[#FAF7F2] border-t border-[#E6DFD3] space-y-2.5">
                         <div className="grid grid-cols-3 gap-2.5">
                             <div>
-                                <label className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 mb-1">
+                                <label className="block text-[10px] font-semibold uppercase tracking-wide text-stone-500 mb-1">
                                     Method
                                 </label>
                                 <select
                                     value={data.payment_method}
                                     onChange={(e) => setData('payment_method', e.target.value)}
-                                    className="w-full text-xs rounded-lg border border-slate-200 bg-white py-1.5 px-2.5 text-slate-800"
+                                    className="w-full text-xs rounded-lg border border-[#E6DFD3] bg-white py-1.5 px-2.5 text-stone-800"
                                 >
                                     {paymentMethods.map((m) => (
                                         <option key={m} value={m}>
@@ -406,13 +406,13 @@ export default function Create({
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 mb-1">
+                                <label className="block text-[10px] font-semibold uppercase tracking-wide text-stone-500 mb-1">
                                     Payment
                                 </label>
                                 <select
                                     value={data.payment_status}
                                     onChange={(e) => setData('payment_status', e.target.value)}
-                                    className="w-full text-xs rounded-lg border border-slate-200 bg-white py-1.5 px-2.5 text-slate-800"
+                                    className="w-full text-xs rounded-lg border border-[#E6DFD3] bg-white py-1.5 px-2.5 text-stone-800"
                                 >
                                     {paymentStatuses.map((p) => (
                                         <option key={p} value={p}>
@@ -422,7 +422,7 @@ export default function Create({
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 mb-1">
+                                <label className="block text-[10px] font-semibold uppercase tracking-wide text-stone-500 mb-1">
                                     Discount (₹)
                                 </label>
                                 <input
@@ -431,7 +431,7 @@ export default function Create({
                                     step="0.01"
                                     value={data.discount}
                                     onChange={(e) => setData('discount', e.target.value)}
-                                    className="w-full text-xs rounded-lg border border-slate-200 bg-white py-1.5 px-2.5 tabular-nums"
+                                    className="w-full text-xs rounded-lg border border-[#E6DFD3] bg-white py-1.5 px-2.5 tabular-nums"
                                 />
                             </div>
                         </div>
@@ -441,24 +441,24 @@ export default function Create({
                             value={data.admin_notes}
                             onChange={(e) => setData('admin_notes', e.target.value)}
                             placeholder="Optional bill note..."
-                            className="w-full text-xs rounded-lg border border-slate-200 bg-white py-1.5 px-2.5"
+                            className="w-full text-xs rounded-lg border border-[#E6DFD3] bg-white py-1.5 px-2.5"
                         />
 
                         {/* Receipt Totals */}
-                        <div className="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1.5 text-xs">
-                            <div className="flex justify-between text-slate-600">
+                        <div className="p-3 rounded-xl bg-white border border-[#E6DFD3] space-y-1.5 text-xs">
+                            <div className="flex justify-between text-stone-600">
                                 <span>Subtotal</span>
                                 <span className="tabular-nums font-medium">₹{subtotal.toFixed(2)}</span>
                             </div>
                             {discount > 0 && (
-                                <div className="flex justify-between text-emerald-600 font-medium">
+                                <div className="flex justify-between text-[#14532D] font-medium">
                                     <span>Discount</span>
                                     <span className="tabular-nums">-₹{discount.toFixed(2)}</span>
                                 </div>
                             )}
-                            <div className="flex justify-between items-center text-sm font-extrabold text-slate-900 pt-1.5 border-t border-dashed border-slate-200">
+                            <div className="flex justify-between items-center text-sm font-extrabold text-stone-900 pt-1.5 border-t border-dashed border-[#E6DFD3]">
                                 <span>Grand Total</span>
-                                <span className="text-base text-purple-700 tabular-nums">
+                                <span className="text-base text-[#14532D] tabular-nums">
                                     ₹{grandTotal.toFixed(2)}
                                 </span>
                             </div>
@@ -472,7 +472,7 @@ export default function Create({
                                         setData('items', []);
                                         clearDraft(DRAFT_KEY);
                                     }}
-                                    className="px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition"
+                                    className="px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition"
                                 >
                                     Clear
                                 </button>
@@ -480,7 +480,7 @@ export default function Create({
                             <button
                                 type="submit"
                                 disabled={processing || !data.user_id || data.items.length === 0}
-                                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold shadow-xs transition"
+                                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#14532D] hover:bg-[#0D351D] disabled:bg-[#EBE3D5] disabled:text-stone-400 text-white text-xs font-bold shadow-xs transition cursor-pointer"
                             >
                                 <Printer className="w-4 h-4" />
                                 <span>

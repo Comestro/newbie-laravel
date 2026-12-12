@@ -41,7 +41,7 @@ function initApp() {
             root.render(<App {...props} />);
         },
         progress: {
-            color: '#4F46E5',
+            color: '#14532D',
         },
     });
 }

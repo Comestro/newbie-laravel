@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class Product extends Model
@@ -16,21 +18,14 @@ class Product extends Model
 
     protected $casts = [
         'details' => 'array',
+        'price' => 'decimal:2',
+        'default_min_qty' => 'integer',
+        'is_active' => 'boolean',
     ];
-
-    public function getIsActiveAttribute(): bool
-    {
-        return ($this->attributes['status'] ?? 'active') === 'active';
-    }
-
-    public function setIsActiveAttribute($value): void
-    {
-        $this->attributes['status'] = filter_var($value, FILTER_VALIDATE_BOOLEAN) ? 'active' : 'inactive';
-    }
 
     public function scopeActive($query)
     {
-        return $query->where('status', 'active');
+        return $query->where('status', 'active')->where('is_active', true);
     }
 
     public function getRouteKeyName()
@@ -42,11 +37,60 @@ class Product extends Model
     {
         parent::boot();
 
-        static::saving(function ($product) {
+        static::saving(function (Product $product): void {
             if (empty($product->slug)) {
                 $product->slug = Str::slug($product->name);
             }
+
+            if ($product->isDirty('is_active') && ! $product->isDirty('status')) {
+                $product->status = $product->is_active ? 'active' : 'inactive';
+            } elseif ($product->isDirty('status') && ! $product->isDirty('is_active')) {
+                $product->is_active = $product->status === 'active';
+            } elseif (! $product->exists) {
+                $product->is_active = $product->attributes['is_active'] ?? (($product->attributes['status'] ?? 'active') === 'active');
+                $product->status = $product->is_active ? 'active' : 'inactive';
+            }
         });
+    }
+
+    public function retailerMoqs(): HasMany
+    {
+        return $this->hasMany(RetailerProductMoq::class);
+    }
+
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function effectiveMinQtyFor(?RetailerProfile $retailerProfile = null): int
+    {
+        if ($retailerProfile !== null) {
+            $override = $this->relationLoaded('retailerMoqs')
+                ? $this->retailerMoqs->firstWhere('retailer_profile_id', $retailerProfile->id)
+                : $this->retailerMoqs()->where('retailer_profile_id', $retailerProfile->id)->first();
+
+            if ($override !== null) {
+                return max(1, (int) $override->min_qty);
+            }
+        }
+
+        return max(1, (int) ($this->default_min_qty ?? 1));
+    }
+
+    public function effectivePriceFor(?RetailerProfile $retailerProfile = null): float
+    {
+        if ($retailerProfile !== null) {
+            $override = $this->relationLoaded('retailerMoqs')
+                ? $this->retailerMoqs->firstWhere('retailer_profile_id', $retailerProfile->id)
+                : $this->retailerMoqs()->where('retailer_profile_id', $retailerProfile->id)->first();
+
+            if ($override !== null && $override->custom_price !== null) {
+                return (float) $override->custom_price;
+            }
+        }
+
+        return (float) ($this->price ?? 0);
     }
 
     public function variants(): HasMany
@@ -64,12 +108,12 @@ class Product extends Model
         return $this->hasMany(ProductImage::class)->orderBy('sort_order');
     }
 
-    public function primaryImage(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function primaryImage(): HasOne
     {
         return $this->hasOne(ProductImage::class)->where('is_primary', true);
     }
 
-    public static function posCatalog(): \Illuminate\Support\Collection
+    public static function posCatalog(): Collection
     {
         return static::query()
             ->active()

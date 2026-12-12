@@ -45,10 +45,10 @@ export default function Index({ banners = [] }) {
         >
             <Head title="Banners - Admin Console" />
 
-            <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
+            <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] shadow-xs overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                        <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                        <thead className="bg-[#FAF7F2] border-b border-[#EFE9DE] text-[10px] font-bold text-stone-500 uppercase tracking-wider">
                             <tr>
                                 <th className="py-3 px-4">Banner Image</th>
                                 <th className="py-3 px-4">Target Link</th>
@@ -57,12 +57,12 @@ export default function Index({ banners = [] }) {
                                 <th className="py-3 px-4 text-right">Actions</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-[#EFE9DE]">
                             {banners.length === 0 ? (
                                 <tr>
-                                    <td colSpan="5" className="py-12 text-center text-slate-400">
-                                        <ImageIcon className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-                                        <p className="font-semibold text-slate-600">No banners uploaded yet</p>
+                                    <td colSpan="5" className="py-12 text-center text-stone-400">
+                                        <ImageIcon className="w-8 h-8 mx-auto mb-2 text-stone-300" />
+                                        <p className="font-semibold text-stone-600">No banners uploaded yet</p>
                                         <p className="text-[11px] mt-0.5">Upload a banner image to display on the home page.</p>
                                     </td>
                                 </tr>
@@ -70,26 +70,26 @@ export default function Index({ banners = [] }) {
                                 banners.map((banner) => {
                                     const imgUrl = resolveImageUrl(banner.banner_image);
                                     return (
-                                        <tr key={banner.id} className="hover:bg-slate-50/70 transition">
+                                        <tr key={banner.id} className="hover:bg-[#FAF7F2] transition">
                                             <td className="py-3 px-4">
                                                 {imgUrl ? (
                                                     <img
                                                         src={imgUrl}
                                                         alt="Banner"
-                                                        className="w-36 h-16 object-cover rounded-xl border border-slate-200"
+                                                        className="w-36 h-16 object-cover rounded-xl border border-[#E6DFD3]"
                                                     />
                                                 ) : (
-                                                    <div className="w-36 h-16 rounded-xl border border-dashed border-slate-200 bg-slate-50 text-slate-400 flex items-center justify-center text-[10px]">
+                                                    <div className="w-36 h-16 rounded-xl border border-dashed border-[#D6CCBC] bg-[#FAF7F2] text-stone-400 flex items-center justify-center text-[10px]">
                                                         Processing...
                                                     </div>
                                                 )}
                                             </td>
                                             <td className="py-3 px-4">
-                                                <span className="text-[11px] text-slate-600 font-mono">
+                                                <span className="text-[11px] text-stone-600 font-mono">
                                                     {banner.cta_link || '/'}
                                                 </span>
                                             </td>
-                                            <td className="py-3 px-4 text-center font-mono text-slate-600">
+                                            <td className="py-3 px-4 text-center font-mono text-stone-600">
                                                 {banner.sort_order}
                                             </td>
                                             <td className="py-3 px-4 text-center">
@@ -105,7 +105,7 @@ export default function Index({ banners = [] }) {
                                                 <div className="inline-flex items-center gap-1.5">
                                                     <Link
                                                         href={route('admin.banners.edit', banner.id)}
-                                                        className="p-1.5 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition"
+                                                        className="p-1.5 text-stone-400 hover:text-[#14532D] hover:bg-[#EDF5F0] rounded-lg transition"
                                                         title="Edit banner"
                                                     >
                                                         <Edit className="w-3.5 h-3.5" />
@@ -119,7 +119,7 @@ export default function Index({ banners = [] }) {
                                                                 loading: false,
                                                             })
                                                         }
-                                                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer"
+                                                        className="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer"
                                                         title="Delete banner"
                                                     >
                                                         <Trash2 className="w-3.5 h-3.5" />

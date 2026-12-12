@@ -2,19 +2,24 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\LedgerEntryType;
+use App\Enums\LedgerSourceType;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateOrderStatusRequest;
 use App\Models\Address;
 use App\Models\Invoice;
+use App\Models\LedgerEntry;
 use App\Models\LoyaltyTransaction;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\RetailerProfile;
 use App\Models\User;
 use App\Notifications\OrderUpdatedNotification;
 use App\Services\LifetimeShoppingService;
@@ -30,24 +35,68 @@ class AdminOrderController extends Controller
 {
     public function index(Request $request): Response
     {
-        $status = $request->query('status');
-        $search = $request->query('search');
+        $this->authorize('viewAny', Order::class);
 
-        $orders = Order::with(['user', 'invoice'])
-            ->when($status, fn($q) => $q->where('status', $status))
-            ->when($search, function ($q) use ($search) {
-                $q->where('order_number', 'like', "%{$search}%")
-                    ->orWhereHas('user', fn($u) => $u->where('name', 'like', "%{$search}%"));
+        $status = $request->query('status');
+        $tab = (string) $request->query('tab', '');
+        $search = trim((string) $request->query('search', ''));
+
+        if ($tab === '' && $status !== null && $status !== '') {
+            $tab = match (strtoupper((string) $status)) {
+                OrderStatus::PENDING->value => 'pending',
+                OrderStatus::CONFIRMED->value, OrderStatus::PROCESSING->value, OrderStatus::SHIPPED->value => 'dispatched',
+                OrderStatus::DELIVERED->value => 'delivered',
+                OrderStatus::CANCELLED->value => 'cancelled',
+                default => 'all',
+            };
+        } elseif ($tab === '') {
+            $tab = 'all';
+        }
+
+        $orders = Order::query()
+            ->with(['user', 'retailerProfile', 'invoice', 'items'])
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->when(! $status && $tab === 'pending', fn ($q) => $q->where('status', OrderStatus::PENDING->value))
+            ->when(! $status && $tab === 'dispatched', fn ($q) => $q->whereIn('status', [
+                OrderStatus::CONFIRMED->value,
+                OrderStatus::PROCESSING->value,
+                OrderStatus::SHIPPED->value,
+            ]))
+            ->when(! $status && $tab === 'delivered', fn ($q) => $q->where('status', OrderStatus::DELIVERED->value))
+            ->when(! $status && $tab === 'cancelled', fn ($q) => $q->where('status', OrderStatus::CANCELLED->value))
+            ->when($search !== '', function ($q) use ($search): void {
+                $q->where(function ($sub) use ($search): void {
+                    $sub->where('order_number', 'like', "%{$search}%")
+                        ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"))
+                        ->orWhereHas('retailerProfile', fn ($rp) => $rp->where('shop_name', 'like', "%{$search}%"));
+                });
             })
             ->latest()
-            ->paginate(10)
+            ->paginate(15)
             ->withQueryString();
+
+        $counts = Order::query()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $tabCounts = [
+            'all' => (int) $counts->sum(),
+            'pending' => (int) ($counts[OrderStatus::PENDING->value] ?? 0),
+            'dispatched' => (int) (($counts[OrderStatus::CONFIRMED->value] ?? 0)
+                + ($counts[OrderStatus::PROCESSING->value] ?? 0)
+                + ($counts[OrderStatus::SHIPPED->value] ?? 0)),
+            'delivered' => (int) ($counts[OrderStatus::DELIVERED->value] ?? 0),
+            'cancelled' => (int) ($counts[OrderStatus::CANCELLED->value] ?? 0),
+        ];
 
         return Inertia::render('Admin/Orders/Index', [
             'orders' => $orders,
             'statuses' => OrderStatus::cases(),
+            'tabCounts' => $tabCounts,
             'filters' => [
                 'status' => $status,
+                'tab' => $tab,
                 'search' => $search,
             ],
         ]);
@@ -136,11 +185,11 @@ class AdminOrderController extends Controller
 
                 foreach ($mergedItems as $entry) {
                     $variant = $variants->get($entry['variant_id']);
-                    if (!$variant || !$variant->is_active) {
+                    if (! $variant || ! $variant->is_active) {
                         throw new \RuntimeException('One or more selected product variants are unavailable.');
                     }
                     if ($variant->stock < $entry['quantity']) {
-                        $label = ($variant->product?->name ?? 'Product') . ($variant->unit_size ? " ({$variant->unit_size})" : '');
+                        $label = ($variant->product?->name ?? 'Product').($variant->unit_size ? " ({$variant->unit_size})" : '');
                         throw new \RuntimeException("Insufficient stock for {$label}. Available: {$variant->stock}.");
                     }
 
@@ -161,11 +210,11 @@ class AdminOrderController extends Controller
                 $discount = isset($validated['discount']) ? (float) $validated['discount'] : 0.0;
                 $totalAmount = max(0, round($subtotal - $discount + $deliveryFee, 2));
 
-                $address = !empty($validated['address_id'])
+                $address = ! empty($validated['address_id'])
                     ? Address::where('user_id', $retailer->id)->find($validated['address_id'])
                     : null;
 
-                if (!$address) {
+                if (! $address) {
                     $address = $retailer->addresses->sortByDesc('is_default')->first();
                 }
 
@@ -191,16 +240,16 @@ class AdminOrderController extends Controller
                     'subtotal' => $subtotal,
                     'discount' => $discount,
                     'delivery_fee' => $deliveryFee,
-                    'order_number' => 'TMP-' . Str::uuid(),
+                    'order_number' => 'TMP-'.Str::uuid(),
                     'address' => $addressSnapshot,
                     'status' => $status,
                     'payment_status' => $paymentStatus,
                     'payment_method' => $paymentMethod,
                     'confirmed_at' => in_array($status, [OrderStatus::CONFIRMED, OrderStatus::PROCESSING, OrderStatus::SHIPPED, OrderStatus::DELIVERED], true) ? now() : null,
-                    'admin_notes' => !empty($validated['admin_notes']) ? Str::ucfirst(trim($validated['admin_notes'])) : null,
+                    'admin_notes' => ! empty($validated['admin_notes']) ? Str::ucfirst(trim($validated['admin_notes'])) : null,
                 ]);
 
-                $orderNumber = 'ORD' . str_pad((string) $order->id, 8, '0', STR_PAD_LEFT);
+                $orderNumber = 'ORD'.str_pad((string) $order->id, 8, '0', STR_PAD_LEFT);
                 $order->update(['order_number' => $orderNumber]);
 
                 Payment::create([
@@ -323,13 +372,9 @@ class AdminOrderController extends Controller
         return back()->with('success', 'Order updated successfully.');
     }
 
-    public function updateStatus(Request $request, Order $order): RedirectResponse
+    public function updateStatus(UpdateOrderStatusRequest $request, Order $order): RedirectResponse
     {
-        $request->validate([
-            'status' => ['required', Rule::enum(OrderStatus::class)],
-        ]);
-
-        $newStatus = OrderStatus::from($request->input('status'));
+        $newStatus = OrderStatus::from($request->validated('status'));
         $previousStatus = $order->status;
         $data = ['status' => $newStatus];
 
@@ -341,10 +386,48 @@ class AdminOrderController extends Controller
             default => null,
         };
 
-        DB::transaction(function () use ($order, $data, $previousStatus, $newStatus) {
+        DB::transaction(function () use ($order, $data, $previousStatus, $newStatus, $request) {
             if ($previousStatus !== OrderStatus::CANCELLED && $newStatus === OrderStatus::CANCELLED) {
                 foreach ($order->items()->with('variant')->get() as $item) {
                     $item->variant?->increment('stock', $item->quantity);
+                }
+
+                if ($order->is_b2b && $order->retailer_profile_id !== null) {
+                    $hasDebit = LedgerEntry::query()
+                        ->where('order_id', $order->id)
+                        ->where('type', LedgerEntryType::Debit->value)
+                        ->exists();
+
+                    $alreadyReversed = LedgerEntry::query()
+                        ->where('order_id', $order->id)
+                        ->where('entry_type', LedgerSourceType::Refund->value)
+                        ->exists();
+
+                    if ($hasDebit && ! $alreadyReversed && (float) $order->total_amount > 0) {
+                        $lockedProfile = RetailerProfile::query()
+                            ->whereKey($order->retailer_profile_id)
+                            ->lockForUpdate()
+                            ->first();
+
+                        if ($lockedProfile !== null) {
+                            $newBalance = round((float) $lockedProfile->current_balance - (float) $order->total_amount, 2);
+                            $lockedProfile->current_balance = $newBalance;
+                            $lockedProfile->save();
+
+                            LedgerEntry::query()->create([
+                                'retailer_profile_id' => $lockedProfile->id,
+                                'user_id' => $lockedProfile->user_id,
+                                'type' => LedgerEntryType::Credit,
+                                'entry_type' => LedgerSourceType::Refund,
+                                'amount' => (float) $order->total_amount,
+                                'balance_after' => $newBalance,
+                                'order_id' => $order->id,
+                                'description' => "Reversal for cancelled Order #{$order->order_number}",
+                                'created_by' => $request->user()?->id,
+                                'recorded_at' => now(),
+                            ]);
+                        }
+                    }
                 }
 
                 if ($order->points_used > 0 && $order->user) {
@@ -475,4 +558,3 @@ class AdminOrderController extends Controller
         ]);
     }
 }
-

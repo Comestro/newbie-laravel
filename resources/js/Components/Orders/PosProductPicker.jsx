@@ -133,11 +133,11 @@ export default function PosProductPicker({
 
     return (
         <>
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col lg:h-full">
+            <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] shadow-xs overflow-hidden flex flex-col lg:h-full">
                 {/* Search + Category Bar */}
-                <div className="shrink-0 p-3.5 border-b border-slate-100 space-y-2.5 bg-slate-50/60">
+                <div className="shrink-0 p-3.5 border-b border-[#EFE9DE] space-y-2.5 bg-[#FAF7F2]">
                     <div className="relative">
-                        <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                             ref={productSearchRef}
                             type="text"
@@ -145,13 +145,13 @@ export default function PosProductPicker({
                             onChange={(e) => setProductQuery(e.target.value)}
                             onKeyDown={handleProductSearchKeyDown}
                             placeholder="Search product or SKU (press / to focus, Enter to select first match)..."
-                            className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:border-purple-500 focus:ring-purple-500"
+                            className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-[#E6DFD3] bg-white focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] focus:outline-none"
                         />
                         {productQuery && (
                             <button
                                 type="button"
                                 onClick={() => setProductQuery('')}
-                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
                             >
                                 <X className="w-3.5 h-3.5" />
                             </button>
@@ -164,10 +164,10 @@ export default function PosProductPicker({
                                 key={cat}
                                 type="button"
                                 onClick={() => setSelectedCategory(cat)}
-                                className={`shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold transition ${
+                                className={`shrink-0 px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
                                     selectedCategory === cat
-                                        ? (isEmerald ? 'bg-emerald-600 text-white shadow-xs' : 'bg-purple-600 text-white shadow-xs')
-                                        : (isEmerald ? 'bg-white border border-slate-200 text-slate-600 hover:border-emerald-300' : 'bg-white border border-slate-200 text-slate-600 hover:border-purple-300')
+                                        ? 'bg-[#14532D] text-white shadow-xs'
+                                        : 'bg-white border border-[#E6DFD3] text-stone-600 hover:border-[#14532D]/40'
                                 }`}
                             >
                                 {cat === 'ALL' ? 'All Items' : cat}
@@ -179,13 +179,13 @@ export default function PosProductPicker({
                 {/* POS Product List (Compact Table) */}
                 <div className="flex-1 min-h-0 overflow-y-auto max-h-[55vh] lg:max-h-none">
                     {filteredProducts.length === 0 ? (
-                        <div className="py-16 text-center text-slate-400">
+                        <div className="py-16 text-center text-stone-400">
                             <Package className="w-8 h-8 mx-auto mb-2 opacity-50" />
                             <p className="text-xs font-medium">No products match your search.</p>
                         </div>
                     ) : (
                         <table className="w-full text-left text-xs">
-                            <thead className="sticky top-0 bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase z-10">
+                            <thead className="sticky top-0 bg-[#FAF7F2] border-b border-[#EFE9DE] text-[10px] font-bold text-stone-500 uppercase z-10">
                                 <tr>
                                     <th className="py-2.5 px-3.5">Product</th>
                                     <th className="py-2.5 px-2">Variants</th>
@@ -194,7 +194,7 @@ export default function PosProductPicker({
                                     <th className="py-2.5 px-3.5 text-right">Select</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100">
+                            <tbody className="divide-y divide-[#EFE9DE]">
                                 {filteredProducts.map((product) => {
                                     const variants = product.variants || [];
                                     const totalStock = variants.reduce(
@@ -216,24 +216,24 @@ export default function PosProductPicker({
                                             onClick={() => !outOfStock && openProductForAdd(product)}
                                             className={`transition ${
                                                 outOfStock
-                                                    ? 'bg-slate-50/70 opacity-55 cursor-not-allowed'
+                                                    ? 'bg-[#FAF7F2]/70 opacity-55 cursor-not-allowed'
                                                     : isSelected
-                                                    ? 'bg-purple-100/70 cursor-pointer'
+                                                    ? 'bg-[#D5E8DC]/70 cursor-pointer'
                                                     : qtyInBill > 0
-                                                    ? 'bg-purple-50/40 hover:bg-purple-50 cursor-pointer'
-                                                    : 'hover:bg-slate-50 cursor-pointer'
+                                                    ? 'bg-[#EDF5F0] hover:bg-[#D5E8DC]/40 cursor-pointer'
+                                                    : 'hover:bg-[#FAF7F2] cursor-pointer'
                                             }`}
                                         >
                                             <td className="py-2.5 px-3.5">
-                                                <p className="font-semibold text-slate-900 leading-snug">
+                                                <p className="font-semibold text-stone-900 leading-snug">
                                                     {product.name}
                                                 </p>
-                                                <p className="text-[11px] text-slate-500">
+                                                <p className="text-[11px] text-stone-500">
                                                     {product.brand ? `${product.brand} • ` : ''}
                                                     {product.category_name}
                                                 </p>
                                             </td>
-                                            <td className="py-2.5 px-2 text-[11px] text-slate-600">
+                                            <td className="py-2.5 px-2 text-[11px] text-stone-600">
                                                 {variants.length > 1
                                                     ? `${variants.length} variants`
                                                     : variants[0]?.unit_size ||
@@ -247,29 +247,29 @@ export default function PosProductPicker({
                                                             outOfStock
                                                                 ? 'bg-rose-100 text-rose-700'
                                                                 : totalStock <= 5
-                                                                ? 'bg-amber-100 text-amber-700'
-                                                                : 'bg-emerald-50 text-emerald-700'
+                                                                ? 'bg-amber-100 text-amber-800'
+                                                                : 'bg-[#EDF5F0] text-[#14532D]'
                                                         }`}
                                                     >
                                                         {outOfStock ? 'Out' : totalStock}
                                                     </span>
                                                 </td>
                                             )}
-                                            <td className="py-2.5 px-2 text-right whitespace-nowrap font-bold text-slate-900 tabular-nums">
+                                            <td className="py-2.5 px-2 text-right whitespace-nowrap font-bold text-stone-900 tabular-nums">
                                                 {minPrice === maxPrice
                                                     ? `₹${minPrice.toFixed(0)}`
                                                     : `₹${minPrice.toFixed(0)}–₹${maxPrice.toFixed(0)}`}
                                             </td>
                                             <td className="py-2.5 px-3.5 text-right">
                                                 <span
-                                                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${
+                                                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold ${
                                                         outOfStock
-                                                            ? 'bg-slate-200 text-slate-400'
+                                                            ? 'bg-[#F4EFE6] text-stone-400'
                                                             : isSelected
-                                                            ? 'bg-purple-600 text-white'
+                                                            ? 'bg-[#14532D] text-white'
                                                             : qtyInBill > 0
-                                                            ? 'bg-purple-100 text-purple-700'
-                                                            : 'bg-slate-100 text-slate-700'
+                                                            ? 'bg-[#EDF5F0] text-[#14532D] border border-[#D5E8DC]'
+                                                            : 'bg-[#FAF7F2] text-stone-700 border border-[#E6DFD3]'
                                                     }`}
                                                 >
                                                     {isSelected
@@ -291,19 +291,19 @@ export default function PosProductPicker({
             {/* Multi-Variant & Quantity Modal */}
             {selectedProduct && (
                 <div
-                    className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+                    className="fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-xs flex items-center justify-center p-4"
                     onClick={() => setSelectedProduct(null)}
                 >
                     <div
-                        className="w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden"
+                        className="w-full max-w-lg bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] shadow-2xl overflow-hidden"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/70">
+                        <div className="px-5 py-4 border-b border-[#EFE9DE] flex items-start justify-between gap-3 bg-[#FAF7F2]">
                             <div>
-                                <h3 className="text-sm font-bold text-slate-900">
+                                <h3 className="font-display text-base font-semibold text-stone-900">
                                     {selectedProduct.name}
                                 </h3>
-                                <p className="text-[11px] text-slate-500 mt-0.5">
+                                <p className="text-[11px] text-stone-500 mt-0.5">
                                     {selectedProduct.brand ? `${selectedProduct.brand} • ` : ''}
                                     {selectedProduct.category_name}
                                 </p>
@@ -311,13 +311,13 @@ export default function PosProductPicker({
                             <button
                                 type="button"
                                 onClick={() => setSelectedProduct(null)}
-                                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+                                className="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-[#F4EFE6] transition"
                             >
                                 <X className="w-4 h-4" />
                             </button>
                         </div>
 
-                        <div className="p-4 max-h-80 overflow-y-auto divide-y divide-slate-100">
+                        <div className="p-4 max-h-80 overflow-y-auto divide-y divide-[#EFE9DE]">
                             {(selectedProduct.variants || []).map((v, idx) => {
                                 const out = Number(v.stock) <= 0;
                                 const vPrice = Number(v.bulk_price ?? v.retail_price ?? 0);
@@ -334,15 +334,11 @@ export default function PosProductPicker({
                                         }`}
                                     >
                                         <div className="min-w-0 flex-1">
-                                            <p className="text-xs font-bold text-slate-900">
+                                            <p className="text-xs font-bold text-stone-900">
                                                 {v.unit_size || v.variant_name}
                                             </p>
-                                            <p className="text-[11px] text-slate-500">
-                                                <span
-                                                    className={`font-bold ${
-                                                        isEmerald ? 'text-emerald-700' : 'text-purple-700'
-                                                    }`}
-                                                >
+                                            <p className="text-[11px] text-stone-500">
+                                                <span className="font-bold text-[#14532D]">
                                                     ₹{vPrice.toFixed(2)}
                                                 </span>
                                                 {out
@@ -353,12 +349,12 @@ export default function PosProductPicker({
                                             </p>
                                         </div>
 
-                                        <div className="inline-flex items-center border border-slate-200 rounded-xl bg-white overflow-hidden shrink-0">
+                                        <div className="inline-flex items-center border border-[#E6DFD3] rounded-xl bg-white overflow-hidden shrink-0">
                                             <button
                                                 type="button"
                                                 disabled={out || qty <= 0}
                                                 onClick={() => setVariantQty(v, qty - 1)}
-                                                className="px-2.5 py-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+                                                className="px-2.5 py-1.5 text-stone-600 hover:bg-[#FAF7F2] disabled:opacity-40"
                                             >
                                                 <Minus className="w-3.5 h-3.5" />
                                             </button>
@@ -384,14 +380,14 @@ export default function PosProductPicker({
                                                 type="button"
                                                 disabled={out || qty >= Number(v.stock)}
                                                 onClick={() => setVariantQty(v, qty + 1)}
-                                                className="px-2.5 py-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+                                                className="px-2.5 py-1.5 text-stone-600 hover:bg-[#FAF7F2] disabled:opacity-40"
                                             >
                                                 <Plus className="w-3.5 h-3.5" />
                                             </button>
                                         </div>
 
                                         <div className="w-20 text-right shrink-0">
-                                            <p className="text-xs font-bold text-slate-900 tabular-nums">
+                                            <p className="text-xs font-bold text-stone-900 tabular-nums">
                                                 ₹{(vPrice * qty).toFixed(2)}
                                             </p>
                                         </div>
@@ -400,16 +396,12 @@ export default function PosProductPicker({
                             })}
                         </div>
 
-                        <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <div className="px-5 py-3.5 bg-[#FAF7F2] border-t border-[#EFE9DE] flex items-center justify-between gap-3">
                             <div>
-                                <p className="text-[10px] uppercase font-semibold text-slate-500">
+                                <p className="text-[10px] uppercase font-semibold text-stone-500">
                                     Selected Total ({selectedEntries.length} variants)
                                 </p>
-                                <p
-                                    className={`text-base font-extrabold tabular-nums ${
-                                        isEmerald ? 'text-emerald-700' : 'text-purple-700'
-                                    }`}
-                                >
+                                <p className="text-base font-extrabold tabular-nums text-[#14532D]">
                                     ₹{modalTotal.toFixed(2)}
                                 </p>
                             </div>
@@ -418,7 +410,7 @@ export default function PosProductPicker({
                                 <button
                                     type="button"
                                     onClick={() => setSelectedProduct(null)}
-                                    className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition"
+                                    className="px-4 py-2 rounded-xl border border-[#E6DFD3] bg-white hover:bg-[#F4EFE6] text-stone-700 text-xs font-semibold transition"
                                 >
                                     Cancel
                                 </button>
@@ -426,11 +418,7 @@ export default function PosProductPicker({
                                     type="button"
                                     disabled={selectedEntries.length === 0}
                                     onClick={confirmAdd}
-                                    className={`inline-flex items-center gap-1.5 px-5 py-2 rounded-xl disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold shadow-xs transition ${
-                                        isEmerald
-                                            ? 'bg-emerald-600 hover:bg-emerald-700'
-                                            : 'bg-purple-600 hover:bg-purple-700'
-                                    }`}
+                                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#14532D] hover:bg-[#0D351D] disabled:bg-[#EBE3D5] disabled:text-stone-400 text-white text-xs font-bold shadow-xs transition cursor-pointer"
                                 >
                                     <Plus className="w-3.5 h-3.5" />
                                     <span>Add to Bill</span>

@@ -81,10 +81,10 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
     const status = applicant?.apply_status || 'PENDING';
 
     const statusBadge = {
-        VERIFIED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        VERIFIED: 'bg-[#EDF5F0] text-[#14532D] border-[#D5E8DC]',
         REJECTED: 'bg-rose-50 text-rose-700 border-rose-200',
-        PENDING: 'bg-amber-50 text-amber-700 border-amber-200',
-    }[status] || 'bg-slate-100 text-slate-600 border-slate-200';
+        PENDING: 'bg-amber-50 text-amber-800 border-amber-200',
+    }[status] || 'bg-[#FAF7F2] text-stone-600 border-[#E6DFD3]';
 
     const executeApprove = () => {
         setLoading(true);
@@ -127,7 +127,7 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
             action={
                 <Link
                     href={route('admin.reviewretailer', { status })}
-                    className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900"
+                    className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-[#14532D]"
                 >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Back to KYC List</span>
@@ -140,10 +140,10 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                 {/* Left Column: Details & Documents */}
                 <div className="lg:col-span-2 space-y-6">
                     {/* Applicant & Business Details */}
-                    <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5">
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                                <Building2 className="w-4 h-4 text-purple-600" />
+                    <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-6 shadow-xs space-y-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE9DE] pb-3">
+                            <h2 className="font-display text-base font-bold text-stone-900 flex items-center gap-2">
+                                <Building2 className="w-4 h-4 text-[#14532D]" />
                                 <span>Applicant &amp; Business Information</span>
                             </h2>
                             <div className="flex items-center gap-2">
@@ -153,7 +153,7 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                                 <button
                                     type="button"
                                     onClick={() => setIsEditing((prev) => !prev)}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-purple-50 hover:border-purple-200 text-xs font-semibold text-slate-700 hover:text-purple-700 transition cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#E6DFD3] bg-[#FFFDF9] hover:bg-[#EDF5F0] hover:border-[#D5E8DC] text-xs font-semibold text-stone-700 hover:text-[#14532D] transition cursor-pointer"
                                 >
                                     {isEditing ? (
                                         <>
@@ -174,97 +174,97 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                             <form onSubmit={handleSaveEdit} className="space-y-4">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                                     <div>
-                                        <label className="block font-semibold text-slate-700 mb-1">Applicant Name</label>
+                                        <label className="block font-semibold text-stone-700 mb-1">Applicant Name</label>
                                         <input
                                             type="text"
                                             value={editForm.data.name}
                                             onChange={(e) => editForm.setData('name', e.target.value)}
-                                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3 py-2 text-xs text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                         />
                                         {editForm.errors.name && <p className="text-rose-500 mt-1">{editForm.errors.name}</p>}
                                     </div>
 
                                     <div>
-                                        <label className="block font-semibold text-slate-700 mb-1">Shop / Business Name</label>
+                                        <label className="block font-semibold text-stone-700 mb-1">Shop / Business Name</label>
                                         <input
                                             type="text"
                                             value={editForm.data.shop_name}
                                             onChange={(e) => editForm.setData('shop_name', e.target.value)}
-                                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3 py-2 text-xs text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                         />
                                         {editForm.errors.shop_name && <p className="text-rose-500 mt-1">{editForm.errors.shop_name}</p>}
                                     </div>
 
                                     <div>
-                                        <label className="block font-semibold text-slate-700 mb-1">Email Address</label>
+                                        <label className="block font-semibold text-stone-700 mb-1">Email Address</label>
                                         <input
                                             type="email"
                                             value={editForm.data.email}
                                             onChange={(e) => editForm.setData('email', e.target.value)}
-                                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3 py-2 text-xs text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                         />
                                         {editForm.errors.email && <p className="text-rose-500 mt-1">{editForm.errors.email}</p>}
                                     </div>
 
                                     <div>
-                                        <label className="block font-semibold text-slate-700 mb-1">Phone Number</label>
+                                        <label className="block font-semibold text-stone-700 mb-1">Phone Number</label>
                                         <input
                                             type="tel"
                                             maxLength={10}
                                             value={editForm.data.phone}
                                             onChange={(e) => editForm.setData('phone', e.target.value)}
-                                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3 py-2 text-xs text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                         />
                                         {editForm.errors.phone && <p className="text-rose-500 mt-1">{editForm.errors.phone}</p>}
                                     </div>
 
                                     <div>
-                                        <label className="block font-semibold text-slate-700 mb-1">GST Number (GSTIN)</label>
+                                        <label className="block font-semibold text-stone-700 mb-1">GST Number (GSTIN)</label>
                                         <input
                                             type="text"
                                             value={editForm.data.gst_number}
                                             onChange={(e) => editForm.setData('gst_number', e.target.value.toUpperCase())}
-                                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono uppercase text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3 py-2 text-xs font-mono uppercase text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                         />
                                         {editForm.errors.gst_number && <p className="text-rose-500 mt-1">{editForm.errors.gst_number}</p>}
                                     </div>
 
                                     <div>
-                                        <label className="block font-semibold text-slate-700 mb-1">Aadhaar Number (12 digits)</label>
+                                        <label className="block font-semibold text-stone-700 mb-1">Aadhaar Number (12 digits)</label>
                                         <input
                                             type="text"
                                             maxLength={12}
                                             value={editForm.data.aadhaar_card}
                                             onChange={(e) => editForm.setData('aadhaar_card', e.target.value)}
-                                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3 py-2 text-xs font-mono text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                         />
                                         {editForm.errors.aadhaar_card && <p className="text-rose-500 mt-1">{editForm.errors.aadhaar_card}</p>}
                                     </div>
 
                                     <div className="sm:col-span-2">
-                                        <label className="block font-semibold text-slate-700 mb-1">Shop Physical Address</label>
+                                        <label className="block font-semibold text-stone-700 mb-1">Shop Physical Address</label>
                                         <textarea
                                             rows={2}
                                             value={editForm.data.shop_address}
                                             onChange={(e) => editForm.setData('shop_address', e.target.value)}
-                                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                            className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3 py-2 text-xs text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] outline-none"
                                         />
                                         {editForm.errors.shop_address && <p className="text-rose-500 mt-1">{editForm.errors.shop_address}</p>}
                                     </div>
                                 </div>
 
-                                <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                                <div className="flex justify-end gap-2 pt-2 border-t border-[#EFE9DE]">
                                     <button
                                         type="button"
                                         onClick={() => setIsEditing(false)}
-                                        className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                        className="px-4 py-2 rounded-xl border border-[#E6DFD3] text-xs font-semibold text-stone-700 hover:bg-[#FAF7F2] cursor-pointer"
                                     >
                                         Cancel
                                     </button>
                                     <button
                                         type="submit"
                                         disabled={editForm.processing}
-                                        className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                                        className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#14532D] hover:bg-[#0D351D] disabled:opacity-60 text-white text-xs font-bold transition shadow-xs cursor-pointer"
                                     >
                                         <Save className="w-3.5 h-3.5" />
                                         <span>{editForm.processing ? 'Saving...' : 'Save Changes'}</span>
@@ -273,56 +273,56 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                             </form>
                         ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                            <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                            <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#EFE9DE]">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 flex items-center gap-1">
                                     <User className="w-3 h-3" /> Applicant Name
                                 </span>
-                                <p className="font-bold text-slate-900 mt-1">{applicant.name}</p>
+                                <p className="font-bold text-stone-900 mt-1">{applicant.name}</p>
                             </div>
 
-                            <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                            <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#EFE9DE]">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 flex items-center gap-1">
                                     <Building2 className="w-3 h-3" /> Shop / Business Name
                                 </span>
-                                <p className="font-bold text-slate-900 mt-1">{applicant.shop_name || 'N/A'}</p>
+                                <p className="font-bold text-stone-900 mt-1">{applicant.shop_name || 'N/A'}</p>
                             </div>
 
-                            <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                            <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#EFE9DE]">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 flex items-center gap-1">
                                     <Mail className="w-3 h-3" /> Email Address
                                 </span>
-                                <p className="font-semibold text-slate-800 mt-1">{applicant.email}</p>
+                                <p className="font-semibold text-stone-800 mt-1">{applicant.email}</p>
                             </div>
 
-                            <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                            <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#EFE9DE]">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 flex items-center gap-1">
                                     <Phone className="w-3 h-3" /> Phone Number
                                 </span>
-                                <p className="font-semibold text-slate-800 font-mono mt-1">{applicant.phone || 'Not provided'}</p>
+                                <p className="font-semibold text-stone-800 font-mono mt-1">{applicant.phone || 'Not provided'}</p>
                             </div>
 
-                            <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                            <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#EFE9DE]">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 flex items-center gap-1">
                                     <FileText className="w-3 h-3" /> GST Number (GSTIN)
                                 </span>
-                                <p className="font-bold text-slate-900 font-mono mt-1">
-                                    {applicant.gst_number || <span className="text-slate-400 font-sans font-normal">Not Provided</span>}
+                                <p className="font-bold text-stone-900 font-mono mt-1">
+                                    {applicant.gst_number || <span className="text-stone-400 font-sans font-normal">Not Provided</span>}
                                 </p>
                             </div>
 
-                            <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                            <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#EFE9DE]">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 flex items-center gap-1">
                                     <ShieldCheck className="w-3 h-3" /> Aadhaar Number
                                 </span>
-                                <p className="font-bold text-slate-900 font-mono mt-1">{applicant.aadhaar_card || 'Not provided'}</p>
+                                <p className="font-bold text-stone-900 font-mono mt-1">{applicant.aadhaar_card || 'Not provided'}</p>
                             </div>
 
-                            <div className="sm:col-span-2 p-3 rounded-xl bg-slate-50/70 border border-slate-100">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                            <div className="sm:col-span-2 p-3 rounded-xl bg-[#FAF7F2] border border-[#EFE9DE]">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 flex items-center gap-1">
                                     <MapPin className="w-3 h-3" /> Shop Physical Address
                                 </span>
-                                <p className="font-semibold text-slate-800 mt-1">
-                                    {applicant.shop_address || <span className="text-slate-400 font-normal">Not Provided</span>}
+                                <p className="font-semibold text-stone-800 mt-1">
+                                    {applicant.shop_address || <span className="text-stone-400 font-normal">Not Provided</span>}
                                 </p>
                             </div>
                         </div>
@@ -330,16 +330,16 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                     </div>
 
                     {/* Uploaded Documents */}
-                    <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-4">
-                        <h2 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3">
+                    <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-6 shadow-xs space-y-4">
+                        <h2 className="font-display text-base font-bold text-stone-900 border-b border-[#EFE9DE] pb-3">
                             Uploaded Documents
                         </h2>
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             {documents.map((doc) => (
-                                <div key={doc.label} className="border border-slate-100 rounded-xl p-3 bg-slate-50/70 flex flex-col">
+                                <div key={doc.label} className="border border-[#E6DFD3] rounded-xl p-3 bg-[#FAF7F2] flex flex-col">
                                     <div className="flex items-center justify-between mb-2">
-                                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                        <span className="text-[10px] font-bold text-stone-500 uppercase tracking-wider">
                                             {doc.label}
                                         </span>
                                         {doc.url && (
@@ -347,7 +347,7 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                                                 href={doc.url}
                                                 target="_blank"
                                                 rel="noreferrer"
-                                                className="text-[10px] font-semibold text-purple-600 hover:text-purple-700 inline-flex items-center gap-0.5"
+                                                className="text-[10px] font-semibold text-[#14532D] hover:text-[#0D351D] inline-flex items-center gap-0.5"
                                             >
                                                 <span>Open</span>
                                                 <ExternalLink className="w-3 h-3" />
@@ -357,7 +357,7 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                                     <div className="relative h-44 rounded-lg overflow-hidden group">
                                         {doc.url ? (
                                             <>
-                                                <a href={doc.url} target="_blank" rel="noreferrer" className="block h-full w-full overflow-hidden rounded-lg border border-slate-200 bg-white">
+                                                <a href={doc.url} target="_blank" rel="noreferrer" className="block h-full w-full overflow-hidden rounded-lg border border-[#E6DFD3] bg-white">
                                                     <img
                                                         src={doc.url}
                                                         alt={doc.label}
@@ -365,9 +365,9 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                                                     />
                                                 </a>
                                                 {uploadingDocField !== doc.field && (
-                                                    <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-slate-900/75 via-slate-900/40 to-transparent flex items-center gap-1.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200 z-10">
+                                                    <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-stone-950/75 via-stone-950/40 to-transparent flex items-center gap-1.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200 z-10">
                                                         <label
-                                                            className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/95 hover:bg-white text-[11px] font-semibold text-purple-700 shadow-xs transition ${
+                                                            className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#FFFDF9]/95 hover:bg-white text-[11px] font-semibold text-[#14532D] shadow-xs transition ${
                                                                 uploadingDocField !== null
                                                                     ? 'opacity-60 cursor-not-allowed pointer-events-none'
                                                                     : 'cursor-pointer'
@@ -401,13 +401,13 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                                                 )}
                                             </>
                                         ) : (
-                                            <div className="h-full rounded-lg border border-dashed border-slate-200 bg-white flex flex-col items-center justify-center gap-2.5 text-[11px] text-slate-400 text-center px-3">
+                                            <div className="h-full rounded-lg border border-dashed border-[#D6CEC0] bg-[#FFFDF9] flex flex-col items-center justify-center gap-2.5 text-[11px] text-stone-400 text-center px-3">
                                                 <span>{doc.empty}</span>
                                                 <label
-                                                    className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-purple-200 bg-purple-50/50 text-[11px] font-semibold text-purple-700 transition ${
+                                                    className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D5E8DC] bg-[#EDF5F0] text-[11px] font-semibold text-[#14532D] transition ${
                                                         uploadingDocField !== null
                                                             ? 'opacity-60 cursor-not-allowed pointer-events-none'
-                                                            : 'hover:bg-purple-100 cursor-pointer'
+                                                            : 'hover:bg-[#DDECE2] cursor-pointer'
                                                     }`}
                                                 >
                                                     <Upload className="w-3.5 h-3.5" />
@@ -427,9 +427,9 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                                             </div>
                                         )}
                                         {uploadingDocField === doc.field && (
-                                            <div className="absolute inset-0 bg-white/85 backdrop-blur-[1px] flex flex-col items-center justify-center gap-2 z-20 animate-pulse">
-                                                <Loader2 className="w-6 h-6 text-purple-600 animate-spin" />
-                                                <span className="text-[11px] font-semibold text-purple-700">Processing image...</span>
+                                            <div className="absolute inset-0 bg-[#FFFDF9]/90 backdrop-blur-[1px] flex flex-col items-center justify-center gap-2 z-20 animate-pulse">
+                                                <Loader2 className="w-6 h-6 text-[#14532D] animate-spin" />
+                                                <span className="text-[11px] font-semibold text-[#14532D]">Processing image...</span>
                                             </div>
                                         )}
                                     </div>
@@ -444,19 +444,19 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
 
                 {/* Right Column: Decision, Timeline & Membership */}
                 <div className="space-y-6">
-                <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-4">
-                    <h2 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3">
+                <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-6 shadow-xs space-y-4">
+                    <h2 className="font-display text-base font-bold text-stone-900 border-b border-[#EFE9DE] pb-3">
                         Verification Decision
                     </h2>
 
-                    <div className="text-xs text-slate-500 space-y-1">
+                    <div className="text-xs text-stone-500 space-y-1">
                         <p>
-                            <strong className="text-slate-700">Applied On:</strong>{' '}
+                            <strong className="text-stone-700">Applied On:</strong>{' '}
                             {applicant.created_at ? new Date(applicant.created_at).toLocaleString('en-IN') : '—'}
                         </p>
                         {applicant.approved_at && (
                             <p>
-                                <strong className="text-slate-700">Approved On:</strong>{' '}
+                                <strong className="text-stone-700">Approved On:</strong>{' '}
                                 {new Date(applicant.approved_at).toLocaleString('en-IN')}
                             </p>
                         )}
@@ -473,8 +473,8 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                     )}
 
                     {showRejectForm ? (
-                        <form onSubmit={handleReject} className="space-y-3 pt-2 border-t border-slate-100">
-                            <label className="block text-xs font-semibold text-slate-700">
+                        <form onSubmit={handleReject} className="space-y-3 pt-2 border-t border-[#EFE9DE]">
+                            <label className="block text-xs font-semibold text-stone-700">
                                 {status === 'VERIFIED' ? 'Reason for revoking approval' : 'Reason for rejection'}
                             </label>
                             <textarea
@@ -484,7 +484,7 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                                 required
                                 minLength={5}
                                 placeholder="e.g. Incomplete or invalid documents..."
-                                className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
+                                className="w-full text-xs p-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
                             />
                             <div className="flex gap-2">
                                 <button
@@ -497,16 +497,16 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                                 <button
                                     type="button"
                                     onClick={() => setShowRejectForm(false)}
-                                    className="px-4 py-2 border border-slate-200 text-slate-600 text-xs font-semibold rounded-xl hover:bg-slate-50 transition cursor-pointer"
+                                    className="px-4 py-2 border border-[#E6DFD3] text-stone-600 text-xs font-semibold rounded-xl hover:bg-[#FAF7F2] transition cursor-pointer"
                                 >
                                     Cancel
                                 </button>
                             </div>
                         </form>
                     ) : status === 'VERIFIED' ? (
-                        <div className="space-y-3 pt-2 border-t border-slate-100">
-                            <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
-                                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <div className="space-y-3 pt-2 border-t border-[#EFE9DE]">
+                            <div className="flex items-center gap-2 p-3 rounded-xl bg-[#EDF5F0] border border-[#D5E8DC] text-[#14532D] text-xs font-semibold">
+                                <CheckCircle2 className="w-4 h-4 text-[#14532D] shrink-0" />
                                 <span>Retailer account is approved and verified.</span>
                             </div>
                             <button
@@ -519,22 +519,22 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
                             </button>
                         </div>
                     ) : status === 'REJECTED' ? (
-                        <div className="pt-2 border-t border-slate-100">
+                        <div className="pt-2 border-t border-[#EFE9DE]">
                             <button
                                 type="button"
                                 onClick={() => setConfirmApprove(true)}
-                                className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5"
+                                className="w-full py-2.5 bg-[#14532D] hover:bg-[#0D351D] text-white font-bold text-xs rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5"
                             >
                                 <CheckCircle2 className="w-4 h-4" />
                                 <span>Re-approve Retailer</span>
                             </button>
                         </div>
                     ) : (
-                        <div className="space-y-2.5 pt-2 border-t border-slate-100">
+                        <div className="space-y-2.5 pt-2 border-t border-[#EFE9DE]">
                             <button
                                 type="button"
                                 onClick={() => setConfirmApprove(true)}
-                                className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5"
+                                className="w-full py-2.5 bg-[#14532D] hover:bg-[#0D351D] text-white font-bold text-xs rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5"
                             >
                                 <CheckCircle2 className="w-4 h-4" />
                                 <span>Approve Retailer</span>

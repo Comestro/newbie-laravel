@@ -6,11 +6,11 @@ export default function GoogleSignInButton({ label = 'Continue with Google' }) {
     return (
         <div className="space-y-3">
             <div className="relative flex items-center py-1">
-                <div className="flex-grow border-t border-slate-200/80" />
-                <span className="shrink mx-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="flex-grow border-t border-[#E6DFD3]" />
+                <span className="shrink mx-3 text-[11px] font-semibold uppercase tracking-wider text-stone-400">
                     or
                 </span>
-                <div className="flex-grow border-t border-slate-200/80" />
+                <div className="flex-grow border-t border-[#E6DFD3]" />
             </div>
 
             <a
@@ -23,7 +23,7 @@ export default function GoogleSignInButton({ label = 'Continue with Google' }) {
                     setRedirecting(true);
                 }}
                 aria-disabled={redirecting}
-                className={`w-full py-2.5 px-4 bg-white hover:bg-slate-50 text-slate-700 font-semibold rounded-xl text-sm border border-slate-200/90 shadow-xs flex items-center justify-center gap-2.5 transition duration-150 ${
+                className={`w-full py-2.5 px-4 bg-[#FAF7F2] hover:bg-[#F4EFE6] text-stone-800 font-semibold rounded-xl text-sm border border-[#E6DFD3] shadow-xs flex items-center justify-center gap-2.5 transition duration-150 ${
                     redirecting ? 'opacity-60 pointer-events-none' : ''
                 }`}
             >

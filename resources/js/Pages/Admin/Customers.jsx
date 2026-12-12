@@ -30,7 +30,7 @@ export default function Customers({ customers, filters = {} }) {
 
             <div className="space-y-4">
                 {/* Search Bar */}
-                <div className="bg-white p-3.5 rounded-xl border border-slate-100 shadow-xs">
+                <div className="bg-[#FFFDF9] p-3.5 rounded-2xl border border-[#E6DFD3] shadow-xs">
                     <SearchBar
                         value={search}
                         onChange={setSearch}
@@ -41,10 +41,10 @@ export default function Customers({ customers, filters = {} }) {
                 </div>
 
                 {/* Table */}
-                <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
+                <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] shadow-xs overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
-                            <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase">
+                            <thead className="bg-[#FAF7F2] border-b border-[#EFE9DE] text-[10px] font-bold text-stone-500 uppercase">
                                 <tr>
                                     <th className="py-3 px-4">Name</th>
                                     <th className="py-3 px-4">Email</th>
@@ -53,23 +53,23 @@ export default function Customers({ customers, filters = {} }) {
                                     <th className="py-3 px-4 text-right">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100">
+                            <tbody className="divide-y divide-[#EFE9DE]">
                                 {customers?.data?.length === 0 ? (
                                     <tr>
-                                        <td colSpan="5" className="py-10 text-center text-slate-400">
+                                        <td colSpan="5" className="py-10 text-center text-stone-400">
                                             No customers found.
                                         </td>
                                     </tr>
                                 ) : (
                                     customers.data.map((user) => (
-                                        <tr key={user.id} className="hover:bg-slate-50/50 transition">
-                                            <td className="py-3 px-4 font-bold text-slate-900">
+                                        <tr key={user.id} className="hover:bg-[#FAF7F2] transition">
+                                            <td className="py-3 px-4 font-bold text-stone-900">
                                                 {user.name}
                                             </td>
-                                            <td className="py-3 px-4 text-slate-600">
+                                            <td className="py-3 px-4 text-stone-600">
                                                 {user.email}
                                             </td>
-                                            <td className="py-3 px-4 text-slate-600">
+                                            <td className="py-3 px-4 text-stone-600">
                                                 {user.phone || 'N/A'}
                                             </td>
                                             <td className="py-3 px-4 text-center">
@@ -84,7 +84,7 @@ export default function Customers({ customers, filters = {} }) {
                                             <td className="py-3 px-4 text-right">
                                                 <Link
                                                     href={route('admin.customers.show', user.id)}
-                                                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-lg transition"
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-[#14532D] bg-[#EDF5F0] hover:bg-[#D5E8DC] rounded-lg transition"
                                                 >
                                                     <Eye className="w-3.5 h-3.5" />
                                                     <span>View</span>
@@ -98,14 +98,14 @@ export default function Customers({ customers, filters = {} }) {
                     </div>
 
                     {customers?.links && customers.links.length > 3 && (
-                        <div className="p-3 border-t border-slate-100 flex justify-center gap-1">
+                        <div className="p-3 border-t border-[#EFE9DE] flex justify-center gap-1">
                             {customers.links.map((link, i) => (
                                 <Link
                                     key={i}
                                     href={link.url || '#'}
                                     dangerouslySetInnerHTML={{ __html: link.label }}
-                                    className={`px-2.5 py-1 text-xs rounded border ${
-                                        link.active ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-slate-600 border-slate-200'
+                                    className={`px-2.5 py-1 text-xs rounded-lg border ${
+                                        link.active ? 'bg-[#14532D] text-white border-[#14532D]' : 'bg-white text-stone-600 border-[#E6DFD3]'
                                     } ${!link.url ? 'opacity-40' : ''}`}
                                 />
                             ))}

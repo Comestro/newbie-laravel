@@ -3,10 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\QuickUpdateProductRequest;
 use App\Models\Category;
+use App\Models\CoinSetting;
+use App\Models\CoinTransaction;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
+use App\Models\RetailerProfile;
 use App\Services\ImageKitService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,13 +28,13 @@ class AdminProductController extends Controller
         $status = $request->query('status'); // 'active', 'draft'
 
         $products = Product::query()
-            ->with(['category', 'variants' => fn($q) => $q->orderBy('retail_price', 'asc')])
+            ->with(['category', 'variants' => fn ($q) => $q->orderBy('retail_price', 'asc')])
             ->withCount('variants')
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
                         ->orWhere('brand', 'like', "%{$search}%")
-                        ->orWhereHas('variants', fn($vq) => $vq->where('sku', 'like', "%{$search}%"));
+                        ->orWhereHas('variants', fn ($vq) => $vq->where('sku', 'like', "%{$search}%"));
                 });
             })
             ->when($categoryId, function ($query, $categoryId) {
@@ -48,10 +52,53 @@ class AdminProductController extends Controller
             ->withQueryString();
 
         $categories = Category::activeOrdered();
+        $coinSettings = CoinSetting::current();
+
+        $retailerOptions = RetailerProfile::query()
+            ->with('user')
+            ->orderBy('shop_name')
+            ->get()
+            ->map(fn (RetailerProfile $profile): array => [
+                'id' => $profile->id,
+                'shop_name' => $profile->shop_name,
+                'owner_name' => $profile->user?->name,
+                'phone' => $profile->phone ?: $profile->user?->phone,
+                'coin_balance' => (int) $profile->coin_balance,
+                'current_balance' => round((float) $profile->current_balance, 2),
+                'status' => $profile->status,
+            ]);
+
+        $recentCoinTransactions = CoinTransaction::query()
+            ->with(['retailerProfile', 'creator'])
+            ->latest('id')
+            ->limit(15)
+            ->get()
+            ->map(fn (CoinTransaction $tx): array => [
+                'id' => $tx->id,
+                'shop_name' => $tx->retailerProfile?->shop_name ?? 'Retailer',
+                'retailer_profile_id' => $tx->retailer_profile_id,
+                'type' => $tx->type->value,
+                'coins' => (int) $tx->coins,
+                'balance_after' => (int) $tx->balance_after,
+                'description' => $tx->description,
+                'created_by_name' => $tx->creator?->name,
+                'created_at' => $tx->created_at?->toISOString(),
+            ]);
 
         return Inertia::render('Admin/Products/Index', [
             'products' => $products,
             'categories' => $categories,
+            'coinSettings' => [
+                'coins_per_amount' => (int) $coinSettings->coins_per_amount,
+                'amount_step' => (float) $coinSettings->amount_step,
+                'cash_bonus_multiplier' => (float) $coinSettings->cash_bonus_multiplier,
+                'milestone_amount' => $coinSettings->milestone_amount !== null ? (float) $coinSettings->milestone_amount : '',
+                'milestone_bonus_coins' => (int) $coinSettings->milestone_bonus_coins,
+                'coin_value_in_inr' => (float) $coinSettings->coin_value_in_inr,
+                'is_active' => (bool) $coinSettings->is_active,
+            ],
+            'retailerOptions' => $retailerOptions,
+            'recentCoinTransactions' => $recentCoinTransactions,
             'filters' => [
                 'search' => $search,
                 'category_id' => $categoryId,
@@ -106,7 +153,7 @@ class AdminProductController extends Controller
         $slug = $baseSlug;
         $count = 1;
 
-        while (Product::where('slug', $slug)->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+        while (Product::where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
             $slug = "{$baseSlug}-{$count}";
             $count++;
         }
@@ -116,11 +163,11 @@ class AdminProductController extends Controller
 
     protected function generateUniqueSku(string $productName, string $unitSize, ?int $ignoreId = null): string
     {
-        $baseSku = strtoupper(Str::slug($productName . '-' . $unitSize)) ?: 'SKU';
+        $baseSku = strtoupper(Str::slug($productName.'-'.$unitSize)) ?: 'SKU';
         $sku = $baseSku;
         $count = 1;
 
-        while (ProductVariant::where('sku', $sku)->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+        while (ProductVariant::where('sku', $sku)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
             $sku = "{$baseSku}-{$count}";
             $count++;
         }
@@ -203,14 +250,14 @@ class AdminProductController extends Controller
                 $variantStatus = $variantData['status'] ?? (isset($variantData['is_active']) ? ($variantData['is_active'] ? 'active' : 'inactive') : 'active');
                 $variant = ProductVariant::create([
                     'product_id' => $product->id,
-                    'variant_name' => $product->name . ' - ' . $variantData['unit_size'],
+                    'variant_name' => $product->name.' - '.$variantData['unit_size'],
                     'unit_size' => $variantData['unit_size'],
                     'mrp' => $mrp,
                     'retail_price' => $retailPrice,
                     'bulk_price' => $bulkPrice,
-                    'min_bulk_qty' => !empty($variantData['min_bulk_qty']) ? (int) $variantData['min_bulk_qty'] : 10,
+                    'min_bulk_qty' => ! empty($variantData['min_bulk_qty']) ? (int) $variantData['min_bulk_qty'] : 10,
                     'stock' => (int) $variantData['stock'],
-                    'sku' => !empty($variantData['sku'])
+                    'sku' => ! empty($variantData['sku'])
                         ? strtoupper($variantData['sku'])
                         : $this->generateUniqueSku($product->name, $variantData['unit_size']),
                     'image_url' => $variantData['image_url'] ?? null,
@@ -228,7 +275,7 @@ class AdminProductController extends Controller
                 }
 
                 foreach ($uploadedFiles as $imgIdx => $file) {
-                    if (!$file) {
+                    if (! $file) {
                         continue;
                     }
 
@@ -253,8 +300,8 @@ class AdminProductController extends Controller
     {
         $product->load([
             'category:id,name',
-            'variants' => fn($q) => $q->orderBy('id', 'asc')->with(['images' => fn($iq) => $iq->orderByRaw('is_primary DESC, sort_order ASC')]),
-            'images' => fn($iq) => $iq->orderBy('sort_order', 'asc'),
+            'variants' => fn ($q) => $q->orderBy('id', 'asc')->with(['images' => fn ($iq) => $iq->orderByRaw('is_primary DESC, sort_order ASC')]),
+            'images' => fn ($iq) => $iq->orderBy('sort_order', 'asc'),
         ]);
 
         return Inertia::render('Admin/Products/Form', [
@@ -311,7 +358,7 @@ class AdminProductController extends Controller
             ]);
 
             // 1. Delete requested individual images
-            if (!empty($validated['deleted_image_ids'])) {
+            if (! empty($validated['deleted_image_ids'])) {
                 $imagesToDelete = ProductImage::whereIn('id', $validated['deleted_image_ids'])
                     ->where('product_id', $product->id)
                     ->get();
@@ -323,7 +370,7 @@ class AdminProductController extends Controller
             }
 
             // 2. Delete deleted variants and their images
-            if (!empty($validated['deleted_variant_ids'])) {
+            if (! empty($validated['deleted_variant_ids'])) {
                 $deletedVariants = ProductVariant::whereIn('id', $validated['deleted_variant_ids'])
                     ->where('product_id', $product->id)
                     ->get();
@@ -347,11 +394,11 @@ class AdminProductController extends Controller
                 $bulkPrice = isset($variantData['bulk_price']) && $variantData['bulk_price'] !== ''
                     ? (float) $variantData['bulk_price']
                     : $retailPrice;
-                $existingVariant = !empty($variantData['id'])
+                $existingVariant = ! empty($variantData['id'])
                     ? ProductVariant::where('id', $variantData['id'])->where('product_id', $product->id)->first()
                     : null;
 
-                $sku = !empty($variantData['sku'])
+                $sku = ! empty($variantData['sku'])
                     ? strtoupper($variantData['sku'])
                     : ($existingVariant?->sku ?? $this->generateUniqueSku($product->name, $variantData['unit_size'], $existingVariant?->id));
 
@@ -359,12 +406,12 @@ class AdminProductController extends Controller
 
                 if ($existingVariant) {
                     $updateFields = [
-                        'variant_name' => $product->name . ' - ' . $variantData['unit_size'],
+                        'variant_name' => $product->name.' - '.$variantData['unit_size'],
                         'unit_size' => $variantData['unit_size'],
                         'mrp' => $mrp,
                         'retail_price' => $retailPrice,
                         'bulk_price' => $bulkPrice,
-                        'min_bulk_qty' => !empty($variantData['min_bulk_qty']) ? (int) $variantData['min_bulk_qty'] : 10,
+                        'min_bulk_qty' => ! empty($variantData['min_bulk_qty']) ? (int) $variantData['min_bulk_qty'] : 10,
                         'stock' => (int) $variantData['stock'],
                         'sku' => $sku,
                     ];
@@ -376,12 +423,12 @@ class AdminProductController extends Controller
                 } else {
                     $targetVariant = ProductVariant::create([
                         'product_id' => $product->id,
-                        'variant_name' => $product->name . ' - ' . $variantData['unit_size'],
+                        'variant_name' => $product->name.' - '.$variantData['unit_size'],
                         'unit_size' => $variantData['unit_size'],
                         'mrp' => $mrp,
                         'retail_price' => $retailPrice,
                         'bulk_price' => $bulkPrice,
-                        'min_bulk_qty' => !empty($variantData['min_bulk_qty']) ? (int) $variantData['min_bulk_qty'] : 10,
+                        'min_bulk_qty' => ! empty($variantData['min_bulk_qty']) ? (int) $variantData['min_bulk_qty'] : 10,
                         'stock' => (int) $variantData['stock'],
                         'sku' => $sku,
                         'image_url' => null,
@@ -400,7 +447,7 @@ class AdminProductController extends Controller
                 }
 
                 // Handle existing cover image selection if specified
-                $hasExplicitExistingCover = !empty($variantData['cover_image_id']);
+                $hasExplicitExistingCover = ! empty($variantData['cover_image_id']);
                 if ($hasExplicitExistingCover) {
                     ProductImage::where('product_variant_id', $targetVariant->id)
                         ->update(['is_primary' => false]);
@@ -418,11 +465,11 @@ class AdminProductController extends Controller
                 $currentSortOrder = ProductImage::where('product_variant_id', $targetVariant->id)->max('sort_order') ?? 0;
 
                 foreach ($uploadedFiles as $fIdx => $file) {
-                    if (!$file) {
+                    if (! $file) {
                         continue;
                     }
                     $currentSortOrder++;
-                    $isNewCover = !$hasExplicitExistingCover && ($fIdx === 0 && (!empty($variantData['cover_new_file_id']) || $targetVariant->image_url === null));
+                    $isNewCover = ! $hasExplicitExistingCover && ($fIdx === 0 && (! empty($variantData['cover_new_file_id']) || $targetVariant->image_url === null));
 
                     $newProductImage = ProductImage::create([
                         'product_id' => $product->id,
@@ -447,7 +494,7 @@ class AdminProductController extends Controller
                     ->where('is_primary', true)
                     ->first();
 
-                if (!$coverImg) {
+                if (! $coverImg) {
                     $coverImg = ProductImage::where('product_variant_id', $targetVariant->id)
                         ->orderBy('sort_order', 'asc')
                         ->first();
@@ -520,5 +567,35 @@ class AdminProductController extends Controller
         });
 
         return redirect()->route('admin.products.index')->with('success', 'Product deleted successfully.');
+    }
+
+    public function quickUpdate(QuickUpdateProductRequest $request, Product $product): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        DB::transaction(function () use ($product, $validated): void {
+            $isActive = (bool) $validated['is_active'];
+            $price = round((float) $validated['price'], 2);
+            $defaultMinQty = max(1, (int) $validated['default_min_qty']);
+
+            $product->update([
+                'price' => $price,
+                'default_min_qty' => $defaultMinQty,
+                'is_active' => $isActive,
+                'status' => $isActive ? 'active' : 'inactive',
+                'unit' => ! empty($validated['unit']) ? trim((string) $validated['unit']) : $product->unit,
+            ]);
+
+            $defaultVariant = $product->variants()->orderByDesc('is_default')->orderBy('id')->first();
+            if ($defaultVariant !== null) {
+                $defaultVariant->update([
+                    'bulk_price' => $price,
+                    'min_bulk_qty' => $defaultMinQty,
+                    'status' => $isActive ? 'active' : 'inactive',
+                ]);
+            }
+        });
+
+        return back()->with('success', "{$product->name} updated.");
     }
 }

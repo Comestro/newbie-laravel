@@ -2,14 +2,14 @@ import React, { useMemo, useState } from 'react';
 import { PieChart } from 'lucide-react';
 
 const PALETTE = [
-    '#059669', // emerald-600
-    '#0284c7', // sky-600
-    '#7c3aed', // violet-600
-    '#d97706', // amber-600
-    '#db2777', // pink-600
-    '#0d9488', // teal-600
-    '#4f46e5', // indigo-600
-    '#64748b', // slate-500
+    '#14532D', // deep forest
+    '#D97706', // dairy gold
+    '#166534', // pasture green
+    '#B45309', // warm amber
+    '#0F766E', // deep teal
+    '#4D7C0F', // olive leaf
+    '#92400E', // caramel
+    '#57534E', // warm stone
 ];
 
 export default function CategoryPieChart({ data = [] }) {
@@ -51,19 +51,19 @@ export default function CategoryPieChart({ data = [] }) {
     const activeSlice = hoveredIdx !== null ? slices[hoveredIdx] : null;
 
     return (
-        <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-xs flex flex-col justify-between space-y-4 h-full">
-            <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+        <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-5 shadow-xs flex flex-col justify-between space-y-4 h-full">
+            <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-[#EDF5F0] text-[#14532D] border border-[#D5E8DC] flex items-center justify-center">
                     <PieChart className="w-4 h-4" />
                 </div>
                 <div>
-                    <h3 className="text-sm font-bold text-slate-900">Category Share</h3>
-                    <p className="text-[11px] text-slate-400">Purchases by product category</p>
+                    <h3 className="font-display text-base font-semibold text-stone-900">Category Share</h3>
+                    <p className="text-[11px] text-stone-500">Purchases by product category</p>
                 </div>
             </div>
 
             {slices.length === 0 ? (
-                <div className="py-12 text-center text-xs text-slate-400">
+                <div className="py-12 text-center text-xs text-stone-400">
                     No category purchase data yet.
                 </div>
             ) : (
@@ -76,7 +76,7 @@ export default function CategoryPieChart({ data = [] }) {
                                 cy="80"
                                 r={radius}
                                 fill="transparent"
-                                stroke="#f1f5f9"
+                                stroke="#F4EFE6"
                                 strokeWidth={strokeWidth}
                             />
                             {slices.map((slice, idx) => (

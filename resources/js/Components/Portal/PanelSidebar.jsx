@@ -5,11 +5,11 @@ import { ArrowLeft, LogOut } from 'lucide-react';
 export default function PanelSidebar({
     brandHref = '/',
     badge = '',
-    badgeClassName = 'text-slate-400',
+    badgeClassName = 'text-amber-300',
     badgeBelow = false,
     links = [],
     rootPath = '/',
-    accent = 'purple',
+    accent = 'forest',
     headerExtra = null,
 }) {
     const { url } = usePage();
@@ -29,22 +29,24 @@ export default function PanelSidebar({
 
     const activeStyles =
         accent === 'emerald'
-            ? { link: 'bg-emerald-50 text-emerald-700', icon: 'text-emerald-600' }
-            : { link: 'bg-purple-50 text-purple-700', icon: 'text-purple-600' };
+            ? { link: 'bg-amber-300/15 text-amber-200 border border-amber-300/25', icon: 'text-amber-300' }
+            : { link: 'bg-amber-300/15 text-amber-200 border border-amber-300/25', icon: 'text-amber-300' };
 
     return (
-        <aside className="w-60 bg-white border-r border-slate-100 flex flex-col shrink-0 h-full">
+        <aside className="w-60 bg-[#0D351D] text-emerald-50 border-r border-emerald-950/60 flex flex-col shrink-0 h-full">
             {/* Brand */}
-            <div className="h-16 flex items-center justify-between px-6 border-b border-slate-100 shrink-0">
+            <div className="h-16 flex items-center justify-between px-5 border-b border-emerald-800/60 shrink-0">
                 <Link
                     href={brandHref}
-                    className={badgeBelow ? 'flex flex-col items-start leading-none' : 'flex items-center gap-2'}
+                    className={badgeBelow ? 'flex flex-col items-start leading-none' : 'flex items-center gap-2.5'}
                 >
-                    <img src="/logo.png" width="148" height="32" className={badgeBelow ? 'h-7 w-auto' : 'h-8 w-auto'} alt={badge || 'Newbie'} />
+                    <span className="inline-flex items-center bg-[#FFFDF9] px-2.5 py-1 rounded-lg shadow-2xs">
+                        <img src="/logo.png" width="148" height="32" className={badgeBelow ? 'h-5 w-auto' : 'h-6 w-auto'} alt={badge || 'Newbie'} />
+                    </span>
                     {badge && (
                         <span
-                            className={`uppercase tracking-wider font-bold ${
-                                badgeBelow ? 'text-[10px] mt-1' : 'text-xs'
+                            className={`uppercase tracking-wider font-extrabold ${
+                                badgeBelow ? 'text-[10px] mt-1.5' : 'text-[10px] px-2 py-0.5 rounded-full bg-amber-300/15 border border-amber-300/25'
                             } ${badgeClassName}`}
                         >
                             {badge}
@@ -64,13 +66,13 @@ export default function PanelSidebar({
                         <Link
                             key={link.href}
                             href={link.href}
-                            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition ${
+                            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
                                 active
                                     ? activeStyles.link
-                                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                                    : 'text-emerald-100/75 hover:text-white hover:bg-white/10 border border-transparent'
                             }`}
                         >
-                            <Icon className={`w-4 h-4 ${active ? activeStyles.icon : 'text-slate-400'}`} />
+                            <Icon className={`w-4 h-4 ${active ? activeStyles.icon : 'text-emerald-300/60'}`} />
                             <span>{link.label}</span>
                         </Link>
                     );
@@ -78,10 +80,10 @@ export default function PanelSidebar({
             </nav>
 
             {/* Footer: Back to Store & Logout */}
-            <div className="border-t border-slate-100 p-3 space-y-1 shrink-0">
+            <div className="border-t border-emerald-800/60 p-3 space-y-1 shrink-0">
                 <Link
                     href="/"
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-emerald-100/75 hover:text-white hover:bg-white/10 transition"
                 >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Back to Store</span>
@@ -89,7 +91,7 @@ export default function PanelSidebar({
                 <button
                     type="button"
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-rose-600 hover:bg-rose-50 transition text-xs font-semibold cursor-pointer"
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-rose-200 hover:bg-rose-500/20 hover:text-white transition text-xs font-semibold cursor-pointer"
                 >
                     <LogOut className="w-3.5 h-3.5" />
                     <span>Logout</span>
@@ -98,4 +100,3 @@ export default function PanelSidebar({
         </aside>
     );
 }
-

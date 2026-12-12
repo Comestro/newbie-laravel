@@ -178,20 +178,20 @@ export default function KycManager({ user, isRetailer = false }) {
 
             {/* 2. Submitted Information Summary Card (Shown when under review or verified) */}
             {(isSubmitted || isVerified) && !isEditing && (
-                <div className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-6 shadow-xs space-y-5">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-4 sm:p-6 shadow-xs space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE9DE] pb-4">
                         <div className="min-w-0 flex-1">
-                            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                                <Store className="w-4 h-4 text-purple-600 shrink-0" />
+                            <h3 className="font-display text-base font-semibold text-stone-900 flex items-center gap-2">
+                                <Store className="w-4 h-4 text-[#14532D] shrink-0" />
                                 <span>Registered Store Profile</span>
                             </h3>
-                            <p className="text-xs text-slate-400 mt-0.5">Store details submitted for Newbie retailer partner account</p>
+                            <p className="text-xs text-stone-500 mt-0.5">Store details submitted for Newbie retailer partner account</p>
                         </div>
                         {!isVerified && (
                             <button
                                 type="button"
                                 onClick={() => setIsEditing(true)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 hover:border-purple-300 text-xs font-semibold text-slate-700 hover:text-purple-600 bg-white hover:bg-purple-50/50 transition cursor-pointer shrink-0"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E6DFD3] hover:border-[#14532D] text-xs font-semibold text-stone-700 hover:text-[#14532D] bg-white hover:bg-[#EDF5F0] transition cursor-pointer shrink-0"
                             >
                                 <Edit3 className="w-3.5 h-3.5" />
                                 <span>Edit Details</span>
@@ -200,47 +200,47 @@ export default function KycManager({ user, isRetailer = false }) {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                        <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-100 space-y-1">
-                            <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Shop Name</span>
-                            <p className="font-semibold text-slate-900 text-sm capitalize">{user?.shop_name || 'N/A'}</p>
+                        <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E6DFD3] space-y-1">
+                            <span className="text-[10px] uppercase font-bold text-stone-400 tracking-wider">Shop Name</span>
+                            <p className="font-semibold text-stone-900 text-sm capitalize">{user?.shop_name || 'N/A'}</p>
                         </div>
 
-                        <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-100 space-y-1">
-                            <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">GST Number (GSTIN)</span>
-                            <p className="font-mono font-semibold text-slate-900">
-                                {user?.gst_number || <span className="text-slate-400 font-sans font-normal">Not Provided (Unregistered)</span>}
+                        <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E6DFD3] space-y-1">
+                            <span className="text-[10px] uppercase font-bold text-stone-400 tracking-wider">GST Number (GSTIN)</span>
+                            <p className="font-mono font-semibold text-stone-900">
+                                {user?.gst_number || <span className="text-stone-400 font-sans font-normal">Not Provided (Unregistered)</span>}
                             </p>
                         </div>
 
-                        <div className="md:col-span-2 p-3.5 rounded-xl bg-slate-50/80 border border-slate-100 space-y-1">
-                            <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider flex items-center gap-1">
-                                <MapPin className="w-3 h-3 text-purple-600" />
+                        <div className="md:col-span-2 p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E6DFD3] space-y-1">
+                            <span className="text-[10px] uppercase font-bold text-stone-400 tracking-wider flex items-center gap-1">
+                                <MapPin className="w-3 h-3 text-[#14532D]" />
                                 <span>Shop Physical Address</span>
                             </span>
-                            <p className="text-slate-800 leading-relaxed capitalize">{user?.shop_address || 'No physical address provided yet.'}</p>
+                            <p className="text-stone-800 leading-relaxed capitalize">{user?.shop_address || 'No physical address provided yet.'}</p>
                         </div>
 
-                        <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-100 space-y-1">
-                            <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Contact Phone</span>
-                            <p className="font-mono font-semibold text-slate-900">{user?.phone || 'N/A'}</p>
+                        <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E6DFD3] space-y-1">
+                            <span className="text-[10px] uppercase font-bold text-stone-400 tracking-wider">Contact Phone</span>
+                            <p className="font-mono font-semibold text-stone-900">{user?.phone || 'N/A'}</p>
                         </div>
 
-                        <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-100 space-y-1">
-                            <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Aadhaar Card Number</span>
-                            <p className="font-mono font-semibold text-slate-900">
+                        <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E6DFD3] space-y-1">
+                            <span className="text-[10px] uppercase font-bold text-stone-400 tracking-wider">Aadhaar Card Number</span>
+                            <p className="font-mono font-semibold text-stone-900">
                                 {user?.aadhaar_card ? `XXXX-XXXX-${user.aadhaar_card.slice(-4)}` : 'N/A'}
                             </p>
                         </div>
 
-                        <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-100 space-y-1">
-                            <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Verification Status</span>
-                            <p className="font-semibold text-slate-900">
+                        <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E6DFD3] space-y-1">
+                            <span className="text-[10px] uppercase font-bold text-stone-400 tracking-wider">Verification Status</span>
+                            <p className="font-semibold text-stone-900">
                                 {isVerified ? (
-                                    <span className="text-emerald-600 font-bold">Approved</span>
+                                    <span className="text-[#14532D] font-bold">Approved</span>
                                 ) : isRejected ? (
                                     <span className="text-rose-600 font-bold">Rejected</span>
                                 ) : (
-                                    <span className="text-amber-600 font-bold">Under Review</span>
+                                    <span className="text-amber-700 font-bold">Under Review</span>
                                 )}
                             </p>
                         </div>
@@ -248,52 +248,52 @@ export default function KycManager({ user, isRetailer = false }) {
 
                     {/* Document Thumbnails Preview */}
                     <div>
-                        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2.5">
-                            Uploaded Documents & Photos
+                        <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider block mb-2.5">
+                            Uploaded Documents &amp; Photos
                         </span>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div className="p-2.5 rounded-xl border border-slate-100 bg-slate-50/50 text-center">
-                                <p className="text-[10px] font-bold text-slate-500 uppercase mb-1.5">Shop Front Photo</p>
+                            <div className="p-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] text-center">
+                                <p className="text-[10px] font-bold text-stone-500 uppercase mb-1.5">Shop Front Photo</p>
                                 {(shopImagePreview || user?.shop_image) ? (
                                     <img
                                         src={shopImagePreview || resolveImageUrl(user.shop_image)}
                                         alt="Shop Front"
-                                        className="h-40 w-full object-contain bg-white p-1 rounded-lg border border-slate-200"
+                                        className="h-40 w-full object-contain bg-white p-1 rounded-lg border border-[#E6DFD3]"
                                     />
                                 ) : (
-                                    <div className="h-40 flex flex-col items-center justify-center text-slate-400 border border-dashed border-slate-200 rounded-lg bg-white">
+                                    <div className="h-40 flex flex-col items-center justify-center text-stone-400 border border-dashed border-[#D6CCBC] rounded-lg bg-white">
                                         <Camera className="w-5 h-5 mb-1" />
                                         <span className="text-[10px]">No shop photo</span>
                                     </div>
                                 )}
                             </div>
 
-                            <div className="p-2.5 rounded-xl border border-slate-100 bg-slate-50/50 text-center">
-                                <p className="text-[10px] font-bold text-slate-500 uppercase mb-1.5">Aadhaar Front</p>
+                            <div className="p-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] text-center">
+                                <p className="text-[10px] font-bold text-stone-500 uppercase mb-1.5">Aadhaar Front</p>
                                 {(aadhaarFrontPreview || user?.aadhaar_card_front) ? (
                                     <img
                                         src={aadhaarFrontPreview || resolveImageUrl(user.aadhaar_card_front)}
                                         alt="Aadhaar Front"
-                                        className="h-40 w-full object-contain bg-white p-1 rounded-lg border border-slate-200"
+                                        className="h-40 w-full object-contain bg-white p-1 rounded-lg border border-[#E6DFD3]"
                                     />
                                 ) : (
-                                    <div className="h-40 flex flex-col items-center justify-center text-slate-400 border border-dashed border-slate-200 rounded-lg bg-white">
+                                    <div className="h-40 flex flex-col items-center justify-center text-stone-400 border border-dashed border-[#D6CCBC] rounded-lg bg-white">
                                         <FileText className="w-5 h-5 mb-1" />
                                         <span className="text-[10px]">No front image</span>
                                     </div>
                                 )}
                             </div>
 
-                            <div className="p-2.5 rounded-xl border border-slate-100 bg-slate-50/50 text-center">
-                                <p className="text-[10px] font-bold text-slate-500 uppercase mb-1.5">Aadhaar Back</p>
+                            <div className="p-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] text-center">
+                                <p className="text-[10px] font-bold text-stone-500 uppercase mb-1.5">Aadhaar Back</p>
                                 {(aadhaarBackPreview || user?.aadhaar_card_back) ? (
                                     <img
                                         src={aadhaarBackPreview || resolveImageUrl(user.aadhaar_card_back)}
                                         alt="Aadhaar Back"
-                                        className="h-40 w-full object-contain bg-white p-1 rounded-lg border border-slate-200"
+                                        className="h-40 w-full object-contain bg-white p-1 rounded-lg border border-[#E6DFD3]"
                                     />
                                 ) : (
-                                    <div className="h-40 flex flex-col items-center justify-center text-slate-400 border border-dashed border-slate-200 rounded-lg bg-white">
+                                    <div className="h-40 flex flex-col items-center justify-center text-stone-400 border border-dashed border-[#D6CCBC] rounded-lg bg-white">
                                         <FileText className="w-5 h-5 mb-1" />
                                         <span className="text-[10px]">No back image</span>
                                     </div>
@@ -306,14 +306,14 @@ export default function KycManager({ user, isRetailer = false }) {
 
             {/* 3. The Redesigned Application / Resubmission Form */}
             {isEditing && !isVerified && (
-                <div ref={formCardRef} className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-6 shadow-xs">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+                <div ref={formCardRef} className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-4 sm:p-6 shadow-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE9DE] pb-4 mb-5">
                         <div className="min-w-0 flex-1">
-                            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                                <ShieldCheck className="w-4 h-4 text-purple-600 shrink-0" />
+                            <h3 className="font-display text-base font-semibold text-stone-900 flex items-center gap-2">
+                                <ShieldCheck className="w-4 h-4 text-[#14532D] shrink-0" />
                                 <span>{isRetailer ? 'Retailer Verification & Store Details' : 'Retailer Partner Application'}</span>
                             </h3>
-                            <p className="text-xs text-slate-400 mt-0.5">
+                            <p className="text-xs text-stone-500 mt-0.5">
                                 Enter your business credentials and upload Aadhaar ID for wholesale partner approval.
                             </p>
                         </div>
@@ -321,7 +321,7 @@ export default function KycManager({ user, isRetailer = false }) {
                             <button
                                 type="button"
                                 onClick={() => setIsEditing(false)}
-                                className="text-xs font-semibold text-slate-500 hover:text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 transition cursor-pointer shrink-0"
+                                className="text-xs font-semibold text-stone-600 hover:text-stone-900 px-3 py-1.5 rounded-lg border border-[#E6DFD3] hover:bg-[#F4EFE6] transition cursor-pointer shrink-0"
                             >
                                 Cancel
                             </button>
@@ -341,16 +341,16 @@ export default function KycManager({ user, isRetailer = false }) {
                         />
 
                         {/* Submit Actions */}
-                        <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
-                            <p className="text-[11px] text-slate-400 flex items-center gap-1.5">
-                                <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <div className="pt-3 border-t border-[#EFE9DE] flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <p className="text-[11px] text-stone-400 flex items-center gap-1.5">
+                                <Lock className="w-3.5 h-3.5 text-stone-400 shrink-0" />
                                 <span>Encrypted 256-bit storage. Exclusively used for retailer verification.</span>
                             </p>
 
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="w-full sm:w-auto px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-semibold shadow-xs transition disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+                                className="w-full sm:w-auto px-6 py-2.5 bg-[#14532D] hover:bg-[#0D351D] text-white rounded-xl text-xs font-bold shadow-xs transition disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
                             >
                                 <Check className="w-3.5 h-3.5" />
                                 <span>

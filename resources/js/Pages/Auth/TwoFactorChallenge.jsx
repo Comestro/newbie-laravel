@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import GuestLayout from '../../Layouts/GuestLayout';
-import { KeyRound, ShieldAlert } from 'lucide-react';
+import { KeyRound } from 'lucide-react';
 
 export default function TwoFactorChallenge() {
     const [recovery, setRecovery] = useState(false);
@@ -30,7 +30,7 @@ export default function TwoFactorChallenge() {
             <form onSubmit={handleSubmit} className="space-y-4">
                 {!recovery ? (
                     <div>
-                        <label className="text-xs font-semibold text-slate-700">6-Digit Code</label>
+                        <label className="text-xs font-semibold text-stone-700">6-Digit Code</label>
                         <div className="relative mt-1">
                             <input
                                 type="text"
@@ -38,7 +38,7 @@ export default function TwoFactorChallenge() {
                                 value={data.code}
                                 onChange={(e) => setData('code', e.target.value)}
                                 placeholder="123456"
-                                className="w-full text-center tracking-widest text-lg font-mono py-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50 focus:bg-white text-slate-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition"
+                                className="w-full text-center tracking-widest text-lg font-mono py-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white text-stone-900 focus:outline-none focus:border-[#14532D] focus:ring-2 focus:ring-[#14532D]/15 transition"
                                 autoFocus
                             />
                         </div>
@@ -46,14 +46,14 @@ export default function TwoFactorChallenge() {
                     </div>
                 ) : (
                     <div>
-                        <label className="text-xs font-semibold text-slate-700">Recovery Code</label>
+                        <label className="text-xs font-semibold text-stone-700">Recovery Code</label>
                         <div className="relative mt-1">
                             <input
                                 type="text"
                                 value={data.recovery_code}
                                 onChange={(e) => setData('recovery_code', e.target.value)}
                                 placeholder="xxxx-xxxx-xxxx"
-                                className="w-full text-center font-mono text-sm py-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50 focus:bg-white text-slate-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition"
+                                className="w-full text-center font-mono text-sm py-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white text-stone-900 focus:outline-none focus:border-[#14532D] focus:ring-2 focus:ring-[#14532D]/15 transition"
                                 autoFocus
                             />
                         </div>
@@ -64,7 +64,7 @@ export default function TwoFactorChallenge() {
                 <button
                     type="submit"
                     disabled={processing}
-                    className="w-full py-2.5 px-4 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl text-sm shadow-xs flex items-center justify-center gap-2 transition duration-150 disabled:opacity-50"
+                    className="w-full py-2.5 px-4 bg-[#14532D] hover:bg-[#0D351D] text-white font-bold rounded-xl text-sm shadow-xs flex items-center justify-center gap-2 transition duration-150 disabled:opacity-50 cursor-pointer"
                 >
                     <KeyRound className="w-4 h-4" />
                     <span>Authenticate</span>
@@ -77,7 +77,7 @@ export default function TwoFactorChallenge() {
                             setRecovery(!recovery);
                             setData({ code: '', recovery_code: '' });
                         }}
-                        className="text-xs font-semibold text-purple-600 hover:text-purple-700"
+                        className="text-xs font-bold text-[#14532D] hover:text-[#0D351D] cursor-pointer"
                     >
                         {recovery ? 'Use an authenticator code' : 'Use a recovery code'}
                     </button>

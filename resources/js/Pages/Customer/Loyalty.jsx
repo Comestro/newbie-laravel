@@ -113,19 +113,21 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
                 {/* Summary Banner */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Points Balance Card */}
-                    <div className="bg-gradient-to-br from-purple-600 to-indigo-700 rounded-2xl p-6 text-white shadow-xs">
+                    <div className="bg-gradient-to-br from-[#0D351D] via-[#14532D] to-[#1A6338] rounded-3xl p-6 text-white shadow-sm border border-emerald-900/40">
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold uppercase tracking-wider text-purple-100">
+                            <span className="text-xs font-bold uppercase tracking-wider text-amber-200">
                                 Loyalty Points Balance
                             </span>
-                            <Coins className="w-5 h-5 text-amber-300" />
+                            <div className="w-8 h-8 rounded-full bg-amber-300/20 flex items-center justify-center">
+                                <Coins className="w-4 h-4 text-amber-300" />
+                            </div>
                         </div>
-                        <p className="text-3xl font-black mt-2">{userPoints.toLocaleString()} pts</p>
-                        <p className="text-xs text-purple-100 mt-1">
-                            Worth <span className="font-bold text-white">₹{pointsWorth}</span> ({pointsPerRupee} points = ₹1)
+                        <p className="font-display text-3xl sm:text-4xl font-semibold mt-2 text-[#FAF7F2] tabular-nums">{userPoints.toLocaleString()} pts</p>
+                        <p className="text-xs text-emerald-100/85 mt-1">
+                            Worth <span className="font-bold text-amber-200">₹{pointsWorth}</span> ({pointsPerRupee} points = ₹1)
                         </p>
                         {pendingPoints > 0 && (
-                            <div className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400/20 border border-amber-300/30 text-amber-100 text-[11px] font-semibold">
+                            <div className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-400/20 border border-amber-300/30 text-amber-100 text-[11px] font-semibold">
                                 <Clock className="w-3.5 h-3.5 text-amber-300" />
                                 <span>+{Number(pendingPoints).toLocaleString()} pts On the way (credited on delivery)</span>
                             </div>
@@ -133,20 +135,20 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
                     </div>
 
                     {/* Membership Status Card */}
-                    <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs flex flex-col justify-between">
+                    <div className="bg-[#FFFDF9] rounded-3xl border border-[#E6DFD3] p-6 shadow-xs flex flex-col justify-between">
                         {user.is_member ? (
                             <>
                                 <div>
-                                    <div className="flex items-center gap-2 text-emerald-700">
+                                    <div className="flex items-center gap-2 text-[#14532D]">
                                         <CheckCircle2 className="w-5 h-5" />
                                         <span className="text-sm font-bold">Active Monthly Member</span>
                                     </div>
-                                    <p className="text-xs text-slate-500 mt-2">
+                                    <p className="text-xs text-stone-500 mt-2 leading-relaxed">
                                         Your monthly membership is active! You can place orders and redeem your loyalty points anytime at checkout.
                                     </p>
                                 </div>
                                 {user.membership_expires_at && (
-                                    <p className="text-[11px] font-semibold text-emerald-700 mt-3 pt-3 border-t border-slate-100">
+                                    <p className="text-[11px] font-bold text-[#14532D] mt-3 pt-3 border-t border-[#EFE9DE]">
                                         Valid until{' '}
                                         {new Date(user.membership_expires_at).toLocaleDateString('en-IN', {
                                             day: '2-digit',
@@ -159,7 +161,7 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
                         ) : (
                             <>
                                 <div>
-                                    <div className="flex items-center gap-2 text-amber-600">
+                                    <div className="flex items-center gap-2 text-amber-700">
                                         {isMembershipRequiredForUser ? (
                                             <ShieldAlert className="w-5 h-5" />
                                         ) : (
@@ -173,19 +175,19 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
                                                 : 'Become a Monthly Member'}
                                         </span>
                                     </div>
-                                    <p className="text-xs text-slate-500 mt-1.5">
+                                    <p className="text-xs text-stone-500 mt-1.5 leading-relaxed">
                                         {user.membership_paid_at ? (
                                             <>
-                                                Renew for <span className="font-bold text-slate-900">₹{membershipFee}/month</span> and get{' '}
-                                                <span className="font-bold text-purple-700">
+                                                Renew for <span className="font-bold text-stone-900">₹{membershipFee}/month</span> and get{' '}
+                                                <span className="font-bold text-[#14532D]">
                                                     {Math.round(membershipFee * pointsPerRupee).toLocaleString()} Loyalty Points
                                                 </span>{' '}
                                                 (worth ₹{membershipFee.toFixed(2)})!
                                             </>
                                         ) : (
                                             <>
-                                                Pay <span className="font-bold text-slate-900">₹{membershipFee}/month</span> and get{' '}
-                                                <span className="font-bold text-purple-700">{bonusPoints.toLocaleString()} Loyalty Points</span>{' '}
+                                                Pay <span className="font-bold text-stone-900">₹{membershipFee}/month</span> and get{' '}
+                                                <span className="font-bold text-[#14532D]">{bonusPoints.toLocaleString()} Loyalty Points</span>{' '}
                                                 on your first month ({Math.round(membershipFee * pointsPerRupee).toLocaleString()} pts/month on renewal)!
                                             </>
                                         )}
@@ -195,7 +197,7 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
                                     type="button"
                                     onClick={handleBuyMembership}
                                     disabled={loadingMembership}
-                                    className="mt-4 w-full sm:w-auto px-5 py-2.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition cursor-pointer"
+                                    className="mt-4 w-full sm:w-auto px-5 py-2.5 bg-[#14532D] hover:bg-[#0D351D] disabled:opacity-60 text-white text-xs font-bold rounded-xl transition cursor-pointer"
                                 >
                                     {loadingMembership
                                         ? 'Opening Razorpay...'
@@ -210,12 +212,14 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
 
                 {/* Direct Top-Up Card */}
                 {!(isMembershipRequiredForUser && !user.is_member) && (
-                <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs">
-                    <div className="flex items-center gap-2 mb-4">
-                        <PlusCircle className="w-5 h-5 text-purple-600" />
+                <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-6 shadow-xs">
+                    <div className="flex items-center gap-2.5 mb-4">
+                        <div className="w-8 h-8 rounded-xl bg-[#EDF5F0] text-[#14532D] flex items-center justify-center">
+                            <PlusCircle className="w-4 h-4" />
+                        </div>
                         <div>
-                            <h2 className="text-sm font-bold text-slate-900">Direct Loyalty Points Top-Up</h2>
-                            <p className="text-[11px] text-slate-400">Add points to your wallet anytime ({pointsPerRupee} points per ₹1)</p>
+                            <h2 className="font-display text-base font-semibold text-stone-900">Direct Loyalty Points Top-Up</h2>
+                            <p className="text-[11px] text-stone-500">Add points to your wallet anytime ({pointsPerRupee} points per ₹1)</p>
                         </div>
                     </div>
 
@@ -228,8 +232,8 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
                                     onClick={() => setTopupAmount(preset)}
                                     className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
                                         Number(topupAmount) === preset
-                                            ? 'bg-purple-50 border-purple-400 text-purple-700'
-                                            : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300'
+                                            ? 'bg-[#EDF5F0] border-[#14532D] text-[#14532D]'
+                                            : 'bg-[#FAF7F2] border-[#E6DFD3] text-stone-600 hover:border-stone-400'
                                     }`}
                                 >
                                     ₹{preset} ({(preset * pointsPerRupee).toLocaleString()} pts)
@@ -239,7 +243,7 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
 
                         <div className="flex flex-col sm:flex-row sm:items-end gap-3">
                             <div className="flex-1 max-w-xs">
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                <label className="block text-xs font-semibold text-stone-700 mb-1">
                                     Custom Amount (₹)
                                 </label>
                                 <input
@@ -248,13 +252,13 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
                                     max="50000"
                                     value={topupAmount}
                                     onChange={(e) => setTopupAmount(e.target.value)}
-                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                    className="w-full rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-[#14532D] focus:ring-1 focus:ring-[#14532D] focus:outline-none"
                                 />
                             </div>
                             <button
                                 type="submit"
                                 disabled={loadingTopup}
-                                className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition cursor-pointer"
+                                className="px-5 py-2.5 bg-[#14532D] hover:bg-[#0D351D] disabled:opacity-60 text-white text-xs font-bold rounded-xl transition cursor-pointer"
                             >
                                 {loadingTopup
                                     ? 'Processing...'
@@ -267,21 +271,21 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
 
                 {/* Lifetime Shopping Level & Milestones */}
                 {shoppingProgress && shoppingProgress.levels_enabled && (
-                    <div className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-6 shadow-xs space-y-5">
+                    <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-4 sm:p-6 shadow-xs space-y-5">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                                    <Award className="w-4 h-4 text-purple-600" />
+                                <h2 className="font-display text-base font-semibold text-stone-900 flex items-center gap-2">
+                                    <Award className="w-4 h-4 text-[#14532D]" />
                                     <span>Shopping Level &amp; Rewards</span>
                                 </h2>
-                                <p className="text-xs text-slate-500 mt-0.5">
+                                <p className="text-xs text-stone-500 mt-0.5">
                                     Lifetime Shopping:{' '}
-                                    <span className="font-bold text-slate-900">
+                                    <span className="font-bold text-stone-900">
                                         ₹{Number(shoppingProgress.lifetime_spending || 0).toLocaleString()}
                                     </span>
-                                    <span className="mx-2 text-slate-300">•</span>
+                                    <span className="mx-2 text-stone-300">•</span>
                                     Level-Up Rewards Earned:{' '}
-                                    <span className="font-bold text-emerald-700">
+                                    <span className="font-bold text-[#14532D]">
                                         {Number(shoppingProgress.level_up_points_earned || 0).toLocaleString()} pts
                                     </span>
                                 </p>
@@ -289,13 +293,13 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
                             {shoppingProgress.current_level ? (
                                 <span
                                     className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-white shadow-xs"
-                                    style={{ backgroundColor: shoppingProgress.current_level.badge_color || '#7c3aed' }}
+                                    style={{ backgroundColor: shoppingProgress.current_level.badge_color || '#14532D' }}
                                 >
                                     <Crown className="w-3.5 h-3.5" />
                                     <span>{shoppingProgress.current_level.name}</span>
                                 </span>
                             ) : (
-                                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+                                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#F4EFE6] text-stone-600">
                                     Starter
                                 </span>
                             )}
@@ -304,30 +308,30 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
                         {shoppingProgress.next_level ? (
                             <div className="space-y-2">
                                 <div className="flex items-center justify-between text-xs">
-                                    <span className="text-slate-600 font-medium">
-                                        Next Level: <span className="font-bold text-slate-900">{shoppingProgress.next_level.name}</span>
+                                    <span className="text-stone-600 font-medium">
+                                        Next Level: <span className="font-bold text-stone-900">{shoppingProgress.next_level.name}</span>
                                         {shoppingProgress.level_rewards_enabled
                                             && shoppingProgress.next_level.reward_enabled
                                             && Number(shoppingProgress.next_level.reward_points) > 0 && (
-                                                <span className="text-emerald-600 font-bold">
+                                                <span className="text-[#14532D] font-bold">
                                                     {' '}(+{Number(shoppingProgress.next_level.reward_points).toLocaleString()} pts reward)
                                                 </span>
                                             )}
                                     </span>
-                                    <span className="font-bold text-purple-700">
+                                    <span className="font-bold text-[#14532D]">
                                         ₹{Number(shoppingProgress.amount_to_next_level || 0).toLocaleString()} to go
                                     </span>
                                 </div>
-                                <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                                <div className="w-full h-2.5 rounded-full bg-[#F4EFE6] overflow-hidden">
                                     <div
-                                        className="h-full rounded-full bg-purple-600 transition-all duration-300"
+                                        className="h-full rounded-full bg-[#14532D] transition-all duration-300"
                                         style={{ width: `${shoppingProgress.progress_percent || 0}%` }}
                                     />
                                 </div>
                             </div>
                         ) : (
                             shoppingProgress.levels?.length > 0 && (
-                                <p className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+                                <p className="text-xs font-semibold text-[#14532D] bg-[#EDF5F0] border border-[#D5E8DC] rounded-xl px-3 py-2">
                                     You have reached the highest shopping level!
                                 </p>
                             )
@@ -336,13 +340,13 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
                 )}
 
                 {/* Transaction History */}
-                <div className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-6 shadow-xs">
-                    <h2 className="text-sm font-bold text-slate-900 mb-3 sm:mb-4">Points History</h2>
+                <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-4 sm:p-6 shadow-xs">
+                    <h2 className="font-display text-base font-semibold text-stone-900 mb-3 sm:mb-4">Points History</h2>
 
                     {transactions.length === 0 ? (
-                        <p className="text-xs text-slate-400 py-6 text-center">No loyalty point transactions yet.</p>
+                        <p className="text-xs text-stone-400 py-6 text-center">No loyalty point transactions yet.</p>
                     ) : (
-                        <div className="divide-y divide-slate-100">
+                        <div className="divide-y divide-[#EFE9DE]">
                             {transactions.map((tx) => {
                                 const isPending = tx.type === 'ORDER_EARN_PENDING';
                                 const isCredit = tx.points >= 0;
@@ -351,33 +355,33 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
                                         <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
                                             <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 ${
                                                 isPending
-                                                    ? 'bg-amber-50 text-amber-600'
+                                                    ? 'bg-amber-50 text-amber-700'
                                                     : isCredit
-                                                        ? 'bg-emerald-50 text-emerald-600'
+                                                        ? 'bg-[#EDF5F0] text-[#14532D]'
                                                         : 'bg-rose-50 text-rose-600'
                                             }`}>
                                                 {isPending ? <Clock className="w-4 h-4" /> : isCredit ? <ArrowDownLeft className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
                                             </div>
                                             <div className="min-w-0 flex-1 space-y-0.5">
                                                 <div className="flex flex-wrap items-center gap-1.5">
-                                                    <p className="text-xs font-semibold text-slate-900 leading-snug">
+                                                    <p className="text-xs font-semibold text-stone-900 leading-snug">
                                                         {isPending
                                                             ? String(tx.description || '').replace(/\s*\(On the way\)/i, '')
                                                             : tx.description}
                                                     </p>
                                                     {isPending && (
-                                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap shrink-0">
+                                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap shrink-0">
                                                             On the way
                                                         </span>
                                                     )}
                                                 </div>
-                                                <p className="text-[11px] text-slate-400">
+                                                <p className="text-[11px] text-stone-400">
                                                     {tx.type} &bull; {new Date(tx.created_at).toLocaleString()}
                                                 </p>
                                             </div>
                                         </div>
-                                        <span className={`text-xs font-extrabold whitespace-nowrap shrink-0 ${
-                                            isPending ? 'text-amber-600' : isCredit ? 'text-emerald-600' : 'text-rose-600'
+                                        <span className={`text-xs font-extrabold whitespace-nowrap shrink-0 tabular-nums ${
+                                            isPending ? 'text-amber-700' : isCredit ? 'text-[#14532D]' : 'text-rose-600'
                                         }`}>
                                             {isCredit ? `+${tx.points.toLocaleString()}` : tx.points.toLocaleString()} pts
                                         </span>

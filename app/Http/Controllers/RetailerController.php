@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\CreateOrderAction;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Http\Requests\Retailer\StoreRetailerOrderRequest;
 use App\Models\Address;
 use App\Models\Cart;
+use App\Models\CoinSetting;
+use App\Models\CoinTransaction;
 use App\Models\Coupon;
+use App\Models\LedgerEntry;
 use App\Models\LoyaltyTransaction;
 use App\Models\Offer;
 use App\Models\Order;
@@ -34,6 +39,7 @@ class RetailerController extends Controller
     {
         /** @var User $user */
         $user = Auth::user()->load('retailerProfile');
+        $profile = $user->retailerProfile;
 
         $ordersQuery = Order::where('user_id', $user->id);
 
@@ -49,26 +55,157 @@ class RetailerController extends Controller
             'totalSpent' => (float) (clone $ordersQuery)->where('status', '!=', OrderStatus::CANCELLED->value)->sum('total_amount'),
         ];
 
-        $recentOrders = Order::where('user_id', $user->id)
-            ->with('items')
-            ->latest()
-            ->take(5)
-            ->get();
+        $products = Product::query()
+            ->active()
+            ->with([
+                'category',
+                'retailerMoqs' => fn ($q) => $profile ? $q->where('retailer_profile_id', $profile->id) : $q->whereRaw('1 = 0'),
+            ])
+            ->orderBy('name')
+            ->get()
+            ->map(function (Product $product) use ($profile): array {
+                $override = $profile ? $product->retailerMoqs->first() : null;
 
-        $analytics = Order::analyticsFor($user->id);
+                return [
+                    'id' => $product->id,
+                    'name' => $product->name,
+                    'sku' => $product->sku,
+                    'unit' => $product->unit ?: 'unit',
+                    'category_name' => $product->category?->name ?? 'General',
+                    'price' => $product->effectivePriceFor($profile),
+                    'min_qty' => $product->effectiveMinQtyFor($profile),
+                    'global_min_qty' => max(1, (int) ($product->default_min_qty ?? 1)),
+                    'is_custom_moq' => $override !== null,
+                    'is_custom_price' => $override !== null && $override->custom_price !== null,
+                ];
+            })
+            ->values();
+
+        $orders = Order::query()
+            ->where('user_id', $user->id)
+            ->with(['items', 'invoice'])
+            ->latest()
+            ->take(50)
+            ->get()
+            ->map(fn (Order $order): array => [
+                'id' => $order->id,
+                'order_number' => $order->order_number,
+                'status' => $order->status instanceof \BackedEnum ? $order->status->value : (string) $order->status,
+                'total_amount' => round((float) $order->total_amount, 2),
+                'notes' => $order->notes,
+                'is_b2b' => (bool) $order->is_b2b,
+                'has_invoice' => $order->invoice !== null,
+                'created_at' => $order->created_at?->toISOString(),
+                'items' => $order->items->map(fn (OrderItem $item): array => [
+                    'id' => $item->id,
+                    'product_name' => $item->product_name,
+                    'unit' => $item->unit ?: $item->variant_name,
+                    'quantity' => (int) $item->quantity,
+                    'price' => round((float) $item->price, 2),
+                    'total' => round((float) $item->total, 2),
+                ])->values(),
+            ]);
+
+        $ledgerEntries = $profile
+            ? LedgerEntry::query()
+                ->where('retailer_profile_id', $profile->id)
+                ->with(['order', 'payment'])
+                ->latest('id')
+                ->take(100)
+                ->get()
+                ->map(fn (LedgerEntry $entry): array => [
+                    'id' => $entry->id,
+                    'type' => $entry->type->value,
+                    'entry_type' => $entry->entry_type->value,
+                    'amount' => round((float) $entry->amount, 2),
+                    'balance_after' => round((float) $entry->balance_after, 2),
+                    'description' => $entry->description,
+                    'order_number' => $entry->order?->order_number,
+                    'payment_number' => $entry->payment?->payment_number,
+                    'payment_method' => $entry->payment?->method?->value,
+                    'recorded_at' => ($entry->recorded_at ?? $entry->created_at)?->toISOString(),
+                ])
+                ->values()
+            : collect();
+
+        $coinTransactions = $profile
+            ? CoinTransaction::query()
+                ->where('retailer_profile_id', $profile->id)
+                ->latest('id')
+                ->take(50)
+                ->get()
+                ->map(fn (CoinTransaction $tx): array => [
+                    'id' => $tx->id,
+                    'type' => $tx->type->value,
+                    'coins' => (int) $tx->coins,
+                    'balance_after' => (int) $tx->balance_after,
+                    'description' => $tx->description,
+                    'created_at' => $tx->created_at?->toISOString(),
+                ])
+                ->values()
+            : collect();
+
+        $coinSetting = CoinSetting::current();
 
         return Inertia::render('Retailer/Dashboard', [
             'stats' => $stats,
-            'recentOrders' => $recentOrders,
-            'charts' => $analytics['charts'],
-            'statusCounts' => $analytics['statusCounts'],
-            'categoryBreakdown' => $analytics['categoryBreakdown'],
-            'loyaltyPoints' => (int) ($user->loyalty_points ?? 0),
-            'shopName' => $user->retailerProfile?->shop_name,
-            'kycStatus' => $user->retailerProfile?->status ?? 'PENDING',
-            'canPlaceOrder' => $user->canPlaceOrder(),
-            'needsMembership' => $user->needsMembershipToOrder(),
+            'retailer' => [
+                'id' => $profile?->id,
+                'shop_name' => $profile?->shop_name ?? $user->name,
+                'phone' => $profile?->phone ?: $user->phone,
+                'kyc_status' => $profile?->status ?? 'PENDING',
+                'can_place_order' => $user->isKycApproved(),
+                'current_balance' => round((float) ($profile?->current_balance ?? 0), 2),
+                'due_amount' => $profile ? $profile->dueAmount() : 0.0,
+                'advance_amount' => $profile ? $profile->advanceAmount() : 0.0,
+                'balance_status' => $profile ? $profile->balanceStatus() : 'SETTLED',
+                'coin_balance' => (int) ($profile?->coin_balance ?? 0),
+            ],
+            'products' => $products,
+            'orders' => $orders,
+            'ledgerEntries' => $ledgerEntries,
+            'coinTransactions' => $coinTransactions,
+            'coinSettings' => [
+                'coins_per_amount' => (int) $coinSetting->coins_per_amount,
+                'amount_step' => (float) $coinSetting->amount_step,
+                'cash_bonus_multiplier' => (float) $coinSetting->cash_bonus_multiplier,
+                'milestone_amount' => $coinSetting->milestone_amount !== null ? (float) $coinSetting->milestone_amount : null,
+                'milestone_bonus_coins' => (int) $coinSetting->milestone_bonus_coins,
+                'is_active' => (bool) $coinSetting->is_active,
+            ],
+            'shopName' => $profile?->shop_name,
+            'kycStatus' => $profile?->status ?? 'PENDING',
+            'canPlaceOrder' => $user->isKycApproved(),
         ]);
+    }
+
+    public function storeDashboardOrder(StoreRetailerOrderRequest $request, CreateOrderAction $createOrderAction): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user()->load('retailerProfile');
+        $profile = $user->retailerProfile;
+
+        if ($profile === null) {
+            return back()->with('error', 'Retailer profile not found.');
+        }
+
+        $validated = $request->validated();
+
+        $order = $createOrderAction->execute(
+            retailerProfile: $profile,
+            items: $validated['items'],
+            actor: $user,
+            notes: $validated['notes'] ?? null,
+        );
+
+        User::notifyAdmins(new NewOrderReceivedNotification($order, $user), 'orders');
+
+        return redirect()
+            ->route('retailer.dashboard')
+            ->with(
+                'success',
+                "Order #{$order->order_number} placed! ₹".number_format((float) $order->total_amount, 2).' debited to your Khata.'
+            );
     }
 
     public function quickOrder(): Response
@@ -85,7 +222,7 @@ class RetailerController extends Controller
             foreach ($user->cart->items as $item) {
                 $variant = $item->variant;
                 $product = $variant?->product;
-                if (!$variant || !$product || (int) $variant->stock <= 0) {
+                if (! $variant || ! $product || (int) $variant->stock <= 0) {
                     continue;
                 }
                 $cartItems[] = [
@@ -131,6 +268,7 @@ class RetailerController extends Controller
 
         if (empty($items)) {
             $cart->items()->delete();
+
             return response()->json(['ok' => true]);
         }
 
@@ -141,7 +279,7 @@ class RetailerController extends Controller
         $keptVariantIds = [];
         foreach ($items as $entry) {
             $variant = $variants->get((int) $entry['variant_id']);
-            if (!$variant || (int) $variant->stock <= 0) {
+            if (! $variant || (int) $variant->stock <= 0) {
                 continue;
             }
             $qty = min((int) $variant->stock, max(1, (int) $entry['quantity']));
@@ -174,7 +312,7 @@ class RetailerController extends Controller
         $code = strtoupper(trim($request->input('code')));
         $coupon = Coupon::where('code', $code)->first();
 
-        if (!$coupon) {
+        if (! $coupon) {
             return response()->json(['message' => 'Invalid coupon code.'], 422);
         }
 
@@ -199,7 +337,7 @@ class RetailerController extends Controller
         if ($user->needsMembershipToOrder()) {
             return response()->json(['message' => 'Membership plan is required before placing orders.'], 403);
         }
-        if (!$user->canPlaceOrder()) {
+        if (! $user->canPlaceOrder()) {
             return response()->json(['message' => 'Retailer KYC approval is required before placing orders.'], 403);
         }
 
@@ -235,7 +373,7 @@ class RetailerController extends Controller
             ->post('https://api.razorpay.com/v1/orders', [
                 'amount' => $amountInPaise,
                 'currency' => 'INR',
-                'receipt' => 'qord_' . Str::random(12),
+                'receipt' => 'qord_'.Str::random(12),
             ]);
 
         if ($response->failed()) {
@@ -261,7 +399,7 @@ class RetailerController extends Controller
             return back()->with('error', 'Membership plan is required before placing orders.');
         }
 
-        if (!$user->canPlaceOrder()) {
+        if (! $user->canPlaceOrder()) {
             return back()->with('error', 'Retailer KYC approval is required before placing orders.');
         }
 
@@ -298,14 +436,14 @@ class RetailerController extends Controller
                 if ($isOnline) {
                     $expectedSignature = hash_hmac(
                         'sha256',
-                        $request->input('razorpay_order_id') . '|' . $request->input('razorpay_payment_id'),
+                        $request->input('razorpay_order_id').'|'.$request->input('razorpay_payment_id'),
                         config('services.razorpay.secret')
                     );
 
                     if (
-                        !$request->filled('razorpay_order_id') ||
-                        !$request->filled('razorpay_payment_id') ||
-                        !hash_equals($expectedSignature, (string) $request->input('razorpay_signature'))
+                        ! $request->filled('razorpay_order_id') ||
+                        ! $request->filled('razorpay_payment_id') ||
+                        ! hash_equals($expectedSignature, (string) $request->input('razorpay_signature'))
                     ) {
                         throw new \RuntimeException('Payment verification failed. Please try again.');
                     }
@@ -313,11 +451,11 @@ class RetailerController extends Controller
 
                 $isPaid = $isOnline || $summary['payable_total'] <= 0;
 
-                $address = !empty($validated['address_id'])
+                $address = ! empty($validated['address_id'])
                     ? Address::where('user_id', $user->id)->find($validated['address_id'])
                     : null;
 
-                if (!$address) {
+                if (! $address) {
                     $address = $user->addresses->sortByDesc('is_default')->first();
                 }
 
@@ -344,15 +482,15 @@ class RetailerController extends Controller
                     'offer_discount' => $summary['offer_discount'],
                     'points_used' => $summary['points_used'],
                     'delivery_fee' => $summary['delivery_fee'],
-                    'order_number' => 'TMP-' . Str::uuid(),
+                    'order_number' => 'TMP-'.Str::uuid(),
                     'address' => $addressSnapshot,
                     'status' => OrderStatus::PENDING,
                     'payment_status' => $isPaid ? PaymentStatus::PAID : PaymentStatus::PENDING,
                     'payment_method' => $isOnline ? PaymentMethod::ONLINE : PaymentMethod::COD,
-                    'notes' => !empty($validated['notes']) ? trim($validated['notes']) : null,
+                    'notes' => ! empty($validated['notes']) ? trim($validated['notes']) : null,
                 ]);
 
-                $orderNumber = 'ORD' . str_pad((string) $order->id, 8, '0', STR_PAD_LEFT);
+                $orderNumber = 'ORD'.str_pad((string) $order->id, 8, '0', STR_PAD_LEFT);
                 $order->update(['order_number' => $orderNumber]);
 
                 Payment::create([
@@ -419,7 +557,7 @@ class RetailerController extends Controller
     public function previewQuickOffer(Request $request): JsonResponse
     {
         $items = $request->input('items', []);
-        if (!is_array($items) || empty($items)) {
+        if (! is_array($items) || empty($items)) {
             return response()->json(['offer' => null]);
         }
 
@@ -431,7 +569,7 @@ class RetailerController extends Controller
         foreach ($items as $entry) {
             $variant = $variants->get((int) ($entry['variant_id'] ?? 0));
             $qty = max(0, (int) ($entry['quantity'] ?? 0));
-            if (!$variant || $qty <= 0) {
+            if (! $variant || $qty <= 0) {
                 continue;
             }
             $unitPrice = (float) ($variant->bulk_price ?? $variant->retail_price ?? 0);
@@ -475,11 +613,11 @@ class RetailerController extends Controller
 
         foreach ($mergedItems as $entry) {
             $variant = $variants->get($entry['variant_id']);
-            if (!$variant || !$variant->is_active) {
+            if (! $variant || ! $variant->is_active) {
                 throw new \RuntimeException('One or more selected products are unavailable.');
             }
             if ($variant->stock < $entry['quantity']) {
-                $label = ($variant->product?->name ?? 'Product') . ($variant->unit_size ? " ({$variant->unit_size})" : '');
+                $label = ($variant->product?->name ?? 'Product').($variant->unit_size ? " ({$variant->unit_size})" : '');
                 throw new \RuntimeException("Insufficient stock for {$label}. Available: {$variant->stock}.");
             }
 
@@ -506,7 +644,7 @@ class RetailerController extends Controller
             }
             $coupon = $couponQuery->first();
 
-            if (!$coupon) {
+            if (! $coupon) {
                 throw new \RuntimeException('Invalid coupon code.');
             }
             if ($error = $coupon->isValidForAmount($subtotal, $user)) {
@@ -551,6 +689,7 @@ class RetailerController extends Controller
             'payable_total' => $payableTotal,
         ];
     }
+
     public function orders(): Response
     {
         $orders = Order::where('user_id', Auth::id())

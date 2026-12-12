@@ -47,24 +47,24 @@ export default function ConfirmModal({
     };
 
     const getIconClasses = () => {
-        if (isDanger) return 'bg-rose-50 text-rose-600 border border-rose-100';
-        if (isWarning) return 'bg-amber-50 text-amber-600 border border-amber-100';
-        if (isSuccess) return 'bg-emerald-50 text-emerald-600 border border-emerald-100';
-        return 'bg-purple-50 text-purple-600 border border-purple-100';
+        if (isDanger) return 'bg-rose-50 text-rose-600 border border-rose-200/80';
+        if (isWarning) return 'bg-amber-50 text-amber-700 border border-amber-200/80';
+        if (isSuccess) return 'bg-emerald-50 text-emerald-800 border border-emerald-200/80';
+        return 'bg-[#EDF5F0] text-[#14532D] border border-[#D5E8DC]';
     };
 
     const getConfirmButtonClasses = () => {
         if (isDanger) return 'bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white';
         if (isWarning) return 'bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white';
-        if (isSuccess) return 'bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white';
-        return 'bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white';
+        if (isSuccess) return 'bg-[#14532D] hover:bg-[#0D351D] active:bg-[#082313] text-white';
+        return 'bg-[#14532D] hover:bg-[#0D351D] active:bg-[#082313] text-white';
     };
 
     return (
         <div className="fixed inset-0 z-50 overflow-y-auto">
             {/* Backdrop */}
             <div
-                className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
+                className="fixed inset-0 bg-stone-950/45 backdrop-blur-xs transition-opacity"
                 onClick={!loading ? handleClose : undefined}
                 aria-hidden="true"
             />
@@ -72,7 +72,7 @@ export default function ConfirmModal({
             {/* Modal Dialog */}
             <div className="flex min-h-full items-center justify-center p-4 text-center">
                 <div
-                    className="relative w-full max-w-md transform overflow-hidden rounded-2xl bg-white p-6 text-left shadow-2xl transition-all border border-slate-100"
+                    className="relative w-full max-w-md transform overflow-hidden rounded-2xl bg-[#FFFDF9] p-6 text-left shadow-2xl transition-all border border-[#E6DFD3]"
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="confirm-modal-title"
@@ -82,7 +82,7 @@ export default function ConfirmModal({
                         type="button"
                         onClick={handleClose}
                         disabled={loading}
-                        className="absolute right-4 top-4 rounded-lg p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition disabled:opacity-50"
+                        className="absolute right-4 top-4 rounded-lg p-1 text-stone-400 hover:text-stone-700 hover:bg-[#F4EFE6] transition disabled:opacity-50"
                         aria-label="Close"
                     >
                         <X className="w-4 h-4" />
@@ -98,11 +98,11 @@ export default function ConfirmModal({
                         <div className="flex-1 pr-6">
                             <h3
                                 id="confirm-modal-title"
-                                className="text-base font-semibold text-slate-900 leading-snug"
+                                className="text-base font-bold text-stone-900 leading-snug font-ui"
                             >
                                 {title}
                             </h3>
-                            <div className="mt-1.5 text-xs leading-relaxed text-slate-500">
+                            <div className="mt-1.5 text-xs leading-relaxed text-stone-500">
                                 {typeof message === 'string' ? <p>{message}</p> : message}
                             </div>
                         </div>
@@ -114,7 +114,7 @@ export default function ConfirmModal({
                             type="button"
                             onClick={handleClose}
                             disabled={loading}
-                            className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200/80 rounded-xl transition disabled:opacity-50"
+                            className="px-4 py-2 text-xs font-semibold text-stone-600 hover:text-stone-900 bg-[#F4EFE6] hover:bg-[#EBE3D5] rounded-xl transition disabled:opacity-50"
                         >
                             {cancelText}
                         </button>

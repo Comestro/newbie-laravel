@@ -320,22 +320,22 @@ export default function QuickOrder({
                 </div>
 
                 {/* RIGHT: Retailer Quick Order Cart */}
-                <div className="lg:col-span-5 bg-white rounded-2xl border border-emerald-200/70 shadow-sm overflow-hidden flex flex-col lg:h-full min-h-0">
-                    <div className="shrink-0 p-3.5 bg-gradient-to-r from-emerald-700 to-teal-700 text-white space-y-2.5">
+                <div className="lg:col-span-5 bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] shadow-sm overflow-hidden flex flex-col lg:h-full min-h-0">
+                    <div className="shrink-0 p-3.5 bg-gradient-to-r from-[#0D351D] to-[#14532D] text-white space-y-2.5">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                                <Receipt className="w-4 h-4 text-emerald-200" />
+                                <Receipt className="w-4 h-4 text-amber-300" />
                                 <span className="text-xs font-bold uppercase tracking-wider">
                                     Wholesale Order Cart
                                 </span>
                             </div>
-                            <span className="px-2 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold text-white">
+                            <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold text-amber-100">
                                 {data.items.length} items • {totalUnits} units
                             </span>
                         </div>
 
                         <div className="flex items-center gap-2 text-[11px] text-emerald-50">
-                            <MapPin className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
+                            <MapPin className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                             {addresses.length > 0 ? (
                                 <select
                                     value={data.address_id}
@@ -343,7 +343,7 @@ export default function QuickOrder({
                                     className="w-full text-xs rounded-lg border border-white/20 bg-white/10 text-white py-1.5 px-2.5 focus:border-white focus:ring-0"
                                 >
                                     {addresses.map((addr) => (
-                                        <option key={addr.id} value={addr.id} className="text-slate-900">
+                                        <option key={addr.id} value={addr.id} className="text-stone-900">
                                             [{addr.label || 'Address'}] {addr.line1}, {addr.city}
                                         </option>
                                     ))}
@@ -364,9 +364,9 @@ export default function QuickOrder({
 
                     {/* Scrollable Cart Items + Options + Summary */}
                     <div className="flex-1 min-h-0 overflow-y-auto">
-                        <div className="px-4 py-2.5 divide-y divide-slate-100">
+                        <div className="px-4 py-2.5 divide-y divide-[#EFE9DE]">
                         {data.items.length === 0 ? (
-                            <div className="py-10 text-center text-slate-400">
+                            <div className="py-10 text-center text-stone-400">
                                 <ShoppingBag className="w-7 h-7 mx-auto mb-1.5 opacity-40" />
                                 <p className="text-xs">Select a product on the left to add to order</p>
                             </div>
@@ -377,15 +377,15 @@ export default function QuickOrder({
                                     className="py-2.5 first:pt-0 last:pb-0 flex items-center gap-2.5"
                                 >
                                     <div className="min-w-0 flex-1">
-                                        <p className="text-xs font-semibold text-slate-900 truncate">
+                                        <p className="text-xs font-semibold text-stone-900 truncate">
                                             {item.product_name}
                                         </p>
-                                        <p className="text-[11px] text-slate-500">
+                                        <p className="text-[11px] text-stone-500">
                                             {item.unit_size} • ₹{item.price.toFixed(2)}
                                         </p>
                                     </div>
 
-                                    <div className="inline-flex items-center border border-slate-200 rounded-lg bg-slate-50 shrink-0">
+                                    <div className="inline-flex items-center border border-[#E6DFD3] rounded-lg bg-[#FAF7F2] shrink-0">
                                         <button
                                             type="button"
                                             onClick={() =>
@@ -393,7 +393,7 @@ export default function QuickOrder({
                                                     ? removeItem(item.variant_id)
                                                     : updateQty(item.variant_id, item.quantity - 1)
                                             }
-                                            className="px-2 py-1 text-slate-600 hover:text-purple-700"
+                                            className="px-2 py-1 text-stone-600 hover:text-[#14532D]"
                                         >
                                             <Minus className="w-3 h-3" />
                                         </button>
@@ -408,14 +408,14 @@ export default function QuickOrder({
                                         <button
                                             type="button"
                                             onClick={() => updateQty(item.variant_id, item.quantity + 1)}
-                                            className="px-2 py-1 text-slate-600 hover:text-purple-700"
+                                            className="px-2 py-1 text-stone-600 hover:text-[#14532D]"
                                         >
                                             <Plus className="w-3 h-3" />
                                         </button>
                                     </div>
 
                                     <div className="text-right shrink-0 min-w-[72px]">
-                                        <p className="text-xs font-bold text-slate-900 tabular-nums">
+                                        <p className="text-xs font-bold text-stone-900 tabular-nums">
                                             ₹{(item.price * item.quantity).toFixed(2)}
                                         </p>
                                     </div>
@@ -423,7 +423,7 @@ export default function QuickOrder({
                                     <button
                                         type="button"
                                         onClick={() => removeItem(item.variant_id)}
-                                        className="p-1 text-slate-400 hover:text-rose-600 shrink-0 transition"
+                                        className="p-1 text-stone-400 hover:text-rose-600 shrink-0 transition"
                                         title="Remove"
                                     >
                                         <Trash2 className="w-3.5 h-3.5" />
@@ -434,10 +434,10 @@ export default function QuickOrder({
                     </div>
 
                     {/* Options & Summary */}
-                    <div className="p-3.5 bg-slate-50/90 border-t border-slate-200/80 space-y-2.5">
+                    <div className="p-3.5 bg-[#FAF7F2] border-t border-[#E6DFD3] space-y-2.5">
                         {/* Payment Method */}
                         <div>
-                            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                            <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
                                 Payment Method
                             </label>
                             <div className="grid grid-cols-2 gap-2">
@@ -446,8 +446,8 @@ export default function QuickOrder({
                                     onClick={() => setData('payment_method', 'COD')}
                                     className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border text-xs font-semibold transition ${
                                         data.payment_method === 'COD'
-                                            ? 'border-emerald-600 bg-emerald-50 text-emerald-700 shadow-xs'
-                                            : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                                            ? 'border-[#14532D] bg-[#EDF5F0] text-[#14532D] shadow-xs'
+                                            : 'border-[#E6DFD3] bg-white text-stone-600 hover:border-stone-400'
                                     }`}
                                 >
                                     <Banknote className="w-3.5 h-3.5" />
@@ -458,8 +458,8 @@ export default function QuickOrder({
                                     onClick={() => setData('payment_method', 'ONLINE')}
                                     className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border text-xs font-semibold transition ${
                                         data.payment_method === 'ONLINE'
-                                            ? 'border-emerald-600 bg-emerald-50 text-emerald-700 shadow-xs'
-                                            : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                                            ? 'border-[#14532D] bg-[#EDF5F0] text-[#14532D] shadow-xs'
+                                            : 'border-[#E6DFD3] bg-white text-stone-600 hover:border-stone-400'
                                     }`}
                                 >
                                     <CreditCard className="w-3.5 h-3.5" />
@@ -470,22 +470,22 @@ export default function QuickOrder({
 
                         {/* Coupon Code */}
                         <div>
-                            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                            <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
                                 Coupon Code
                             </label>
                             {appliedCoupon ? (
-                                <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
-                                    <div className="flex items-center gap-1.5 text-emerald-800 font-semibold">
-                                        <Tag className="w-3.5 h-3.5 text-emerald-600" />
+                                <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#EDF5F0] border border-[#D5E8DC] text-xs">
+                                    <div className="flex items-center gap-1.5 text-[#14532D] font-semibold">
+                                        <Tag className="w-3.5 h-3.5" />
                                         <span>{appliedCoupon.code}</span>
-                                        <span className="text-emerald-600">
+                                        <span>
                                             (-₹{Number(appliedCoupon.discount).toFixed(2)})
                                         </span>
                                     </div>
                                     <button
                                         type="button"
                                         onClick={removeCoupon}
-                                        className="text-emerald-700 hover:text-rose-600"
+                                        className="text-[#14532D] hover:text-rose-600"
                                         title="Remove coupon"
                                     >
                                         <X className="w-3.5 h-3.5" />
@@ -498,13 +498,13 @@ export default function QuickOrder({
                                         value={couponInput}
                                         onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                                         placeholder="Enter coupon code..."
-                                        className="flex-1 text-xs rounded-xl border border-slate-200 bg-white py-1.5 px-3 uppercase"
+                                        className="flex-1 text-xs rounded-xl border border-[#E6DFD3] bg-white py-1.5 px-3 uppercase focus:border-[#14532D] focus:outline-none"
                                     />
                                     <button
                                         type="button"
                                         disabled={applyingCoupon || !couponInput.trim() || subtotal <= 0}
                                         onClick={handleApplyCoupon}
-                                        className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-semibold transition"
+                                        className="px-3.5 py-1.5 rounded-xl bg-[#14532D] hover:bg-[#0D351D] disabled:bg-[#EBE3D5] disabled:text-stone-400 text-white text-xs font-bold transition"
                                     >
                                         {applyingCoupon ? '...' : 'Apply'}
                                     </button>
@@ -513,7 +513,7 @@ export default function QuickOrder({
                         </div>
 
                         {userPoints > 0 && (
-                            <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2">
+                            <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200/80 space-y-2">
                                 <label className="flex items-center justify-between text-xs font-semibold text-amber-900 cursor-pointer">
                                     <span className="flex items-center gap-1.5">
                                         <Coins className="w-3.5 h-3.5 text-amber-600" />
@@ -530,7 +530,7 @@ export default function QuickOrder({
                                                 setPointsToUse(maxUsablePoints);
                                             }
                                         }}
-                                        className="rounded border-amber-300 text-amber-600 focus:ring-amber-500"
+                                        className="rounded border-amber-300 text-[#14532D] focus:ring-[#14532D] accent-[#14532D]"
                                     />
                                 </label>
                                 {usePoints && maxUsablePoints > 0 && (
@@ -541,9 +541,9 @@ export default function QuickOrder({
                                             max={maxUsablePoints}
                                             value={pointsToUse}
                                             onChange={(e) => setPointsToUse(e.target.value)}
-                                            className="w-24 text-xs rounded-lg border border-amber-200 bg-white px-2 py-1 text-slate-900"
+                                            className="w-24 text-xs rounded-lg border border-amber-200 bg-white px-2 py-1 text-stone-900"
                                         />
-                                        <span className="text-[11px] text-amber-700">
+                                        <span className="text-[11px] text-amber-800">
                                             Max {maxUsablePoints.toLocaleString()} pts (Saves ₹{pointsDiscount.toFixed(2)})
                                         </span>
                                     </div>
@@ -552,12 +552,12 @@ export default function QuickOrder({
                         )}
 
                         {appliedOffer && offerDiscount > 0 && (
-                            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-purple-50 border border-purple-200 text-xs">
-                                <div className="flex items-center gap-1.5 text-purple-800 font-semibold">
-                                    <Sparkles className="w-3.5 h-3.5 text-purple-600" />
+                            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#EDF5F0] border border-[#D5E8DC] text-xs">
+                                <div className="flex items-center gap-1.5 text-[#14532D] font-semibold">
+                                    <Sparkles className="w-3.5 h-3.5" />
                                     <span>{appliedOffer.title}</span>
                                 </div>
-                                <span className="font-bold text-purple-700">-₹{offerDiscount.toFixed(2)}</span>
+                                <span className="font-bold text-[#14532D]">-₹{offerDiscount.toFixed(2)}</span>
                             </div>
                         )}
 
@@ -566,43 +566,43 @@ export default function QuickOrder({
                             value={data.notes}
                             onChange={(e) => setData('notes', e.target.value)}
                             placeholder="Optional order note..."
-                            className="w-full text-xs rounded-lg border border-slate-200 bg-white py-1.5 px-2.5"
+                            className="w-full text-xs rounded-xl border border-[#E6DFD3] bg-white py-1.5 px-2.5 focus:border-[#14532D] focus:outline-none"
                         />
 
-                        <div className="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1.5 text-xs">
-                            <div className="flex justify-between text-slate-600">
+                        <div className="p-3 rounded-xl bg-white border border-[#E6DFD3] space-y-1.5 text-xs">
+                            <div className="flex justify-between text-stone-600">
                                 <span>Subtotal</span>
                                 <span className="tabular-nums font-medium">₹{subtotal.toFixed(2)}</span>
                             </div>
-                            <div className="flex justify-between text-slate-600">
+                            <div className="flex justify-between text-stone-600">
                                 <span>Delivery Fee</span>
                                 {deliveryFee <= 0 ? (
-                                    <span className="font-bold text-emerald-600">FREE</span>
+                                    <span className="font-bold text-[#14532D]">FREE</span>
                                 ) : (
                                     <span className="tabular-nums font-medium">₹{deliveryFee.toFixed(2)}</span>
                                 )}
                             </div>
                             {offerDiscount > 0 && (
-                                <div className="flex justify-between text-purple-600 font-medium">
+                                <div className="flex justify-between text-[#14532D] font-medium">
                                     <span>Offer ({appliedOffer?.title})</span>
                                     <span className="tabular-nums">-₹{offerDiscount.toFixed(2)}</span>
                                 </div>
                             )}
                             {couponDiscount > 0 && (
-                                <div className="flex justify-between text-emerald-600 font-medium">
+                                <div className="flex justify-between text-[#14532D] font-medium">
                                     <span>Coupon ({appliedCoupon.code})</span>
                                     <span className="tabular-nums">-₹{couponDiscount.toFixed(2)}</span>
                                 </div>
                             )}
                             {pointsDiscount > 0 && (
-                                <div className="flex justify-between text-amber-700 font-medium">
+                                <div className="flex justify-between text-amber-800 font-medium">
                                     <span>Loyalty Points ({activePointsUsed.toLocaleString()} pts)</span>
                                     <span className="tabular-nums">-₹{pointsDiscount.toFixed(2)}</span>
                                 </div>
                             )}
-                            <div className="flex justify-between items-center text-sm font-extrabold text-slate-900 pt-1.5 border-t border-dashed border-slate-200">
+                            <div className="flex justify-between items-center text-sm font-extrabold text-stone-900 pt-1.5 border-t border-dashed border-[#E6DFD3]">
                                 <span>Order Total ({data.payment_method})</span>
-                                <span className="text-base text-emerald-700 tabular-nums">
+                                <span className="text-base text-[#14532D] tabular-nums">
                                     ₹{grandTotal.toFixed(2)}
                                 </span>
                             </div>
@@ -611,7 +611,7 @@ export default function QuickOrder({
                     </div>
 
                     {/* Pinned Action Bar */}
-                    <div className="shrink-0 p-3.5 bg-white border-t border-slate-200/80">
+                    <div className="shrink-0 p-3.5 bg-[#FFFDF9] border-t border-[#E6DFD3]">
                         <div className="flex items-center gap-2">
                             {data.items.length > 0 && (
                                 <button
@@ -620,7 +620,7 @@ export default function QuickOrder({
                                         setData('items', []);
                                         removeCoupon();
                                     }}
-                                    className="px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition"
+                                    className="px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer"
                                 >
                                     Clear
                                 </button>
@@ -633,7 +633,7 @@ export default function QuickOrder({
                                     !canPlaceOrder ||
                                     data.items.length === 0
                                 }
-                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold shadow-xs transition"
+                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-[#14532D] hover:bg-[#0D351D] disabled:bg-[#EBE3D5] disabled:text-stone-400 text-white text-xs font-bold shadow-xs transition cursor-pointer"
                             >
                                 <Zap className="w-4 h-4" />
                                 <span>

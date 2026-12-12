@@ -71,10 +71,10 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                     <button
                         type="button"
                         onClick={() => handleFilter('ALL')}
-                        className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                        className={`shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
                             currentStatus === 'ALL'
-                                ? 'bg-purple-600 text-white'
-                                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                                ? 'bg-[#14532D] text-white shadow-xs'
+                                : 'bg-[#FFFDF9] border border-[#E6DFD3] text-stone-600 hover:bg-[#FAF7F2]'
                         }`}
                     >
                         All
@@ -82,10 +82,10 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                     <button
                         type="button"
                         onClick={() => handleFilter('PENDING')}
-                        className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                        className={`shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
                             currentStatus === 'PENDING'
-                                ? 'bg-purple-600 text-white'
-                                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                                ? 'bg-[#14532D] text-white shadow-xs'
+                                : 'bg-[#FFFDF9] border border-[#E6DFD3] text-stone-600 hover:bg-[#FAF7F2]'
                         }`}
                     >
                         Pending Requests
@@ -93,10 +93,10 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                     <button
                         type="button"
                         onClick={() => handleFilter('VERIFIED')}
-                        className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                        className={`shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
                             currentStatus === 'VERIFIED'
-                                ? 'bg-purple-600 text-white'
-                                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                                ? 'bg-[#14532D] text-white shadow-xs'
+                                : 'bg-[#FFFDF9] border border-[#E6DFD3] text-stone-600 hover:bg-[#FAF7F2]'
                         }`}
                     >
                         Approved Retailers
@@ -104,10 +104,10 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                     <button
                         type="button"
                         onClick={() => handleFilter('REJECTED')}
-                        className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                        className={`shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
                             currentStatus === 'REJECTED'
-                                ? 'bg-purple-600 text-white'
-                                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                                ? 'bg-[#14532D] text-white shadow-xs'
+                                : 'bg-[#FFFDF9] border border-[#E6DFD3] text-stone-600 hover:bg-[#FAF7F2]'
                         }`}
                     >
                         Rejected
@@ -120,15 +120,15 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                         onSearch={(q) => applyFilter(currentStatus, q)}
                         placeholder="Search name, shop, email, phone or GST..."
                         className="w-full sm:w-80"
-                        inputClassName="py-2 text-slate-800"
+                        inputClassName="py-2 text-stone-800"
                     />
                 </div>
 
                 {/* Table */}
-                <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
+                <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] shadow-xs overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
-                            <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                            <thead className="bg-[#FAF7F2] border-b border-[#EFE9DE] text-[10px] font-bold text-stone-500 uppercase tracking-wider">
                                 <tr>
                                     <th className="py-3 px-4">Applicant</th>
                                     <th className="py-3 px-4">Shop &amp; GSTIN</th>
@@ -139,39 +139,39 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                                     <th className="py-3 px-4 text-right">Action</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100">
+                            <tbody className="divide-y divide-[#EFE9DE]">
                                 {requests.length === 0 ? (
                                     <tr>
-                                        <td colSpan="7" className="py-10 text-center text-slate-400">
+                                        <td colSpan="7" className="py-10 text-center text-stone-400">
                                             No {currentStatus.toLowerCase()} KYC submissions.
                                         </td>
                                     </tr>
                                 ) : (
                                     requests.map((u) => (
-                                        <tr key={u.id} className="hover:bg-slate-50/50 transition">
-                                            <td className="py-3 px-4 font-bold text-slate-900">
+                                        <tr key={u.id} className="hover:bg-[#FAF7F2] transition">
+                                            <td className="py-3 px-4 font-bold text-stone-900">
                                                 {u.name}
                                             </td>
                                             <td className="py-3 px-4">
-                                                <div className="font-semibold text-slate-800">{u.shop_name || 'N/A'}</div>
-                                                <div className="text-[10px] text-slate-500 font-mono mt-0.5">
+                                                <div className="font-semibold text-stone-800">{u.shop_name || 'N/A'}</div>
+                                                <div className="text-[10px] text-stone-500 font-mono mt-0.5">
                                                     {u.gst_number ? `GSTIN: ${u.gst_number}` : 'No GSTIN'}
                                                 </div>
                                             </td>
-                                            <td className="py-3 px-4 text-slate-600">
+                                            <td className="py-3 px-4 text-stone-600">
                                                 <div>{u.email}</div>
-                                                <div className="text-[10px] text-slate-400 font-mono">{u.phone || 'No phone'}</div>
+                                                <div className="text-[10px] text-stone-400 font-mono">{u.phone || 'No phone'}</div>
                                             </td>
-                                            <td className="py-3 px-4 text-slate-500 whitespace-nowrap">
+                                            <td className="py-3 px-4 text-stone-500 whitespace-nowrap">
                                                 {u.created_at ? new Date(u.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
                                             </td>
                                             <td className="py-3 px-4">
-                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
                                                     u.apply_status === 'VERIFIED'
-                                                        ? 'bg-emerald-50 text-emerald-700'
+                                                        ? 'bg-[#EDF5F0] text-[#14532D] border-[#D5E8DC]'
                                                         : u.apply_status === 'REJECTED'
-                                                        ? 'bg-rose-50 text-rose-700'
-                                                        : 'bg-amber-50 text-amber-700'
+                                                        ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                                        : 'bg-amber-50 text-amber-800 border-amber-200'
                                                 }`}>
                                                     {u.apply_status || 'PENDING'}
                                                 </span>
@@ -189,7 +189,7 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                                                 <div className="flex items-center justify-end gap-2">
                                                     <Link
                                                         href={route('admin.reviewretailer.show', u.id)}
-                                                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-lg transition"
+                                                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#14532D] bg-[#EDF5F0] hover:bg-[#DDECE2] border border-[#D5E8DC] rounded-lg transition"
                                                     >
                                                         <Eye className="w-3.5 h-3.5" />
                                                         <span>View</span>
@@ -198,7 +198,7 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                                                         <button
                                                             type="button"
                                                             onClick={() => handleApprove(u.id)}
-                                                            className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg transition cursor-pointer"
+                                                            className="p-1.5 text-[#14532D] hover:bg-[#EDF5F0] rounded-lg transition cursor-pointer"
                                                             title="Approve"
                                                         >
                                                             <CheckCircle2 className="w-4 h-4" />

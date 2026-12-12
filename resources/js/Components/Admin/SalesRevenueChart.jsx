@@ -9,7 +9,7 @@ export default function SalesRevenueChart({
     accent = 'purple',
 }) {
     const isEmerald = accent === 'emerald';
-    const primaryHex = isEmerald ? '#059669' : '#7c3aed';
+    const primaryHex = '#14532D';
     const [range, setRange] = useState('7d');
     const [hoveredIdx, setHoveredIdx] = useState(null);
 
@@ -77,30 +77,26 @@ export default function SalesRevenueChart({
     };
 
     return (
-        <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-xs space-y-4">
+        <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-5 shadow-xs space-y-4">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                     <div className="flex items-center gap-2">
-                        <div
-                            className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                                isEmerald ? 'bg-emerald-50 text-emerald-600' : 'bg-purple-50 text-purple-600'
-                            }`}
-                        >
+                        <div className="w-8 h-8 rounded-xl bg-[#EDF5F0] text-[#14532D] border border-[#D5E8DC] flex items-center justify-center">
                             <TrendingUp className="w-4 h-4" />
                         </div>
-                        <h3 className="text-sm font-bold text-slate-900">{title}</h3>
+                        <h3 className="font-display text-base font-semibold text-stone-900">{title}</h3>
                     </div>
                     <div className="flex flex-wrap items-center gap-4 mt-1.5 text-xs">
-                        <span className="text-slate-500">
+                        <span className="text-stone-500">
                             {metricLabel}:{' '}
-                            <span className="font-extrabold text-slate-900">
+                            <span className="font-extrabold text-stone-900 tabular-nums">
                                 ₹{periodRevenue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                             </span>
                         </span>
-                        <span className="text-slate-500">
+                        <span className="text-stone-500">
                             {countLabel}:{' '}
-                            <span className="font-extrabold text-slate-900">
+                            <span className="font-extrabold text-stone-900 tabular-nums">
                                 {periodOrders.toLocaleString('en-IN')} orders
                             </span>
                         </span>
@@ -108,7 +104,7 @@ export default function SalesRevenueChart({
                 </div>
 
                 {/* Range Tabs */}
-                <div className="inline-flex items-center rounded-lg bg-slate-100 p-1 self-start">
+                <div className="inline-flex items-center rounded-xl bg-[#F4EFE6] p-1 self-start border border-[#E6DFD3]">
                     {[
                         { key: '7d', label: '7D' },
                         { key: '30d', label: '30D' },
@@ -121,10 +117,10 @@ export default function SalesRevenueChart({
                                 setRange(tab.key);
                                 setHoveredIdx(null);
                             }}
-                            className={`px-3 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
+                            className={`px-3 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                                 range === tab.key
-                                    ? `bg-white shadow-2xs ${isEmerald ? 'text-emerald-700' : 'text-purple-700'}`
-                                    : 'text-slate-500 hover:text-slate-800'
+                                    ? 'bg-[#FFFDF9] shadow-2xs text-[#14532D]'
+                                    : 'text-stone-500 hover:text-stone-900'
                             }`}
                         >
                             {tab.label}
@@ -134,13 +130,13 @@ export default function SalesRevenueChart({
             </div>
 
             {/* Legend */}
-            <div className="flex items-center gap-5 text-[11px] font-semibold text-slate-500">
+            <div className="flex items-center gap-5 text-[11px] font-semibold text-stone-500">
                 <span className="inline-flex items-center gap-1.5">
-                    <span className={`w-2.5 h-2.5 rounded-full ${isEmerald ? 'bg-emerald-600' : 'bg-purple-600'}`} />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#14532D]" />
                     {metricLabel} (₹)
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-blue-200 border border-blue-400" />
+                    <span className="w-2.5 h-2.5 rounded-sm bg-amber-200 border border-amber-400" />
                     Orders (Sales)
                 </span>
             </div>
@@ -169,7 +165,7 @@ export default function SalesRevenueChart({
                                     y1={y}
                                     x2={width - pad.right}
                                     y2={y}
-                                    stroke="#f1f5f9"
+                                    stroke="#EFE9DE"
                                     strokeDasharray={t === 0 ? undefined : '4 4'}
                                 />
                                 <text
@@ -177,7 +173,7 @@ export default function SalesRevenueChart({
                                     y={y + 3.5}
                                     textAnchor="end"
                                     fontSize="10"
-                                    fill="#94a3b8"
+                                    fill="#78716C"
                                     fontWeight="600"
                                 >
                                     {formatCurrencyShort(maxRevenue * t)}
@@ -195,7 +191,7 @@ export default function SalesRevenueChart({
                             width={barWidth}
                             height={Math.max(0, p.barH)}
                             rx="3"
-                            fill={hoveredIdx === idx ? '#60a5fa' : '#dbeafe'}
+                            fill={hoveredIdx === idx ? '#F59E0B' : '#FDE68A'}
                             className="transition-colors duration-150"
                         />
                     ))}
@@ -221,7 +217,7 @@ export default function SalesRevenueChart({
                                 y1={pad.top}
                                 x2={activePoint.x}
                                 y2={pad.top + innerH}
-                                stroke="#cbd5e1"
+                                stroke="#D6CCBC"
                                 strokeDasharray="3 3"
                             />
                             <circle
@@ -246,7 +242,7 @@ export default function SalesRevenueChart({
                                         y={height - 8}
                                         textAnchor="middle"
                                         fontSize="10"
-                                        fill={hoveredIdx === idx ? '#475569' : '#94a3b8'}
+                                        fill={hoveredIdx === idx ? '#44403C' : '#78716C'}
                                         fontWeight={hoveredIdx === idx ? '700' : '500'}
                                     >
                                         {p.label}
@@ -269,20 +265,20 @@ export default function SalesRevenueChart({
                 {/* Floating Tooltip */}
                 {activePoint && (
                     <div
-                        className="pointer-events-none absolute top-2 z-10 rounded-xl bg-slate-900 text-white px-3 py-2 text-[11px] shadow-lg"
+                        className="pointer-events-none absolute top-2 z-10 rounded-xl bg-[#0D351D] text-white px-3 py-2 text-[11px] shadow-lg border border-emerald-800"
                         style={{
                             left: `${Math.min(78, Math.max(8, (activePoint.x / width) * 100))}%`,
                             transform: 'translateX(-50%)',
                         }}
                     >
-                        <p className="font-bold text-slate-200 mb-1">{activePoint.label}</p>
+                        <p className="font-bold text-amber-200 mb-1">{activePoint.label}</p>
                         <p className="flex items-center justify-between gap-3">
-                            <span className="text-purple-300">Revenue:</span>
-                            <span className="font-bold">₹{Number(activePoint.revenue).toLocaleString('en-IN')}</span>
+                            <span className="text-emerald-200">Revenue:</span>
+                            <span className="font-bold tabular-nums">₹{Number(activePoint.revenue).toLocaleString('en-IN')}</span>
                         </p>
                         <p className="flex items-center justify-between gap-3">
-                            <span className="text-blue-300">Sales:</span>
-                            <span className="font-bold">{activePoint.orders} orders</span>
+                            <span className="text-amber-200">Sales:</span>
+                            <span className="font-bold tabular-nums">{activePoint.orders} orders</span>
                         </p>
                     </div>
                 )}

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\UserRole;
+use App\Models\RetailerProfile;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -26,6 +27,7 @@ class DatabaseSeeder extends Seeder
         $retailer = User::create([
             'name' => 'Retailer User',
             'email' => 'retailer@newbie.com',
+            'phone' => '9876543210',
             'password' => Hash::make('password'),
             'role' => UserRole::RETAILER,
             'is_member' => true,
@@ -33,9 +35,10 @@ class DatabaseSeeder extends Seeder
             'membership_paid_at' => now(),
         ]);
 
-        \App\Models\RetailerProfile::create([
+        RetailerProfile::create([
             'user_id' => $retailer->id,
             'shop_name' => 'Demo Retail Store',
+            'phone' => '9876543210',
             'aadhaar_card' => '123456789012',
             'status' => 'VERIFIED',
             'approved_at' => now(),
@@ -62,6 +65,7 @@ class DatabaseSeeder extends Seeder
             CouponSeeder::class,
             CustomerSeeder::class,
             OrderSeeder::class,
+            B2BKhataSeeder::class,
         ]);
     }
 }

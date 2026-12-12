@@ -1,193 +1,283 @@
 import React from 'react';
 import { Head, Link } from '@inertiajs/react';
-import AdminLayout from '../../Layouts/AdminLayout';
-import SalesRevenueChart from '../../Components/Admin/SalesRevenueChart';
+import AdminLayout, { useRecordPaymentModal } from '../../Layouts/AdminLayout';
 import { getOrderStatusClass } from '../../utils/orderStatus';
-import { ShoppingBag, Users, DollarSign, ShieldAlert, ArrowRight, Activity } from 'lucide-react';
+import {
+    ArrowRight,
+    Banknote,
+    Clock,
+    Coins,
+    IndianRupee,
+    ShieldAlert,
+    TrendingDown,
+    Wallet,
+} from 'lucide-react';
 
-export default function Dashboard({
-    totalOrders = 0,
-    totalCustomer = 0,
-    totalRevenue = 0,
-    unVerifiedRetailer = 0,
-    recentOrders = [],
-    charts = {},
-    statusCounts = {},
-}) {
-    const stats = [
-        { label: 'Total Orders', value: totalOrders, icon: ShoppingBag, color: 'text-blue-600 bg-blue-50' },
-        { label: 'Total Users', value: totalCustomer, icon: Users, color: 'text-purple-600 bg-purple-50' },
+function formatInr(value) {
+    return Number(value || 0).toLocaleString('en-IN', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    });
+}
+
+function DashboardContent({ kpis = {}, recentOrders = [], recentPayments = [], dueRetailers = [] }) {
+    const { openPaymentModal } = useRecordPaymentModal();
+
+    const kpiCards = [
         {
-            label: 'Total Revenue',
-            value: `₹${Number(totalRevenue || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`,
-            icon: DollarSign,
-            color: 'text-emerald-600 bg-emerald-50',
+            label: 'Total Market Due',
+            value: `₹${formatInr(kpis.totalMarketDue)}`,
+            subtext:
+                Number(kpis.totalAdvanceCredit || 0) > 0
+                    ? `₹${formatInr(kpis.totalAdvanceCredit)} advance credit held`
+                    : 'Outstanding Khata receivables',
+            icon: TrendingDown,
+            iconTone: 'bg-rose-50 text-rose-600 border border-rose-200',
+            valueTone: 'text-rose-600',
+            href: '/admin/retailers?filter=due',
         },
         {
-            label: 'Pending KYC',
-            value: unVerifiedRetailer,
-            icon: ShieldAlert,
-            color: 'text-amber-600 bg-amber-50',
-            href: '/admin/review-retailer',
+            label: "Today's Cash Collected",
+            value: `₹${formatInr(kpis.todaysCashCollected)}`,
+            subtext: `Total collected today: ₹${formatInr(kpis.todaysTotalCollected)}`,
+            icon: Banknote,
+            iconTone: 'bg-emerald-50 text-emerald-600 border border-emerald-200',
+            valueTone: 'text-emerald-600',
+            href: '/admin/retailers',
+        },
+        {
+            label: 'Pending Orders',
+            value: Number(kpis.pendingOrders || 0).toLocaleString('en-IN'),
+            subtext: 'Awaiting confirmation or dispatch',
+            icon: Clock,
+            iconTone: 'bg-amber-50 text-amber-600 border border-amber-200',
+            valueTone: 'text-slate-900',
+            href: '/admin/orders?tab=pending',
+        },
+        {
+            label: 'Active Coins',
+            value: Number(kpis.activeCoins || 0).toLocaleString('en-IN'),
+            subtext: 'Circulating retailer reward balance',
+            icon: Coins,
+            iconTone: 'bg-amber-50 text-amber-500 border border-amber-200',
+            valueTone: 'text-amber-600',
+            href: '/admin/products',
         },
     ];
-
-    const breakdownItems = [
-        { label: 'Pending', count: statusCounts.PENDING || 0, bar: 'bg-amber-500', pill: 'text-amber-700 bg-amber-50' },
-        {
-            label: 'Confirmed & Processing',
-            count: (statusCounts.CONFIRMED || 0) + (statusCounts.PROCESSING || 0) + (statusCounts.SHIPPED || 0),
-            bar: 'bg-blue-500',
-            pill: 'text-blue-700 bg-blue-50',
-        },
-        { label: 'Delivered', count: statusCounts.DELIVERED || 0, bar: 'bg-emerald-500', pill: 'text-emerald-700 bg-emerald-50' },
-        { label: 'Cancelled', count: statusCounts.CANCELLED || 0, bar: 'bg-rose-400', pill: 'text-rose-700 bg-rose-50' },
-    ];
-
-    const nonCancelledCount = Math.max(0, totalOrders - (statusCounts.CANCELLED || 0));
-    const avgOrderValue = nonCancelledCount > 0 ? Number(totalRevenue || 0) / nonCancelledCount : 0;
 
     return (
-        <AdminLayout title="Admin Dashboard" subtitle="Store performance and pending tasks overview">
-            <Head title="Admin Dashboard" />
+        <div className="space-y-6 max-w-7xl mx-auto">
+            {Number(kpis.pendingKyc || 0) > 0 && (
+                <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 text-sm text-amber-900 font-medium">
+                        <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
+                        <span>
+                            {kpis.pendingKyc} retailer {kpis.pendingKyc === 1 ? 'application is' : 'applications are'}{' '}
+                            awaiting KYC verification before placing wholesale orders.
+                        </span>
+                    </div>
+                    <Link
+                        href="/admin/review-retailer?status=PENDING"
+                        className="min-h-[40px] inline-flex items-center justify-center px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition"
+                    >
+                        Review KYC Queue
+                    </Link>
+                </div>
+            )}
 
-            <div className="space-y-6">
-                {/* Metric Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {stats.map((s, idx) => {
-                        const Icon = s.icon;
-                        const CardWrapper = s.href ? Link : 'div';
-                        return (
-                            <CardWrapper
-                                key={idx}
-                                href={s.href}
-                                className="bg-white p-5 rounded-xl border border-slate-100 shadow-xs flex items-center justify-between hover:border-slate-200 transition"
-                            >
-                                <div>
-                                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{s.label}</span>
-                                    <p className="text-2xl font-black text-slate-900 mt-1">{s.value}</p>
-                                </div>
-                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${s.color}`}>
+            {/* 4 Primary KPI Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                {kpiCards.map((card) => {
+                    const Icon = card.icon;
+                    return (
+                        <Link
+                            key={card.label}
+                            href={card.href}
+                            className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs hover:border-slate-300 transition flex flex-col justify-between gap-3"
+                        >
+                            <div className="flex items-start justify-between gap-3">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                    {card.label}
+                                </span>
+                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${card.iconTone}`}>
                                     <Icon className="w-5 h-5" />
                                 </div>
-                            </CardWrapper>
-                        );
-                    })}
-                </div>
-
-                {/* Sales & Revenue Analytics + Order Breakdown */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-                    <div className="lg:col-span-2">
-                        <SalesRevenueChart charts={charts} />
-                    </div>
-
-                    <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-xs flex flex-col justify-between space-y-5">
-                        <div>
-                            <div className="flex items-center gap-2 mb-4">
-                                <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
-                                    <Activity className="w-4 h-4" />
-                                </div>
-                                <div>
-                                    <h3 className="text-sm font-bold text-slate-900">Order Breakdown</h3>
-                                    <p className="text-[11px] text-slate-400">Distribution across {totalOrders} orders</p>
-                                </div>
                             </div>
-
-                            <div className="space-y-3.5">
-                                {breakdownItems.map((item) => {
-                                    const pct = totalOrders > 0 ? Math.round((item.count / totalOrders) * 100) : 0;
-                                    return (
-                                        <div key={item.label} className="space-y-1.5">
-                                            <div className="flex items-center justify-between text-xs">
-                                                <span className="font-semibold text-slate-700">{item.label}</span>
-                                                <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${item.pill}`}>
-                                                    {item.count} ({pct}%)
-                                                </span>
-                                            </div>
-                                            <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                                                <div
-                                                    className={`h-full rounded-full ${item.bar} transition-all duration-300`}
-                                                    style={{ width: `${pct}%` }}
-                                                />
-                                            </div>
-                                        </div>
-                                    );
-                                })}
+                            <div>
+                                <p className={`text-2xl font-extrabold tabular-nums tracking-tight ${card.valueTone}`}>
+                                    {card.value}
+                                </p>
+                                <p className="text-xs text-slate-500 mt-1 tabular-nums">{card.subtext}</p>
                             </div>
-                        </div>
+                        </Link>
+                    );
+                })}
+            </div>
 
-                        <div className="p-3.5 rounded-xl bg-purple-50/70 border border-purple-100 flex items-center justify-between">
-                            <span className="text-xs font-semibold text-purple-900">Avg. Order Value</span>
-                            <span className="text-base font-extrabold text-purple-700">
-                                ₹{avgOrderValue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Recent Orders */}
-                <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-xs">
-                    <div className="flex items-center justify-between mb-4">
+            {/* Main Grid: Recent Orders + Quick Khata Dues & Recent Collections */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* Recent Orders (2/3) */}
+                <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden flex flex-col">
+                    <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
                         <div>
-                            <h3 className="text-sm font-bold text-slate-900">Recent Orders</h3>
-                            <p className="text-xs text-slate-400 mt-0.5">Latest purchase requests made across store</p>
+                            <h2 className="text-base font-bold text-slate-900">Recent Orders</h2>
+                            <p className="text-xs text-slate-500">Latest wholesale & storefront orders</p>
                         </div>
                         <Link
                             href="/admin/orders"
-                            className="text-xs font-bold text-purple-600 hover:text-purple-700 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-slate-900 hover:text-slate-700"
                         >
-                            <span>All Orders</span>
+                            <span>Manage All</span>
                             <ArrowRight className="w-3.5 h-3.5" />
                         </Link>
                     </div>
 
-                    {recentOrders.length === 0 ? (
-                        <p className="text-xs text-slate-400 py-6 text-center">No recent orders found.</p>
-                    ) : (
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left text-xs">
-                                <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase">
+                    <div className="overflow-x-auto flex-1">
+                        <table className="w-full text-left text-xs">
+                            <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <tr>
+                                    <th className="py-3 px-4">Order #</th>
+                                    <th className="py-3 px-4">Retailer / Buyer</th>
+                                    <th className="py-3 px-4">Items</th>
+                                    <th className="py-3 px-4">Status</th>
+                                    <th className="py-3 px-4 text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                                {recentOrders.length === 0 ? (
                                     <tr>
-                                        <th className="py-2.5 px-3">Order</th>
-                                        <th className="py-2.5 px-3">Customer</th>
-                                        <th className="py-2.5 px-3">Status</th>
-                                        <th className="py-2.5 px-3">Total</th>
-                                        <th className="py-2.5 px-3 text-right">Action</th>
+                                        <td colSpan={5} className="py-10 text-center text-slate-400">
+                                            No orders recorded yet.
+                                        </td>
                                     </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100">
-                                    {recentOrders.map((ord) => (
-                                        <tr key={ord.id} className="hover:bg-slate-50/50 transition">
-                                            <td className="py-3 px-3 font-mono font-bold text-slate-900">
-                                                #{ord.order_number}
-                                            </td>
-                                            <td className="py-3 px-3 text-slate-600">
-                                                {ord.user?.name || 'Guest Customer'}
-                                            </td>
-                                            <td className="py-3 px-3">
-                                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${getOrderStatusClass(ord.status)}`}>
-                                                    {ord.status?.value || ord.status}
-                                                </span>
-                                            </td>
-                                            <td className="py-3 px-3 font-bold text-slate-900">
-                                                ₹{ord.total_amount}
-                                            </td>
-                                            <td className="py-3 px-3 text-right whitespace-nowrap">
-                                                <Link
-                                                    href={`/admin/orders/${ord.id}`}
-                                                    className="text-purple-600 hover:text-purple-700 font-bold whitespace-nowrap"
-                                                >
-                                                    Manage &rarr;
-                                                </Link>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                                ) : (
+                                    recentOrders.map((order) => {
+                                        const buyerName =
+                                            order.retailer_profile?.shop_name || order.user?.name || 'Customer';
+                                        const statusVal = order.status?.value || order.status;
+                                        return (
+                                            <tr key={order.id} className="hover:bg-slate-50/80 transition">
+                                                <td className="py-3 px-4 font-bold text-slate-900 tabular-nums whitespace-nowrap">
+                                                    <Link href={`/admin/orders/${order.id}`} className="hover:underline">
+                                                        {order.order_number}
+                                                    </Link>
+                                                </td>
+                                                <td className="py-3 px-4">
+                                                    <div className="font-semibold text-slate-800">{buyerName}</div>
+                                                    {order.retailer_profile && (
+                                                        <div className="text-[11px] text-slate-400">
+                                                            {order.user?.name}
+                                                        </div>
+                                                    )}
+                                                </td>
+                                                <td className="py-3 px-4 text-slate-600 tabular-nums">
+                                                    {order.items?.length || 0} lines
+                                                </td>
+                                                <td className="py-3 px-4">
+                                                    <span
+                                                        className={`inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold ${getOrderStatusClass(
+                                                            statusVal
+                                                        )}`}
+                                                    >
+                                                        {statusVal}
+                                                    </span>
+                                                </td>
+                                                <td className="py-3 px-4 text-right font-bold text-slate-900 tabular-nums whitespace-nowrap">
+                                                    ₹{formatInr(order.total_amount)}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {/* Right Column: Top Market Dues + Recent Cash Collections */}
+                <div className="space-y-6">
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+                        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                                <Wallet className="w-4 h-4 text-rose-600" />
+                                <h2 className="text-sm font-bold text-slate-900">Top Khata Dues</h2>
+                            </div>
+                            <Link href="/admin/retailers?filter=due" className="text-xs font-bold text-slate-700 hover:text-slate-900">
+                                View All
+                            </Link>
                         </div>
-                    )}
+
+                        <div className="divide-y divide-slate-100">
+                            {dueRetailers.length === 0 ? (
+                                <p className="py-8 px-5 text-center text-xs text-slate-400">
+                                    All retailer Khata balances are settled.
+                                </p>
+                            ) : (
+                                dueRetailers.map((r) => (
+                                    <div key={r.id} className="p-4 flex items-center justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <Link
+                                                href={`/admin/retailers/${r.id}`}
+                                                className="text-sm font-bold text-slate-900 hover:underline truncate block"
+                                            >
+                                                {r.shop_name}
+                                            </Link>
+                                            <p className="text-xs font-bold text-rose-600 tabular-nums mt-0.5">
+                                                ₹{formatInr(r.current_balance)} Due
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => openPaymentModal(r.id)}
+                                            className="min-h-[40px] px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold shrink-0 transition cursor-pointer"
+                                        >
+                                            Collect
+                                        </button>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+                        <div className="px-5 py-4 border-b border-slate-200 flex items-center gap-2">
+                            <IndianRupee className="w-4 h-4 text-emerald-600" />
+                            <h2 className="text-sm font-bold text-slate-900">Recent Cash & Payments</h2>
+                        </div>
+                        <div className="divide-y divide-slate-100">
+                            {recentPayments.length === 0 ? (
+                                <p className="py-8 px-5 text-center text-xs text-slate-400">No payments recorded yet.</p>
+                            ) : (
+                                recentPayments.map((p) => (
+                                    <div key={p.id} className="px-4 py-3 flex items-center justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <p className="text-xs font-bold text-slate-900 truncate">{p.shop_name}</p>
+                                            <p className="text-[11px] text-slate-500">
+                                                {p.method} {p.payment_number ? `• ${p.payment_number}` : ''}
+                                            </p>
+                                        </div>
+                                        <span className="text-xs font-extrabold text-emerald-600 tabular-nums shrink-0">
+                                            +₹{formatInr(p.amount)}
+                                        </span>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
                 </div>
             </div>
+        </div>
+    );
+}
+
+export default function Dashboard(props) {
+    return (
+        <AdminLayout
+            title="Admin Dashboard"
+            subtitle="Khata receivables, today's cash collection, pending dispatch & coin balances"
+        >
+            <Head title="Admin Dashboard" />
+            <DashboardContent {...props} />
         </AdminLayout>
     );
 }

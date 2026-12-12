@@ -75,8 +75,8 @@ export default function SearchBar({
     const content = (
         <>
             <Search
-                className={`text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none ${
-                    isMd ? 'w-4 h-4 left-3' : 'w-3.5 h-3.5'
+                className={`text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none ${
+                    isMd ? 'w-4 h-4 left-3.5' : 'w-3.5 h-3.5'
                 }`}
             />
             <input
@@ -85,17 +85,17 @@ export default function SearchBar({
                 onChange={handleChange}
                 onKeyDown={handleKeyDown}
                 placeholder={placeholder}
-                className={`w-full rounded-lg border border-slate-200/80 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition ${
+                className={`w-full rounded-xl border border-[#E6DFD3] text-stone-900 placeholder-stone-400 focus:outline-none focus:border-[#14532D] focus:ring-2 focus:ring-[#14532D]/15 transition ${
                     isMd
-                        ? 'pl-9 py-1.5 text-sm bg-slate-50 focus:bg-white'
+                        ? 'pl-10 py-2 text-sm bg-[#FAF7F2] focus:bg-white'
                         : 'pl-8 py-1.5 text-xs bg-white'
-                } ${hasValue ? 'pr-7' : 'pr-3'} ${inputClassName}`}
+                } ${hasValue ? 'pr-8' : 'pr-3.5'} ${inputClassName}`}
             />
             {hasValue && (
                 <button
                     type="button"
                     onClick={handleClear}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 cursor-pointer"
                     aria-label="Clear search"
                 >
                     <X className="w-3.5 h-3.5" />

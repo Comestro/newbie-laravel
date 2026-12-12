@@ -19,35 +19,35 @@ export default function Accounts({ auth }) {
             <Head title="My Account - Newbie Service" />
 
             <div className="space-y-4 max-w-xl">
-                <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-full bg-purple-50 text-purple-700 font-bold text-lg flex items-center justify-center shrink-0">
+                <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] p-5 shadow-xs flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-2xl bg-[#EDF5F0] border border-[#D5E8DC] text-[#14532D] font-bold text-lg flex items-center justify-center shrink-0">
                         {user.name?.charAt(0) || 'U'}
                     </div>
                     <div className="min-w-0">
-                        <h2 className="text-sm font-bold text-slate-900 truncate">{user.name}</h2>
-                        <p className="text-xs text-slate-400 truncate">{user.email}</p>
+                        <h2 className="font-display text-base font-semibold text-stone-900 truncate">{user.name}</h2>
+                        <p className="text-xs text-stone-500 truncate">{user.email}</p>
                     </div>
                 </div>
 
-                <div className="bg-white rounded-2xl border border-slate-100 divide-y divide-slate-100 shadow-xs overflow-hidden">
+                <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] divide-y divide-[#EFE9DE] shadow-xs overflow-hidden">
                     {items.map((it) => {
                         const Icon = it.icon;
                         return (
                             <Link
                                 key={it.href}
                                 href={it.href}
-                                className="flex items-center justify-between p-4 hover:bg-slate-50 transition group"
+                                className="flex items-center justify-between p-4 hover:bg-[#FAF7F2] transition group"
                             >
                                 <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-lg bg-slate-50 group-hover:bg-purple-50 text-slate-500 group-hover:text-purple-600 flex items-center justify-center transition">
+                                    <div className="w-9 h-9 rounded-xl bg-[#FAF7F2] border border-[#E6DFD3] group-hover:bg-[#EDF5F0] group-hover:border-[#D5E8DC] text-stone-500 group-hover:text-[#14532D] flex items-center justify-center transition">
                                         <Icon className="w-4 h-4" />
                                     </div>
                                     <div>
-                                        <p className="text-xs font-bold text-slate-800">{it.label}</p>
-                                        <p className="text-[11px] text-slate-400">{it.desc}</p>
+                                        <p className="text-xs font-bold text-stone-900">{it.label}</p>
+                                        <p className="text-[11px] text-stone-500">{it.desc}</p>
                                     </div>
                                 </div>
-                                <span className="text-slate-300 group-hover:text-purple-600 text-xs font-bold">&rarr;</span>
+                                <span className="text-stone-300 group-hover:text-[#14532D] text-xs font-bold">&rarr;</span>
                             </Link>
                         );
                     })}
@@ -56,4 +56,3 @@ export default function Accounts({ auth }) {
         </CustomerLayout>
     );
 }
-

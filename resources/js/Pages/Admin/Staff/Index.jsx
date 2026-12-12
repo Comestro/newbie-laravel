@@ -38,7 +38,7 @@ export default function Index({ staffMembers = [], availableModules = {}, filter
             <Head title="Staff Management - Admin Console" />
 
             <div className="space-y-4">
-                <div className="bg-white p-3.5 rounded-xl border border-slate-100 shadow-xs">
+                <div className="bg-[#FFFDF9] p-3.5 rounded-2xl border border-[#E6DFD3] shadow-xs">
                     <SearchBar
                         value={search}
                         onChange={setSearch}
@@ -48,16 +48,16 @@ export default function Index({ staffMembers = [], availableModules = {}, filter
                     />
                 </div>
 
-                <div className="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
+                <div className="bg-[#FFFDF9] rounded-2xl border border-[#E6DFD3] shadow-xs overflow-hidden">
                 {staffMembers.length === 0 ? (
                     <div className="p-12 text-center">
-                        <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-3">
+                        <div className="w-12 h-12 rounded-2xl bg-[#EDF5F0] text-[#14532D] border border-[#D5E8DC] flex items-center justify-center mx-auto mb-3">
                             <UserCog className="w-6 h-6" />
                         </div>
-                        <h3 className="font-bold text-sm text-slate-800">
+                        <h3 className="font-display font-bold text-base text-stone-900">
                             {filters.search ? 'No staff members match your search' : 'No staff members added yet'}
                         </h3>
-                        <p className="text-xs text-slate-400 mt-1">
+                        <p className="text-xs text-stone-500 mt-1">
                             {filters.search
                                 ? 'Try a different name, email, or phone number.'
                                 : 'Create a staff account and assign only the modules they need.'}
@@ -65,7 +65,7 @@ export default function Index({ staffMembers = [], availableModules = {}, filter
                         {!filters.search && (
                             <Link
                                 href="/admin/staff/create"
-                                className="inline-flex items-center gap-1.5 mt-4 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl text-xs transition shadow-xs"
+                                className="inline-flex items-center gap-1.5 mt-4 px-4 py-2 bg-[#14532D] hover:bg-[#0D351D] text-white font-semibold rounded-xl text-xs transition shadow-xs"
                             >
                                 <Plus className="w-3.5 h-3.5" />
                                 <span>Add First Staff Member</span>
@@ -76,23 +76,23 @@ export default function Index({ staffMembers = [], availableModules = {}, filter
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                             <thead>
-                                <tr className="bg-slate-50/70 border-b border-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                                <tr className="bg-[#FAF7F2] border-b border-[#EFE9DE] text-[10px] font-bold uppercase tracking-wider text-stone-500">
                                     <th className="px-4 py-3">Staff Member</th>
                                     <th className="px-4 py-3">Module Access</th>
                                     <th className="px-4 py-3">Status</th>
                                     <th className="px-4 py-3 text-right">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 text-xs">
+                            <tbody className="divide-y divide-[#EFE9DE] text-xs">
                                 {staffMembers.map((staff) => {
                                     const perms = Array.isArray(staff.staff_permissions) ? staff.staff_permissions : [];
                                     return (
-                                        <tr key={staff.id} className="hover:bg-slate-50/50 transition">
+                                        <tr key={staff.id} className="hover:bg-[#FAF7F2] transition">
                                             <td className="px-4 py-3.5 align-top">
-                                                <div className="font-bold text-slate-900">{staff.name}</div>
-                                                <div className="text-[11px] text-slate-500">{staff.email}</div>
+                                                <div className="font-bold text-stone-900">{staff.name}</div>
+                                                <div className="text-[11px] text-stone-500">{staff.email}</div>
                                                 {staff.phone && (
-                                                    <div className="text-[11px] text-slate-400 mt-0.5">{staff.phone}</div>
+                                                    <div className="text-[11px] text-stone-400 mt-0.5">{staff.phone}</div>
                                                 )}
                                             </td>
                                             <td className="px-4 py-3.5 align-top">
@@ -101,14 +101,14 @@ export default function Index({ staffMembers = [], availableModules = {}, filter
                                                         {perms.map((key) => (
                                                             <span
                                                                 key={key}
-                                                                className="inline-flex items-center px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-100 text-[10px] font-semibold"
+                                                                className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#EDF5F0] text-[#14532D] border border-[#D5E8DC] text-[10px] font-semibold"
                                                             >
                                                                 {availableModules[key]?.label || key}
                                                             </span>
                                                         ))}
                                                     </div>
                                                 ) : (
-                                                    <span className="text-[11px] text-slate-400">No modules assigned</span>
+                                                    <span className="text-[11px] text-stone-400">No modules assigned</span>
                                                 )}
                                             </td>
                                             <td className="px-4 py-3.5 align-top">
@@ -122,7 +122,7 @@ export default function Index({ staffMembers = [], availableModules = {}, filter
                                                 <div className="inline-flex items-center gap-1.5">
                                                     <Link
                                                         href={`/admin/staff/${staff.id}/edit`}
-                                                        className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-purple-700 hover:border-purple-200 hover:bg-purple-50 transition"
+                                                        className="p-1.5 rounded-lg border border-[#E6DFD3] text-stone-600 hover:text-[#14532D] hover:border-[#D5E8DC] hover:bg-[#EDF5F0] transition"
                                                         title="Edit staff & permissions"
                                                     >
                                                         <Pencil className="w-3.5 h-3.5" />
@@ -130,7 +130,7 @@ export default function Index({ staffMembers = [], availableModules = {}, filter
                                                     <button
                                                         type="button"
                                                         onClick={() => setDeleteTarget(staff)}
-                                                        className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition cursor-pointer"
+                                                        className="p-1.5 rounded-lg border border-[#E6DFD3] text-stone-600 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition cursor-pointer"
                                                         title="Remove staff"
                                                     >
                                                         <Trash2 className="w-3.5 h-3.5" />

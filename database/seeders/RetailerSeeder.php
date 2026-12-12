@@ -157,13 +157,14 @@ class RetailerSeeder extends Seeder
             );
 
             $shopAddress = $data['line1']
-                . ($data['line2'] ? ', ' . $data['line2'] : '')
-                . ', ' . $data['city'] . ', ' . $data['state'] . ' - ' . $data['pincode'];
+                .($data['line2'] ? ', '.$data['line2'] : '')
+                .', '.$data['city'].', '.$data['state'].' - '.$data['pincode'];
 
             RetailerProfile::updateOrCreate(
                 ['user_id' => $user->id],
                 [
                     'shop_name' => $data['shop_name'],
+                    'phone' => $data['phone'],
                     'shop_address' => $shopAddress,
                     'gst_number' => $data['gst_number'],
                     'shop_image' => $data['shop_image'],
@@ -189,4 +190,3 @@ class RetailerSeeder extends Seeder
         }
     }
 }
-

@@ -23,25 +23,25 @@ export default function Login() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                    <label className="text-xs font-semibold text-slate-700">Email Address</label>
+                    <label className="text-xs font-semibold text-stone-700">Email Address</label>
                     <div className="relative mt-1">
                         <input
                             type="email"
                             value={data.email}
                             onChange={(e) => setData('email', e.target.value)}
                             placeholder="you@example.com"
-                            className="w-full text-sm pl-9 pr-4 py-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50 focus:bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition"
+                            className="w-full text-sm pl-9 pr-4 py-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:border-[#14532D] focus:ring-2 focus:ring-[#14532D]/15 transition"
                             autoFocus
                         />
-                        <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                        <Mail className="w-4 h-4 text-stone-400 absolute left-3 top-3" />
                     </div>
                     {errors.email && <p className="text-xs text-rose-600 mt-1">{errors.email}</p>}
                 </div>
 
                 <div>
                     <div className="flex items-center justify-between">
-                        <label className="text-xs font-semibold text-slate-700">Password</label>
-                        <Link href="/forgot-password" className="text-xs text-purple-600 hover:text-purple-700 font-medium">
+                        <label className="text-xs font-semibold text-stone-700">Password</label>
+                        <Link href="/forgot-password" className="text-xs text-[#14532D] hover:text-[#0D351D] font-semibold">
                             Forgot password?
                         </Link>
                     </div>
@@ -51,14 +51,14 @@ export default function Login() {
                             value={data.password}
                             onChange={(e) => setData('password', e.target.value)}
                             placeholder="••••••••"
-                            className="w-full text-sm pl-9 pr-10 py-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50 focus:bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition"
+                            className="w-full text-sm pl-9 pr-10 py-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] focus:bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:border-[#14532D] focus:ring-2 focus:ring-[#14532D]/15 transition"
                         />
-                        <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                        <Lock className="w-4 h-4 text-stone-400 absolute left-3 top-3" />
                         <button
                             type="button"
                             onClick={() => setShowPassword((prev) => !prev)}
                             aria-label={showPassword ? 'Hide password' : 'Show password'}
-                            className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 transition cursor-pointer"
+                            className="absolute right-3 top-2.5 text-stone-400 hover:text-stone-700 transition cursor-pointer"
                         >
                             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -72,9 +72,9 @@ export default function Login() {
                         id="remember"
                         checked={data.remember}
                         onChange={(e) => setData('remember', e.target.checked)}
-                        className="rounded border-slate-300 text-purple-600 focus:ring-purple-500 h-4 w-4"
+                        className="rounded border-stone-300 text-[#14532D] focus:ring-[#14532D] h-4 w-4 accent-[#14532D]"
                     />
-                    <label htmlFor="remember" className="text-xs text-slate-600">
+                    <label htmlFor="remember" className="text-xs text-stone-600">
                         Remember me for 30 days
                     </label>
                 </div>
@@ -82,7 +82,7 @@ export default function Login() {
                 <button
                     type="submit"
                     disabled={processing}
-                    className="w-full py-2.5 px-4 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl text-sm shadow-xs flex items-center justify-center gap-2 transition duration-150 disabled:opacity-50"
+                    className="w-full py-2.5 px-4 bg-[#14532D] hover:bg-[#0D351D] text-white font-bold rounded-xl text-sm shadow-xs flex items-center justify-center gap-2 transition duration-150 disabled:opacity-50 cursor-pointer"
                 >
                     <LogIn className="w-4 h-4" />
                     <span>Sign In</span>
@@ -90,9 +90,9 @@ export default function Login() {
 
                 <GoogleSignInButton label="Continue with Google" />
 
-                <p className="text-center text-xs text-slate-500 pt-3">
+                <p className="text-center text-xs text-stone-500 pt-3">
                     Don't have an account?{' '}
-                    <Link href="/register" className="font-semibold text-purple-600 hover:text-purple-700">
+                    <Link href="/register" className="font-bold text-[#14532D] hover:text-[#0D351D]">
                         Create an account
                     </Link>
                 </p>

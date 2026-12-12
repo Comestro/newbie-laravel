@@ -5,7 +5,7 @@ export default function DirectQtyInput({
     min = 1,
     max,
     onCommit,
-    className = 'w-11 bg-purple-700/60 text-white text-center text-xs font-semibold py-0.5 border-x border-purple-500/40 focus:outline-none focus:bg-purple-800/70 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none',
+    className = 'w-11 bg-[#0D351D]/70 text-white text-center text-xs font-semibold py-0.5 border-x border-emerald-700/50 focus:outline-none focus:bg-[#0D351D] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none',
 }) {
     const [draft, setDraft] = useState(String(quantity));
 
