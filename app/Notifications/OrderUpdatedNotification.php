@@ -3,12 +3,10 @@
 namespace App\Notifications;
 
 use App\Models\Order;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
-use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
 
-class OrderUpdatedNotification extends Notification implements ShouldBroadcastNow
+class OrderUpdatedNotification extends Notification
 {
     public function __construct(
         public readonly Order $order,
@@ -18,7 +16,7 @@ class OrderUpdatedNotification extends Notification implements ShouldBroadcastNo
 
     public function via(object $notifiable): array
     {
-        return ['database', 'broadcast'];
+        return ['database'];
     }
 
     public function toArray(object $notifiable): array
@@ -60,11 +58,6 @@ class OrderUpdatedNotification extends Notification implements ShouldBroadcastNo
             'payment_status' => $this->order->payment_status?->value ?? $this->order->payment_status,
             'url' => "/order-view/{$orderNumber}",
         ];
-    }
-
-    public function toBroadcast(object $notifiable): BroadcastMessage
-    {
-        return new BroadcastMessage($this->toArray($notifiable));
     }
 }
 

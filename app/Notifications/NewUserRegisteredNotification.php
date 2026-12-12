@@ -3,11 +3,9 @@
 namespace App\Notifications;
 
 use App\Models\User;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
-use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Notification;
 
-class NewUserRegisteredNotification extends Notification implements ShouldBroadcastNow
+class NewUserRegisteredNotification extends Notification
 {
     public function __construct(
         public readonly User $user,
@@ -15,7 +13,7 @@ class NewUserRegisteredNotification extends Notification implements ShouldBroadc
     ) {}
 
     /**
-     * Send this notification to all admins without failing the caller if broadcast is offline.
+     * Send this notification to all admins.
      */
     public static function notifyAdmins(User $user, ?string $shopName = null): void
     {
@@ -25,7 +23,7 @@ class NewUserRegisteredNotification extends Notification implements ShouldBroadc
 
     public function via(object $notifiable): array
     {
-        return ['database', 'broadcast'];
+        return ['database'];
     }
 
     public function toArray(object $notifiable): array
@@ -43,11 +41,6 @@ class NewUserRegisteredNotification extends Notification implements ShouldBroadc
             'shop_name' => $this->shopName,
             'url' => $isRetailer ? '/admin/review-retailer' : '/admin/customers',
         ];
-    }
-
-    public function toBroadcast(object $notifiable): BroadcastMessage
-    {
-        return new BroadcastMessage($this->toArray($notifiable));
     }
 }
 

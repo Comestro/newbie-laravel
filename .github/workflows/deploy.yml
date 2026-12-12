@@ -1,0 +1,108 @@
+name: deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and Deploy via SSH
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Prepare temporary .env for build
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+
+      - name: Install Production PHP Dependencies
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Install Node Dependencies and Build Assets
+        env:
+          VITE_APP_NAME: ${{ vars.APP_NAME || 'Newbie Service' }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Clean temporary build artifacts before upload
+        run: rm -rf .env node_modules public/hot
+
+      - name: Setup SSH Key
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ vars.SSH_PORT || 22 }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+
+      - name: Sync Build and Vendor to Shared Server via rsync
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ vars.SSH_PORT || 22 }}
+          SSH_SERVER_DIR: ${{ secrets.SSH_SERVER_DIR }}
+        run: |
+          REMOTE_DIR="${SSH_SERVER_DIR%/}"
+          rsync -avz --delete \
+            -e "ssh -i ~/.ssh/id_deploy -p ${SSH_PORT} -o StrictHostKeyChecking=accept-new" \
+            --exclude='.git*' \
+            --exclude='.env*' \
+            --exclude='node_modules/' \
+            --exclude='storage/' \
+            --exclude='tests/' \
+            --exclude='.cursor/' \
+            --exclude='public/storage' \
+            --exclude='public/hot' \
+            --exclude='database/*.sqlite*' \
+            --exclude='.editorconfig' \
+            --exclude='boost.json' \
+            --exclude='package.json' \
+            --exclude='package-lock.json' \
+            --exclude='phpunit.xml' \
+            --exclude='pint.json' \
+            --exclude='tailwind.config.js' \
+            --exclude='vite.config.js' \
+            ./ "${SSH_USER}@${SSH_HOST}:${REMOTE_DIR}/"
+
+      - name: Run Post-Deploy Artisan Commands
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ vars.SSH_PORT || 22 }}
+          SSH_SERVER_DIR: ${{ secrets.SSH_SERVER_DIR }}
+          PHP_BIN: ${{ vars.PHP_BIN || 'php' }}
+        run: |
+          REMOTE_DIR="${SSH_SERVER_DIR%/}"
+          ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" -o StrictHostKeyChecking=accept-new \
+            "${SSH_USER}@${SSH_HOST}" \
+            "cd '${REMOTE_DIR}' && ${PHP_BIN} artisan migrate --force && ${PHP_BIN} artisan optimize:clear"
+
+      - name: Cleanup SSH Key
+        if: always()
+        run: rm -rf ~/.ssh/id_deploy

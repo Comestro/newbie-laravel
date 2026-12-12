@@ -99,7 +99,6 @@ class KycMailTest extends TestCase
                 $data = $notification->toArray($applicant);
 
                 return in_array('database', $channels, true)
-                    && in_array('broadcast', $channels, true)
                     && $data['type'] === 'kyc_approved'
                     && $data['status'] === 'VERIFIED'
                     && $data['url'] === '/retailer/kyc';

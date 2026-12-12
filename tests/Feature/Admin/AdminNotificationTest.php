@@ -53,7 +53,6 @@ class AdminNotificationTest extends TestCase
             $this->admin,
             NewUserRegisteredNotification::class,
             fn ($notification, $channels) => in_array('database', $channels, true)
-                && in_array('broadcast', $channels, true)
                 && $notification->user->email === 'amit@example.com'
                 && $notification->shopName === null
         );
@@ -76,14 +75,12 @@ class AdminNotificationTest extends TestCase
             $this->admin,
             NewUserRegisteredNotification::class,
             fn ($notification, $channels) => in_array('database', $channels, true)
-                && in_array('broadcast', $channels, true)
                 && $notification->shopName === 'Ramesh Kirana Store'
         );
     }
 
-    public function test_notifications_are_stored_in_database_and_can_be_marked_as_read(): void
+    public function test_notifications_are_stored_in_database_polled_via_json_and_marked_as_read(): void
     {
-        config()->set('broadcasting.default', 'null');
         \Illuminate\Support\Facades\Mail::fake();
 
         $this->post('/register/send-otp', [
@@ -110,10 +107,22 @@ class AdminNotificationTest extends TestCase
             );
 
         $this->actingAs($this->admin)
+            ->getJson(route('notifications.index'))
+            ->assertOk()
+            ->assertJsonPath('unread_count', 1)
+            ->assertJsonCount(1, 'items')
+            ->assertJsonPath('items.0.id', $notification->id);
+
+        $this->actingAs($this->admin)
             ->post(route('notifications.read', $notification->id))
             ->assertRedirect();
 
         $this->assertEquals(0, $this->admin->fresh()->unreadNotifications()->count());
+
+        $this->actingAs($this->admin)
+            ->getJson(route('notifications.index'))
+            ->assertOk()
+            ->assertJsonPath('unread_count', 0);
     }
 
     public function test_placing_new_order_notifies_admin(): void
@@ -156,7 +165,6 @@ class AdminNotificationTest extends TestCase
             $this->admin,
             NewOrderReceivedNotification::class,
             fn ($notification, $channels) => in_array('database', $channels, true)
-                && in_array('broadcast', $channels, true)
                 && $notification->customer->id === $this->customer->id
         );
     }
@@ -201,7 +209,6 @@ class AdminNotificationTest extends TestCase
             $this->customer,
             OrderUpdatedNotification::class,
             fn ($notification, $channels) => in_array('database', $channels, true)
-                && in_array('broadcast', $channels, true)
                 && $notification->event === 'edited'
                 && $notification->order->id === $order->id
         );
@@ -234,8 +241,11 @@ class AdminNotificationTest extends TestCase
         );
     }
 
-    public function test_guest_cannot_mark_notifications_read(): void
+    public function test_guest_cannot_poll_or_mark_notifications_read(): void
     {
+        $this->getJson(route('notifications.index'))
+            ->assertUnauthorized();
+
         $this->post(route('notifications.read-all'))
             ->assertRedirect('/login');
     }

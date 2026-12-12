@@ -11,11 +11,21 @@ export default function NotificationBell({ compact = false }) {
     const [unreadCount, setUnreadCount] = useState(notifications?.unread_count || 0);
     const [open, setOpen] = useState(false);
     const dropdownRef = useRef(null);
+    const seenIdsRef = useRef(new Set((notifications?.items || []).map((item) => item.id)));
+    const lastUserIdRef = useRef(userId);
 
     useEffect(() => {
-        setItems(notifications?.items || []);
+        const nextItems = notifications?.items || [];
+        if (lastUserIdRef.current !== userId) {
+            seenIdsRef.current = new Set(nextItems.map((item) => item.id));
+            lastUserIdRef.current = userId;
+        } else {
+            nextItems.forEach((item) => seenIdsRef.current.add(item.id));
+        }
+
+        setItems(nextItems);
         setUnreadCount(notifications?.unread_count || 0);
-    }, [notifications]);
+    }, [notifications, userId]);
 
     useEffect(() => {
         const handleClickOutside = (e) => {
@@ -28,26 +38,65 @@ export default function NotificationBell({ compact = false }) {
     }, []);
 
     useEffect(() => {
-        if (!userId || !window.Echo) return;
+        if (!userId) return;
 
-        const channelName = `App.Models.User.${userId}`;
-        const channel = window.Echo.private(channelName);
+        let active = true;
+        let controller = null;
 
-        channel.notification((notification) => {
-            const formatted = {
-                id: notification.id,
-                data: notification,
-                read_at: null,
-                created_at: 'Just now',
-            };
+        const pollNotifications = async () => {
+            if (!active || document.visibilityState === 'hidden') return;
 
-            setItems((prev) => [formatted, ...prev].slice(0, 15));
-            setUnreadCount((prev) => prev + 1);
-            toast.success(notification.message || notification.title || 'New notification');
-        });
+            controller?.abort();
+            controller = new AbortController();
+
+            try {
+                const response = await fetch('/notifications', {
+                    credentials: 'same-origin',
+                    headers: {
+                        Accept: 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    signal: controller.signal,
+                });
+
+                if (!response.ok || !active) return;
+
+                const data = await response.json();
+                const nextItems = Array.isArray(data?.items) ? data.items : [];
+
+                nextItems.forEach((item) => {
+                    if (!seenIdsRef.current.has(item.id)) {
+                        seenIdsRef.current.add(item.id);
+                        if (!item.read_at) {
+                            toast.success(
+                                item.data?.message || item.data?.title || 'New notification'
+                            );
+                        }
+                    }
+                });
+
+                setItems(nextItems);
+                setUnreadCount(data?.unread_count ?? 0);
+            } catch (error) {
+                if (error?.name !== 'AbortError') {
+                    // Ignore transient polling failures
+                }
+            }
+        };
+
+        const intervalId = setInterval(pollNotifications, 20000);
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                pollNotifications();
+            }
+        };
+        document.addEventListener('visibilitychange', handleVisibilityChange);
 
         return () => {
-            window.Echo.leave(channelName);
+            active = false;
+            controller?.abort();
+            clearInterval(intervalId);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
         };
     }, [userId]);
 

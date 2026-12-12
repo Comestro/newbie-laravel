@@ -4,11 +4,9 @@ namespace App\Notifications;
 
 use App\Models\Order;
 use App\Models\User;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
-use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Notification;
 
-class NewOrderReceivedNotification extends Notification implements ShouldBroadcastNow
+class NewOrderReceivedNotification extends Notification
 {
     public function __construct(
         public readonly Order $order,
@@ -17,7 +15,7 @@ class NewOrderReceivedNotification extends Notification implements ShouldBroadca
 
     public function via(object $notifiable): array
     {
-        return ['database', 'broadcast'];
+        return ['database'];
     }
 
     public function toArray(object $notifiable): array
@@ -34,11 +32,6 @@ class NewOrderReceivedNotification extends Notification implements ShouldBroadca
             'user_id' => $this->customer->id,
             'url' => "/admin/orders/{$this->order->id}",
         ];
-    }
-
-    public function toBroadcast(object $notifiable): BroadcastMessage
-    {
-        return new BroadcastMessage($this->toArray($notifiable));
     }
 }
 

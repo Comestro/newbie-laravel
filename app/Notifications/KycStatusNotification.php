@@ -2,11 +2,9 @@
 
 namespace App\Notifications;
 
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
-use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Notification;
 
-class KycStatusNotification extends Notification implements ShouldBroadcastNow
+class KycStatusNotification extends Notification
 {
     public function __construct(
         public readonly string $status,
@@ -16,7 +14,7 @@ class KycStatusNotification extends Notification implements ShouldBroadcastNow
 
     public function via(object $notifiable): array
     {
-        return ['database', 'broadcast'];
+        return ['database'];
     }
 
     public function toArray(object $notifiable): array
@@ -34,11 +32,6 @@ class KycStatusNotification extends Notification implements ShouldBroadcastNow
             'shop_name' => $this->shopName,
             'url' => '/retailer/kyc',
         ];
-    }
-
-    public function toBroadcast(object $notifiable): BroadcastMessage
-    {
-        return new BroadcastMessage($this->toArray($notifiable));
     }
 }
 
