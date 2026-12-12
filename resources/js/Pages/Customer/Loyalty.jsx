@@ -4,7 +4,7 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import CustomerLayout from '../../Layouts/CustomerLayout';
 import RetailerLayout from '../../Layouts/RetailerLayout';
-import { openRazorpayCheckout } from '../../utils/razorpay';
+import { openRazorpayCheckout, startMembershipCheckout } from '../../utils/razorpay';
 import { ArrowDownLeft, ArrowUpRight, Award, CheckCircle2, Clock, Coins, Crown, PlusCircle, ShieldAlert } from 'lucide-react';
 
 export default function Loyalty({ config, transactions = [], pendingPoints = 0, shoppingProgress = null }) {
@@ -27,40 +27,11 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
     const [loadingMembership, setLoadingMembership] = useState(false);
     const [loadingTopup, setLoadingTopup] = useState(false);
 
-    const handleBuyMembership = async () => {
-        setLoadingMembership(true);
-        try {
-            const { data } = await axios.post('/loyalty/membership/razorpay-order');
-            if (data.activated) {
-                router.reload();
-                setLoadingMembership(false);
-                return;
-            }
-
-            await openRazorpayCheckout({
-                orderData: data,
-                description: 'Membership Plan Activation',
-                prefill: {
-                    name: user.name || '',
-                    email: user.email || '',
-                    contact: user.phone || '',
-                },
-                onDismiss: () => setLoadingMembership(false),
-                onFailure: (msg) => {
-                    toast.error(msg);
-                    setLoadingMembership(false);
-                },
-                onSuccess: (response) => {
-                    router.post('/loyalty/membership/verify', response, {
-                        preserveScroll: true,
-                        onFinish: () => setLoadingMembership(false),
-                    });
-                },
-            });
-        } catch (err) {
-            toast.error(err?.response?.data?.message || 'Unable to start membership payment.');
-            setLoadingMembership(false);
-        }
+    const handleBuyMembership = () => {
+        startMembershipCheckout({
+            user,
+            setLoading: setLoadingMembership,
+        });
     };
 
     const handleTopup = async (e) => {

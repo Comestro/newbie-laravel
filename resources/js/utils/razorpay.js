@@ -1,3 +1,7 @@
+import axios from 'axios';
+import { router } from '@inertiajs/react';
+import toast from 'react-hot-toast';
+
 export function loadRazorpayScript() {
     if (window.Razorpay) return Promise.resolve(true);
 
@@ -44,5 +48,43 @@ export async function openRazorpayCheckout({
     });
 
     rzp.open();
+}
+
+export async function startMembershipCheckout({ user = {}, setLoading }) {
+    setLoading(true);
+    try {
+        const { data: orderData } = await axios.post('/loyalty/membership/razorpay-order');
+        if (orderData.activated) {
+            router.reload({
+                preserveScroll: true,
+                onFinish: () => setLoading(false),
+            });
+            return;
+        }
+
+        await openRazorpayCheckout({
+            orderData,
+            description: 'Membership Plan Activation',
+            prefill: {
+                name: user.name || '',
+                email: user.email || '',
+                contact: user.phone || '',
+            },
+            onDismiss: () => setLoading(false),
+            onFailure: (msg) => {
+                toast.error(msg);
+                setLoading(false);
+            },
+            onSuccess: (response) => {
+                router.post('/loyalty/membership/verify', response, {
+                    preserveScroll: true,
+                    onFinish: () => setLoading(false),
+                });
+            },
+        });
+    } catch (err) {
+        toast.error(err?.response?.data?.message || 'Unable to start membership payment.');
+        setLoading(false);
+    }
 }
 
