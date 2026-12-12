@@ -53,7 +53,7 @@ jobs:
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_PORT: ${{ vars.SSH_PORT || 22 }}
+          SSH_PORT: ${{ vars.SSH_PORT }}
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
@@ -65,7 +65,7 @@ jobs:
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
-          SSH_PORT: ${{ vars.SSH_PORT || 22 }}
+          SSH_PORT: ${{ vars.SSH_PORT }}
           SSH_SERVER_DIR: ${{ secrets.SSH_SERVER_DIR }}
         run: |
           REMOTE_DIR="${SSH_SERVER_DIR%/}"
@@ -94,7 +94,7 @@ jobs:
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
-          SSH_PORT: ${{ vars.SSH_PORT || 22 }}
+          SSH_PORT: ${{ vars.SSH_PORT }}
           SSH_SERVER_DIR: ${{ secrets.SSH_SERVER_DIR }}
           PHP_BIN: ${{ vars.PHP_BIN || 'php' }}
         run: |
