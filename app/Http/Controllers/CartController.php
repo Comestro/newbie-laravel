@@ -25,10 +25,6 @@ class CartController extends Controller
         $minBulkQty = max(1, (int) ($variant->min_bulk_qty ?? 1));
         $availableStock = (int) $variant->stock;
 
-        if ($availableStock <= 0) {
-            return $this->cartErrorResponse($request, 'This product is out of stock.');
-        }
-
         $quantity = (int) $request->input('quantity', 1);
 
         if ($user) {
@@ -40,9 +36,6 @@ class CartController extends Controller
             }
 
             $newQuantity = ($existing?->quantity ?? 0) + $quantity;
-            if ($newQuantity > $availableStock) {
-                return $this->cartErrorResponse($request, "Only {$availableStock} unit(s) available in stock.");
-            }
 
             $cart->items()->updateOrCreate(
                 ['product_variant_id' => $variant->id],
@@ -62,9 +55,6 @@ class CartController extends Controller
         }
 
         $newQuantity = (isset($cart[$variantId]) ? $cart[$variantId]['quantity'] : 0) + $quantity;
-        if ($newQuantity > $availableStock) {
-            return $this->cartErrorResponse($request, "Only {$availableStock} unit(s) available in stock.");
-        }
 
         $itemPrice = $isRetailer && $variant->bulk_price !== null
             ? (float) $variant->bulk_price
@@ -113,10 +103,6 @@ class CartController extends Controller
                 $availableStock = (int) ($variant?->stock ?? 0);
                 $newQuantity = $item->quantity + $change;
 
-                if ($change > 0 && $newQuantity > $availableStock) {
-                    return $this->cartErrorResponse($request, $availableStock <= 0 ? 'This product is out of stock.' : "Only {$availableStock} unit(s) available in stock.");
-                }
-
                 $minBulkQty = $user->isRetailer()
                     ? max(1, (int) ($variant?->min_bulk_qty ?? 1))
                     : 1;
@@ -137,12 +123,6 @@ class CartController extends Controller
             $variant = ProductVariant::find($variantId);
             $availableStock = (int) ($variant?->stock ?? 0);
             $newQuantity = $cart[$variantId]['quantity'] + $change;
-
-            if ($change > 0 && $newQuantity > $availableStock) {
-                $cart[$variantId]['stock'] = $availableStock;
-                session(['cart' => $cart]);
-                return $this->cartErrorResponse($request, $availableStock <= 0 ? 'This product is out of stock.' : "Only {$availableStock} unit(s) available in stock.");
-            }
 
             $cart[$variantId]['quantity'] = $newQuantity;
             $cart[$variantId]['stock'] = $availableStock;

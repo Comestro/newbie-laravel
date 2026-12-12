@@ -4,7 +4,7 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import CustomerLayout from '../../Layouts/CustomerLayout';
 import RetailerLayout from '../../Layouts/RetailerLayout';
-import { openRazorpayCheckout } from '../../utils/razorpay';
+import { openRazorpayCheckout, startMembershipCheckout } from '../../utils/razorpay';
 import { ArrowDownLeft, ArrowUpRight, Award, CheckCircle2, Clock, Coins, Crown, PlusCircle, ShieldAlert } from 'lucide-react';
 
 export default function Loyalty({ config, transactions = [], pendingPoints = 0, shoppingProgress = null }) {
@@ -16,6 +16,10 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
     const bonusPoints = Number(config?.membership_bonus_points ?? 5000);
     const userPoints = Number(user.loyalty_points || 0);
     const pointsWorth = (userPoints / pointsPerRupee).toFixed(2);
+    const baseMembershipPoints = Math.round(membershipFee * pointsPerRupee);
+    const extraJoinPoints = Math.max(0, bonusPoints - baseMembershipPoints);
+    const bonusPointsWorth = (bonusPoints / pointsPerRupee).toFixed(2);
+    const extraJoinWorth = (extraJoinPoints / pointsPerRupee).toFixed(2);
     const isMembershipRequiredForUser = Boolean(config?.require_membership_for_order)
         && (config?.membership_required_for !== 'retailer' || Boolean(user?.is_retailer));
 
@@ -23,40 +27,11 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
     const [loadingMembership, setLoadingMembership] = useState(false);
     const [loadingTopup, setLoadingTopup] = useState(false);
 
-    const handleBuyMembership = async () => {
-        setLoadingMembership(true);
-        try {
-            const { data } = await axios.post('/loyalty/membership/razorpay-order');
-            if (data.activated) {
-                router.reload();
-                setLoadingMembership(false);
-                return;
-            }
-
-            await openRazorpayCheckout({
-                orderData: data,
-                description: 'Membership Plan Activation',
-                prefill: {
-                    name: user.name || '',
-                    email: user.email || '',
-                    contact: user.phone || '',
-                },
-                onDismiss: () => setLoadingMembership(false),
-                onFailure: (msg) => {
-                    toast.error(msg);
-                    setLoadingMembership(false);
-                },
-                onSuccess: (response) => {
-                    router.post('/loyalty/membership/verify', response, {
-                        preserveScroll: true,
-                        onFinish: () => setLoadingMembership(false),
-                    });
-                },
-            });
-        } catch (err) {
-            toast.error(err?.response?.data?.message || 'Unable to start membership payment.');
-            setLoadingMembership(false);
-        }
+    const handleBuyMembership = () => {
+        startMembershipCheckout({
+            user,
+            setLoading: setLoadingMembership,
+        });
     };
 
     const handleTopup = async (e) => {
@@ -106,6 +81,17 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
         <Layout
             title="Membership & Loyalty Wallet"
             subtitle="Manage your membership plan, top up loyalty points, and redeem points on orders"
+            action={(
+                <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200/80 shadow-xs">
+                    <div className="w-7 h-7 rounded-lg bg-purple-50 flex items-center justify-center shrink-0">
+                        <Coins className="w-4 h-4 text-purple-600" />
+                    </div>
+                    <div className="leading-tight">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Point Value</p>
+                        <p className="text-xs font-bold text-slate-800">{pointsPerRupee} pts = ₹1</p>
+                    </div>
+                </div>
+            )}
         >
             <Head title="Membership & Loyalty Wallet - Newbie Service" />
 
@@ -173,23 +159,36 @@ export default function Loyalty({ config, transactions = [], pendingPoints = 0, 
                                                 : 'Become a Monthly Member'}
                                         </span>
                                     </div>
-                                    <p className="text-xs text-slate-500 mt-1.5">
-                                        {user.membership_paid_at ? (
-                                            <>
-                                                Renew for <span className="font-bold text-slate-900">₹{membershipFee}/month</span> and get{' '}
-                                                <span className="font-bold text-purple-700">
-                                                    {Math.round(membershipFee * pointsPerRupee).toLocaleString()} Loyalty Points
-                                                </span>{' '}
-                                                (worth ₹{membershipFee.toFixed(2)})!
-                                            </>
-                                        ) : (
-                                            <>
-                                                Pay <span className="font-bold text-slate-900">₹{membershipFee}/month</span> and get{' '}
-                                                <span className="font-bold text-purple-700">{bonusPoints.toLocaleString()} Loyalty Points</span>{' '}
-                                                on your first month ({Math.round(membershipFee * pointsPerRupee).toLocaleString()} pts/month on renewal)!
-                                            </>
-                                        )}
-                                    </p>
+                                    {user.membership_paid_at ? (
+                                        <p className="text-xs text-slate-500 mt-1.5">
+                                            Renew for <span className="font-bold text-slate-900">₹{membershipFee}/month</span> and get{' '}
+                                            <span className="font-bold text-purple-700">
+                                                {baseMembershipPoints.toLocaleString()} Loyalty Points
+                                            </span>{' '}
+                                            (worth ₹{membershipFee.toFixed(2)})!
+                                        </p>
+                                    ) : (
+                                        <div className="mt-2.5 space-y-2">
+                                            <div className="flex flex-wrap items-center gap-2 text-xs">
+                                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
+                                                    Pay ₹{membershipFee}/mo
+                                                </span>
+                                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 font-bold border border-purple-100">
+                                                    Get {bonusPoints.toLocaleString()} pts (Worth ₹{bonusPointsWorth})
+                                                </span>
+                                                {extraJoinPoints > 0 && (
+                                                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
+                                                        {extraJoinPoints.toLocaleString()} Extra Bonus pts (₹{extraJoinWorth})
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p className="text-[11px] text-slate-500">
+                                                {extraJoinPoints > 0
+                                                    ? `First month includes ${baseMembershipPoints.toLocaleString()} base pts + ${extraJoinPoints.toLocaleString()} extra bonus pts (${baseMembershipPoints.toLocaleString()} pts/month on renewal).`
+                                                    : `Includes ${bonusPoints.toLocaleString()} Loyalty Points on your first month (${baseMembershipPoints.toLocaleString()} pts/month on renewal).`}
+                                            </p>
+                                        </div>
+                                    )}
                                 </div>
                                 <button
                                     type="button"

@@ -85,8 +85,8 @@ class OrderController extends Controller
         $variants = ProductVariant::whereIn('id', collect($cart)->pluck('id'))->get()->keyBy('id');
         foreach ($cart as $item) {
             $variant = $variants->get($item['id']);
-            if (!$variant || $variant->stock < $item['quantity']) {
-                return response()->json(['message' => "Insufficient stock for {$item['name']}."], 422);
+            if (!$variant) {
+                return response()->json(['message' => "{$item['name']} is unavailable."], 422);
             }
         }
 
@@ -196,8 +196,8 @@ class OrderController extends Controller
 
                 foreach ($cart as $item) {
                     $variant = $variants->get($item['id']);
-                    if (!$variant || $variant->stock < $item['quantity']) {
-                        throw new \RuntimeException("Insufficient stock for {$item['name']}.");
+                    if (!$variant) {
+                        throw new \RuntimeException("{$item['name']} is unavailable.");
                     }
                 }
 
@@ -244,33 +244,14 @@ class OrderController extends Controller
                     $pricing['coupon']->increment('used_count');
                 }
 
-                if ($pricing['points_used'] > 0) {
-                    $lockedUser->decrement('loyalty_points', $pricing['points_used']);
-
-                    LoyaltyTransaction::create([
-                        'user_id' => $lockedUser->id,
-                        'type' => 'ORDER_REDEEM',
-                        'points' => -$pricing['points_used'],
-                        'amount' => $pricing['points_discount'],
-                        'description' => "Redeemed on Order #{$orderNumber}",
-                        'order_id' => $order->id,
-                    ]);
-                }
-
-                $loyaltyConfig = Setting::getLoyaltyConfig();
-                if ($loyaltyConfig['earn_points_on_order'] && $loyaltyConfig['points_per_100_rupees'] > 0 && $pricing['payable_total'] >= 100) {
-                    $earnedPoints = intdiv((int) floor((float) $pricing['payable_total']), 100) * $loyaltyConfig['points_per_100_rupees'];
-                    if ($earnedPoints > 0) {
-                        LoyaltyTransaction::create([
-                            'user_id' => $lockedUser->id,
-                            'type' => 'ORDER_EARN_PENDING',
-                            'points' => $earnedPoints,
-                            'amount' => $pricing['payable_total'],
-                            'description' => "Earned on Order #{$orderNumber}",
-                            'order_id' => $order->id,
-                        ]);
-                    }
-                }
+                LoyaltyTransaction::applyOrderLoyalty(
+                    $lockedUser,
+                    $order->id,
+                    $orderNumber,
+                    (int) $pricing['points_used'],
+                    (float) $pricing['points_discount'],
+                    (float) $pricing['payable_total']
+                );
 
                 foreach ($cart as $item) {
                     OrderItem::create([

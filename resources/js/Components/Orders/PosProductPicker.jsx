@@ -74,7 +74,7 @@ export default function PosProductPicker({
 
         const initialQtys = {};
         variants.forEach((v) => {
-            initialQtys[v.id] = variants.length === 1 && Number(v.stock) > 0 ? 1 : 0;
+            initialQtys[v.id] = variants.length === 1 && (!showStock || Number(v.stock) > 0) ? 1 : 0;
         });
 
         setSelectedProduct(product);
@@ -88,9 +88,9 @@ export default function PosProductPicker({
     const handleProductSearchKeyDown = (e) => {
         if (e.key === 'Enter') {
             e.preventDefault();
-            const firstMatch = filteredProducts.find((p) =>
-                (p.variants || []).some((v) => Number(v.stock) > 0)
-            );
+            const firstMatch = showStock
+                ? filteredProducts.find((p) => (p.variants || []).some((v) => Number(v.stock) > 0))
+                : filteredProducts[0];
             if (firstMatch) {
                 openProductForAdd(firstMatch);
             }
@@ -98,9 +98,11 @@ export default function PosProductPicker({
     };
 
     const setVariantQty = (variant, nextVal) => {
-        const maxStock = Number(variant.stock || 0);
         const parsed = Number(nextVal);
-        const clamped = Number.isNaN(parsed) ? 0 : Math.max(0, Math.min(maxStock, parsed));
+        let clamped = Number.isNaN(parsed) ? 0 : Math.max(0, parsed);
+        if (showStock) {
+            clamped = Math.min(Number(variant.stock || 0), clamped);
+        }
         setVariantQtys((prev) => ({ ...prev, [variant.id]: clamped }));
     };
 
@@ -112,8 +114,8 @@ export default function PosProductPicker({
                 qty: Number(variantQtys[v.id] || 0),
                 price: Number(v.bulk_price ?? v.retail_price ?? 0),
             }))
-            .filter((entry) => entry.qty > 0 && Number(entry.variant.stock) > 0);
-    }, [selectedProduct, variantQtys]);
+            .filter((entry) => entry.qty > 0 && (!showStock || Number(entry.variant.stock) > 0));
+    }, [selectedProduct, variantQtys, showStock]);
 
     const modalTotal = useMemo(
         () => selectedEntries.reduce((sum, e) => sum + e.price * e.qty, 0),
@@ -208,7 +210,7 @@ export default function PosProductPicker({
                                     const maxPrice = Math.max(...prices);
                                     const isSelected = selectedProduct?.id === product.id;
                                     const qtyInBill = cartQtyByProduct[product.id] || 0;
-                                    const outOfStock = totalStock <= 0;
+                                    const outOfStock = showStock && totalStock <= 0;
 
                                     return (
                                         <tr
@@ -319,12 +321,12 @@ export default function PosProductPicker({
 
                         <div className="p-4 max-h-80 overflow-y-auto divide-y divide-slate-100">
                             {(selectedProduct.variants || []).map((v, idx) => {
-                                const out = Number(v.stock) <= 0;
+                                const out = showStock && Number(v.stock) <= 0;
                                 const vPrice = Number(v.bulk_price ?? v.retail_price ?? 0);
                                 const qty = Number(variantQtys[v.id] || 0);
-                                const firstInStockIdx = (selectedProduct.variants || []).findIndex(
-                                    (item) => Number(item.stock) > 0
-                                );
+                                const firstInStockIdx = showStock
+                                    ? (selectedProduct.variants || []).findIndex((item) => Number(item.stock) > 0)
+                                    : 0;
 
                                 return (
                                     <div
@@ -366,7 +368,7 @@ export default function PosProductPicker({
                                                 ref={idx === firstInStockIdx ? firstQtyRef : undefined}
                                                 type="number"
                                                 min="0"
-                                                max={v.stock}
+                                                max={showStock ? v.stock : undefined}
                                                 disabled={out}
                                                 value={qty}
                                                 onChange={(e) => setVariantQty(v, e.target.value)}
@@ -382,7 +384,7 @@ export default function PosProductPicker({
                                             />
                                             <button
                                                 type="button"
-                                                disabled={out || qty >= Number(v.stock)}
+                                                disabled={out || (showStock && qty >= Number(v.stock))}
                                                 onClick={() => setVariantQty(v, qty + 1)}
                                                 className="px-2.5 py-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
                                             >
