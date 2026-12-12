@@ -44,6 +44,13 @@ export default function Index({ settings, business = {}, delivery = {} }) {
         deliveryForm.post('/admin/settings/delivery', { preserveScroll: true });
     };
 
+    const initialFee = Number(settings.membership_fee ?? 49);
+    const initialRate = Math.max(1, Number(settings.points_per_rupee ?? 100));
+    const initialTotalBonus = Number(settings.membership_bonus_points ?? 5000);
+    const [extraJoinPoints, setExtraJoinPoints] = useState(
+        Math.max(0, initialTotalBonus - Math.round(initialFee * initialRate))
+    );
+
     const { data, setData, post, processing, errors } = useForm({
         membership_fee: settings.membership_fee ?? 49,
         membership_bonus_points: settings.membership_bonus_points ?? 5000,
@@ -56,6 +63,35 @@ export default function Index({ settings, business = {}, delivery = {} }) {
         level_up_rewards_enabled: Boolean(settings.level_up_rewards_enabled ?? true),
         milestone_rewards_enabled: Boolean(settings.milestone_rewards_enabled ?? true),
     });
+
+    const syncBonusTotal = (nextFee, nextRate, nextExtra) => {
+        const feeVal = Math.max(0, Number(nextFee) || 0);
+        const rateVal = Math.max(1, Number(nextRate) || 100);
+        const extraVal = Math.max(0, Number(nextExtra) || 0);
+        return Math.round(feeVal * rateVal) + extraVal;
+    };
+
+    const handleFeeChange = (val) => {
+        setData((prev) => ({
+            ...prev,
+            membership_fee: val,
+            membership_bonus_points: syncBonusTotal(val, prev.points_per_rupee, extraJoinPoints),
+        }));
+    };
+
+    const handleExtraPointsChange = (val) => {
+        const cleaned = val === '' ? '' : Math.max(0, parseInt(val, 10) || 0);
+        setExtraJoinPoints(cleaned);
+        setData('membership_bonus_points', syncBonusTotal(data.membership_fee, data.points_per_rupee, cleaned));
+    };
+
+    const handleRateChange = (val) => {
+        setData((prev) => ({
+            ...prev,
+            points_per_rupee: val,
+            membership_bonus_points: syncBonusTotal(prev.membership_fee, val, extraJoinPoints),
+        }));
+    };
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -265,7 +301,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                 min="0"
                                 step="0.01"
                                 value={data.membership_fee}
-                                onChange={(e) => setData('membership_fee', e.target.value)}
+                                onChange={(e) => handleFeeChange(e.target.value)}
                                 className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                             />
                             {errors.membership_fee && <p className="text-xs text-rose-500 mt-1">{errors.membership_fee}</p>}
@@ -273,16 +309,27 @@ export default function Index({ settings, business = {}, delivery = {} }) {
 
                         <div>
                             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                                Bonus Loyalty Points on Join
+                                Extra Bonus Points on Join
                             </label>
                             <input
                                 type="number"
                                 min="0"
                                 step="1"
-                                value={data.membership_bonus_points}
-                                onChange={(e) => setData('membership_bonus_points', e.target.value)}
+                                value={extraJoinPoints}
+                                onChange={(e) => handleExtraPointsChange(e.target.value)}
                                 className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                             />
+                            {(() => {
+                                const feeNum = Math.max(0, Number(data.membership_fee) || 0);
+                                const basePts = Math.round(feeNum * pointsPerRupee);
+                                const extraPts = Math.max(0, Number(extraJoinPoints) || 0);
+                                const totalPts = basePts + extraPts;
+                                return (
+                                    <p className="text-[11px] font-semibold text-purple-700 mt-1.5">
+                                        Base: {basePts.toLocaleString()} pts (₹{feeNum}) + Extra: {extraPts.toLocaleString()} pts = {totalPts.toLocaleString()} total pts
+                                    </p>
+                                );
+                            })()}
                             {errors.membership_bonus_points && <p className="text-xs text-rose-500 mt-1">{errors.membership_bonus_points}</p>}
                         </div>
                     </div>
@@ -385,7 +432,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                 min="1"
                                 step="1"
                                 value={data.points_per_rupee}
-                                onChange={(e) => setData('points_per_rupee', e.target.value)}
+                                onChange={(e) => handleRateChange(e.target.value)}
                                 className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                             />
                             {errors.points_per_rupee && <p className="text-xs text-rose-500 mt-1">{errors.points_per_rupee}</p>}
