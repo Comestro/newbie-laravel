@@ -97,7 +97,7 @@ export default function QuickOrder({
             );
             if (existingIndex !== -1) {
                 const updated = [...prev.items];
-                const nextQty = Math.min(Number(variant.stock), updated[existingIndex].quantity + qty);
+                const nextQty = updated[existingIndex].quantity + qty;
                 updated[existingIndex] = { ...updated[existingIndex], quantity: nextQty };
                 return { ...prev, items: updated };
             }
@@ -125,7 +125,7 @@ export default function QuickOrder({
             ...prev,
             items: prev.items.map((item) => {
                 if (Number(item.variant_id) !== Number(variantId)) return item;
-                const clamped = Math.max(1, Math.min(item.stock, Number(nextQty) || 1));
+                const clamped = Math.max(1, Number(nextQty) || 1);
                 return { ...item, quantity: clamped };
             }),
         }));
@@ -422,7 +422,6 @@ export default function QuickOrder({
                                         <input
                                             type="number"
                                             min="1"
-                                            max={item.stock}
                                             value={item.quantity}
                                             onChange={(e) => updateQty(item.variant_id, e.target.value)}
                                             className="w-10 text-center text-xs font-bold bg-transparent border-0 py-0.5 px-0 focus:ring-0 tabular-nums"

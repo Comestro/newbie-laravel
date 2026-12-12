@@ -85,8 +85,8 @@ class OrderController extends Controller
         $variants = ProductVariant::whereIn('id', collect($cart)->pluck('id'))->get()->keyBy('id');
         foreach ($cart as $item) {
             $variant = $variants->get($item['id']);
-            if (!$variant || $variant->stock < $item['quantity']) {
-                return response()->json(['message' => "Insufficient stock for {$item['name']}."], 422);
+            if (!$variant) {
+                return response()->json(['message' => "{$item['name']} is unavailable."], 422);
             }
         }
 
@@ -196,8 +196,8 @@ class OrderController extends Controller
 
                 foreach ($cart as $item) {
                     $variant = $variants->get($item['id']);
-                    if (!$variant || $variant->stock < $item['quantity']) {
-                        throw new \RuntimeException("Insufficient stock for {$item['name']}.");
+                    if (!$variant) {
+                        throw new \RuntimeException("{$item['name']} is unavailable.");
                     }
                 }
 

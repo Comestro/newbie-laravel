@@ -80,7 +80,6 @@ export default function ProductShow({
     const mrp = selectedVariant.mrp ? Number(selectedVariant.mrp) : null;
     const hasDiscount = Boolean(mrp && mrp > price);
     const discountPercent = hasDiscount ? Math.round(((mrp - price) / mrp) * 100) : 0;
-    const isOutOfStock = Number(selectedVariant?.stock ?? 0) <= 0;
 
     const getCategoryEmoji = (cat) => {
         const c = (cat?.name || cat?.value || cat || '').toUpperCase();
@@ -159,10 +158,8 @@ export default function ProductShow({
                             )}
 
                             <div className="absolute top-3.5 left-3.5">
-                                <span className={`text-white text-[10px] font-bold px-2.5 py-1 rounded-md shadow-xs ${
-                                    isOutOfStock ? 'bg-rose-600' : 'bg-blue-600'
-                                }`}>
-                                    {isOutOfStock ? 'Out of Stock' : 'In Stock'}
+                                <span className="text-white text-[10px] font-bold px-2.5 py-1 rounded-md shadow-xs bg-blue-600">
+                                    In Stock
                                 </span>
                             </div>
 
@@ -310,17 +307,10 @@ export default function ProductShow({
                                 return (
                                     <button
                                         type="button"
-                                        disabled={isOutOfStock}
                                         onClick={() => addToCart(selectedVariantId, minQty)}
-                                        className={`w-full mt-6 py-3 rounded-xl font-bold text-sm transition shadow-xs ${
-                                            isOutOfStock
-                                                ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
-                                                : 'bg-purple-600 hover:bg-purple-700 text-white cursor-pointer'
-                                        }`}
+                                        className="w-full mt-6 py-3 rounded-xl font-bold text-sm transition shadow-xs bg-purple-600 hover:bg-purple-700 text-white cursor-pointer"
                                     >
-                                        {isOutOfStock
-                                            ? 'Out of Stock'
-                                            : `Add to Cart${isRetailer && minQty > 1 ? ` (${minQty} units)` : ''}`}
+                                        {`Add to Cart${isRetailer && minQty > 1 ? ` (${minQty} units)` : ''}`}
                                     </button>
                                 );
                             })()}

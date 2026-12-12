@@ -474,10 +474,6 @@ class RetailerController extends Controller
             if (!$variant || !$variant->is_active) {
                 throw new \RuntimeException('One or more selected products are unavailable.');
             }
-            if ($variant->stock < $entry['quantity']) {
-                $label = ($variant->product?->name ?? 'Product') . ($variant->unit_size ? " ({$variant->unit_size})" : '');
-                throw new \RuntimeException("Insufficient stock for {$label}. Available: {$variant->stock}.");
-            }
 
             $unitPrice = $variant->bulk_price !== null ? (float) $variant->bulk_price : (float) $variant->retail_price;
             $lineTotal = round($unitPrice * $entry['quantity'], 2);
