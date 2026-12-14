@@ -5,7 +5,7 @@ import ProductCard from '../../Components/ProductCard';
 import DirectQtyInput from '../../Components/DirectQtyInput';
 import { useCart } from '../../Context/CartContext';
 import { useWishlist } from '../../Context/WishlistContext';
-import { ArrowRight, Check, CheckCircle2, Clock, Heart, Share2 } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, Clock, Heart, Loader2, Share2 } from 'lucide-react';
 import { optimizeImageUrl } from '../../utils/media';
 
 export default function ProductShow({
@@ -16,7 +16,7 @@ export default function ProductShow({
     seoMeta = {},
 }) {
     const { auth } = usePage().props;
-    const { items = [], addToCart, updateQuantity, openCart } = useCart();
+    const { items = [], addToCart, isAddingVariant, updateQuantity, openCart } = useCart();
     const { isWishlisted: checkWishlisted, toggleWishlist } = useWishlist();
     const variants = product.variants || [];
     const defaultVariant = variants.find((v) => Number(v.id) === Number(initialVariantId)) || variants[0] || {};
@@ -304,13 +304,21 @@ export default function ProductShow({
                                     );
                                 }
 
+                                const adding = isAddingVariant(selectedVariantId);
+
                                 return (
                                     <button
                                         type="button"
+                                        disabled={adding}
                                         onClick={() => addToCart(selectedVariantId, minQty)}
-                                        className="w-full mt-6 py-3 rounded-xl font-bold text-sm transition shadow-xs bg-purple-600 hover:bg-purple-700 text-white cursor-pointer"
+                                        className="w-full mt-6 py-3 rounded-xl font-bold text-sm transition shadow-xs bg-purple-600 hover:bg-purple-700 disabled:opacity-75 disabled:cursor-wait text-white cursor-pointer inline-flex items-center justify-center gap-2"
                                     >
-                                        {`Add to Cart${isRetailer && minQty > 1 ? ` (${minQty} units)` : ''}`}
+                                        {adding && <Loader2 className="w-4 h-4 animate-spin" />}
+                                        <span>
+                                            {adding
+                                                ? 'Adding to Cart...'
+                                                : `Add to Cart${isRetailer && minQty > 1 ? ` (${minQty} units)` : ''}`}
+                                        </span>
                                     </button>
                                 );
                             })()}
