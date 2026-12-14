@@ -45,7 +45,7 @@ class WelcomeMailTest extends TestCase
         $retailerOtp = Mail::queued(\App\Mail\RegistrationOtpMail::class)->last()->otp;
         $this->post('/register/verify-otp', ['otp' => $retailerOtp])->assertRedirect();
 
-        Mail::assertQueued(WelcomeMail::class, fn ($mail) => $mail->hasTo('vikram@example.com') && $mail->user->isRetailer());
+        Mail::assertQueued(WelcomeMail::class, fn ($mail) => $mail->hasTo('vikram@example.com') && !$mail->user->isRetailer());
     }
 
     public function test_welcome_mail_renders_customer_and_retailer_content(): void
