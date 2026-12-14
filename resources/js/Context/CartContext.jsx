@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 // Reactive store for cart drawer visibility & optimistic cart state across components
 let isCartOpenState = false;
 let cartSnapshot = {};
+let addingVariantsSnapshot = {};
 let lastServerSignature = '';
 let pendingRequests = 0;
 const listeners = new Set();
@@ -21,6 +22,18 @@ function setCartSnapshot(nextCart) {
     emitChange();
 }
 
+function setAddingVariant(variantId, isAdding) {
+    const key = String(variantId);
+    if (isAdding) {
+        addingVariantsSnapshot = { ...addingVariantsSnapshot, [key]: true };
+    } else {
+        const next = { ...addingVariantsSnapshot };
+        delete next[key];
+        addingVariantsSnapshot = next;
+    }
+    emitChange();
+}
+
 const cartDrawerStore = {
     isOpen: () => isCartOpenState,
     setOpen: (open) => {
@@ -30,6 +43,7 @@ const cartDrawerStore = {
         }
     },
     getCart: () => cartSnapshot,
+    getAddingVariants: () => addingVariantsSnapshot,
     subscribe: (listener) => {
         listeners.add(listener);
         return () => listeners.delete(listener);
@@ -68,6 +82,12 @@ export function useCartState() {
         () => serverCart
     );
 
+    const addingVariants = useSyncExternalStore(
+        cartDrawerStore.subscribe,
+        cartDrawerStore.getAddingVariants,
+        () => ({})
+    );
+
     const cart = lastServerSignature === '' ? serverCart : storeCart;
     const items = Object.values(cart || {});
     const itemCount = items.reduce((sum, item) => sum + (Number(item?.quantity) || 1), 0);
@@ -95,20 +115,21 @@ export function useCartState() {
     const addToCart = async (variantId, quantity = 1) => {
         const prevCart = { ...cart };
         const key = String(variantId);
+        if (addingVariantsSnapshot[key]) {
+            return;
+        }
 
         if (prevCart[key]) {
             const existing = prevCart[key];
             const nextQty = (Number(existing.quantity) || 0) + Number(quantity || 1);
-            const stock = Number(existing.stock ?? Infinity);
-            if (nextQty <= stock) {
-                setCartSnapshot({
-                    ...prevCart,
-                    [key]: { ...existing, quantity: nextQty },
-                });
-            }
+            setCartSnapshot({
+                ...prevCart,
+                [key]: { ...existing, quantity: nextQty },
+            });
         }
 
         pendingRequests += 1;
+        setAddingVariant(key, true);
         try {
             const { data } = await axios.post(
                 '/cart/add',
@@ -122,6 +143,7 @@ export function useCartState() {
         } catch (error) {
             handleCartError(error, prevCart, 'Could not add to cart.');
         } finally {
+            setAddingVariant(key, false);
             pendingRequests = Math.max(0, pendingRequests - 1);
         }
     };
@@ -218,6 +240,7 @@ export function useCartState() {
         openCart,
         closeCart,
         addToCart,
+        isAddingVariant: (variantId) => Boolean(addingVariants[String(variantId)]),
         updateQuantity,
         removeFromCart,
         clearCart,

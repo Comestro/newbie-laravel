@@ -58,7 +58,7 @@ class RegisterOtpTest extends TestCase
         Mail::assertQueued(WelcomeMail::class, fn (WelcomeMail $mail) => $mail->hasTo('aarav@example.com'));
     }
 
-    public function test_retailer_registration_via_otp_creates_pending_retailer_profile(): void
+    public function test_public_registration_always_creates_customer_even_if_retailer_role_submitted(): void
     {
         Mail::fake();
         $capturedOtp = null;
@@ -83,12 +83,8 @@ class RegisterOtpTest extends TestCase
 
         $user = User::where('email', 'vikram@example.com')->first();
         $this->assertNotNull($user);
-        $this->assertSame(UserRole::RETAILER, $user->role);
-
-        $profile = RetailerProfile::where('user_id', $user->id)->first();
-        $this->assertNotNull($profile);
-        $this->assertSame('Vikram Dairy Mart', $profile->shop_name);
-        $this->assertSame('PENDING', $profile->status);
+        $this->assertSame(UserRole::USER, $user->role);
+        $this->assertNull(RetailerProfile::where('user_id', $user->id)->first());
     }
 
     public function test_direct_post_register_cannot_bypass_otp_and_resend_works(): void
@@ -236,8 +232,8 @@ class RegisterOtpTest extends TestCase
         });
 
         try {
-            $this->withoutExceptionHandling();
-            $this->post('/register/send-otp', [
+            $this->expectException(\RuntimeException::class);
+            app(\App\Actions\Fortify\CreateNewUser::class)->create([
                 'name' => 'Fail Retailer',
                 'email' => 'failretailer@example.com',
                 'shop_name' => 'Fail Mart',
@@ -245,9 +241,6 @@ class RegisterOtpTest extends TestCase
                 'password_confirmation' => 'password123',
                 'role' => 'RETAILER',
             ]);
-            $otp = Mail::queued(RegistrationOtpMail::class)->last()->otp;
-            $this->expectException(\RuntimeException::class);
-            $this->post('/register/verify-otp', ['otp' => $otp]);
         } finally {
             \App\Models\RetailerProfile::flushEventListeners();
         }

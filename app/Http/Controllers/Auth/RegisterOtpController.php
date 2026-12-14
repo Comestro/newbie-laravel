@@ -75,8 +75,6 @@ class RegisterOtpController extends Controller
         $validated = validator($normalized, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
-            'role' => ['nullable', 'string', 'in:USER,RETAILER'],
-            'shop_name' => ['required_if:role,RETAILER', 'nullable', 'string', 'max:255'],
         ], [
             'email.unique' => 'This email is already registered.',
         ])->validate();
@@ -98,8 +96,8 @@ class RegisterOtpController extends Controller
                 'name' => $name,
                 'email' => $email,
                 'password_encrypted' => Crypt::encryptString($validated['password']),
-                'role' => $validated['role'] ?? 'USER',
-                'shop_name' => $validated['shop_name'] ?? null,
+                'role' => 'USER',
+                'shop_name' => null,
             ],
             'registration_step' => 'otp',
             'registration_email' => $email,

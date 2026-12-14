@@ -58,19 +58,15 @@ class AdminNotificationTest extends TestCase
                 && $notification->shopName === null
         );
 
-        // 2. Logout customer, then Retailer registers
-        auth()->logout();
-
-        $this->post('/register/send-otp', [
+        // 2. Retailer account created via CreateNewUser sends shop_name in notification
+        app(\App\Actions\Fortify\CreateNewUser::class)->create([
             'name' => 'Ramesh Trader',
             'email' => 'ramesh@example.com',
             'shop_name' => 'Ramesh Kirana Store',
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'role' => 'RETAILER',
-        ])->assertRedirect();
-        $otp2 = \Illuminate\Support\Facades\Mail::queued(\App\Mail\RegistrationOtpMail::class)->last()->otp;
-        $this->post('/register/verify-otp', ['otp' => $otp2])->assertRedirect('/');
+        ]);
 
         Notification::assertSentTo(
             $this->admin,
@@ -86,16 +82,14 @@ class AdminNotificationTest extends TestCase
         config()->set('broadcasting.default', 'null');
         \Illuminate\Support\Facades\Mail::fake();
 
-        $this->post('/register/send-otp', [
+        app(\App\Actions\Fortify\CreateNewUser::class)->create([
             'name' => 'Suresh Mart',
             'email' => 'suresh@example.com',
             'shop_name' => 'Suresh Super Mart',
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'role' => 'RETAILER',
-        ])->assertRedirect();
-        $otp = \Illuminate\Support\Facades\Mail::queued(\App\Mail\RegistrationOtpMail::class)->last()->otp;
-        $this->post('/register/verify-otp', ['otp' => $otp]);
+        ]);
 
         $this->assertEquals(1, $this->admin->fresh()->unreadNotifications()->count());
 

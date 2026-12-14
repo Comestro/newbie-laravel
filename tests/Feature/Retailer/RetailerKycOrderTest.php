@@ -28,23 +28,15 @@ class RetailerKycOrderTest extends TestCase
 
     public function test_retailer_registration_creates_account_with_pending_kyc(): void
     {
-        \Illuminate\Support\Facades\Mail::fake();
-
-        $this->post('/register/send-otp', [
+        $user = app(\App\Actions\Fortify\CreateNewUser::class)->create([
             'name' => 'Test Retailer',
             'email' => 'newretailer@example.com',
             'shop_name' => 'Test Retail Store',
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'role' => 'RETAILER',
-        ])->assertRedirect();
+        ]);
 
-        $otp = \Illuminate\Support\Facades\Mail::queued(\App\Mail\RegistrationOtpMail::class)->last()->otp;
-        $response = $this->post('/register/verify-otp', ['otp' => $otp]);
-
-        $response->assertRedirect('/');
-
-        $user = User::where('email', 'newretailer@example.com')->first();
         $this->assertNotNull($user);
         $this->assertEquals(UserRole::RETAILER, $user->role);
         $this->assertTrue($user->isRetailer());
@@ -57,8 +49,10 @@ class RetailerKycOrderTest extends TestCase
         $this->assertEquals('Test Retail Store', $profile->shop_name);
     }
 
-    public function test_retailer_registration_requires_shop_name(): void
+    public function test_public_registration_ignores_retailer_role_and_does_not_require_shop_name(): void
     {
+        \Illuminate\Support\Facades\Mail::fake();
+
         $response = $this->post('/register', [
             'name' => 'Test Retailer',
             'email' => 'newretailer2@example.com',
@@ -67,7 +61,7 @@ class RetailerKycOrderTest extends TestCase
             'role' => 'RETAILER',
         ]);
 
-        $response->assertSessionHasErrors('shop_name');
+        $response->assertSessionHasNoErrors();
     }
 
     public function test_retailer_gets_bulk_price_in_cart(): void

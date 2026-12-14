@@ -4,7 +4,7 @@ import { useCart } from '../Context/CartContext';
 import { useWishlist } from '../Context/WishlistContext';
 import DirectQtyInput from './DirectQtyInput';
 import { optimizeImageUrl } from '../utils/media';
-import { Heart, Minus, Plus } from 'lucide-react';
+import { Heart, Loader2, Minus, Plus } from 'lucide-react';
 
 export default function ProductCard({ product, variant = null, className = '', categoryName = '' }) {
     const isStandaloneVariant = Boolean(variant && variant.id);
@@ -21,7 +21,7 @@ export default function ProductCard({ product, variant = null, className = '', c
             : Number(v?.retail_price || 0)
     );
 
-    const { items = [], addToCart, updateQuantity } = useCart();
+    const { items = [], addToCart, isAddingVariant, updateQuantity } = useCart();
     const firstVariant = variants.find((v) => v.is_default) || variants[0] || {};
 
     const [selectedVariantId, setSelectedVariantId] = useState(firstVariant.id);
@@ -196,13 +196,21 @@ export default function ProductCard({ product, variant = null, className = '', c
                     ) : (
                         <button
                             type="button"
+                            disabled={isAddingVariant(activeVariantId)}
                             onClick={() => {
                                 const minQty = isRetailer ? Math.max(1, parseInt(selectedVariant.min_bulk_qty, 10) || 1) : 1;
                                 addToCart(activeVariantId, minQty);
                             }}
-                            className="h-8 px-4 inline-flex items-center justify-center bg-white border border-purple-600 text-purple-600 hover:bg-purple-600 hover:text-white font-bold text-xs rounded-lg transition-all uppercase tracking-wide active:scale-95 cursor-pointer shrink-0"
+                            className="h-8 px-4 inline-flex items-center justify-center gap-1.5 bg-white border border-purple-600 text-purple-600 hover:bg-purple-600 hover:text-white disabled:opacity-70 disabled:cursor-wait font-bold text-xs rounded-lg transition-all uppercase tracking-wide active:scale-95 cursor-pointer shrink-0"
                         >
-                            Add
+                            {isAddingVariant(activeVariantId) ? (
+                                <>
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    <span>Adding...</span>
+                                </>
+                            ) : (
+                                'Add'
+                            )}
                         </button>
                     )}
                 </div>

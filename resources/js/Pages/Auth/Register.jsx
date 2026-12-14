@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import GuestLayout from '../../Layouts/GuestLayout';
 import GoogleSignInButton from '../../Components/Auth/GoogleSignInButton';
-import { ArrowLeft, Eye, EyeOff, KeyRound, Lock, Mail, RefreshCw, ShieldCheck, ShoppingBag, Store, User, UserPlus } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, KeyRound, Lock, Mail, RefreshCw, ShieldCheck, User, UserPlus } from 'lucide-react';
 
 export default function Register({ initialStep = 'details', initialEmail = '', resendAfter = 0 }) {
     const [step, setStep] = useState(initialStep);
@@ -32,8 +32,6 @@ export default function Register({ initialStep = 'details', initialEmail = '', r
     const { data, setData, post, processing, errors } = useForm({
         name: '',
         email: '',
-        shop_name: '',
-        role: 'USER',
         password: '',
         password_confirmation: '',
     });
@@ -153,49 +151,6 @@ export default function Register({ initialStep = 'details', initialEmail = '', r
                 </form>
             ) : (
             <form onSubmit={handleSendOtp} className="space-y-4">
-                {/* Account Type Selection */}
-                <div>
-                    <label className="text-xs font-semibold text-slate-700 block mb-1.5">Account Type</label>
-                    <div className="grid grid-cols-2 gap-2">
-                        <button
-                            type="button"
-                            onClick={() => setData('role', 'USER')}
-                            className={`p-2.5 rounded-xl border text-left flex items-start gap-2.5 transition ${
-                                data.role === 'USER'
-                                    ? 'border-purple-600 bg-purple-50/50 text-purple-900 ring-1 ring-purple-600'
-                                    : 'border-slate-200 hover:border-slate-300 text-slate-600'
-                            }`}
-                        >
-                            <ShoppingBag className={`w-4 h-4 mt-0.5 shrink-0 ${data.role === 'USER' ? 'text-purple-600' : 'text-slate-400'}`} />
-                            <div>
-                                <p className="text-xs font-bold leading-tight">Customer</p>
-                                <p className="text-[10px] text-slate-400 mt-0.5">Personal shopping</p>
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => setData('role', 'RETAILER')}
-                            className={`p-2.5 rounded-xl border text-left flex items-start gap-2.5 transition ${
-                                data.role === 'RETAILER'
-                                    ? 'border-purple-600 bg-purple-50/50 text-purple-900 ring-1 ring-purple-600'
-                                    : 'border-slate-200 hover:border-slate-300 text-slate-600'
-                            }`}
-                        >
-                            <Store className={`w-4 h-4 mt-0.5 shrink-0 ${data.role === 'RETAILER' ? 'text-purple-600' : 'text-slate-400'}`} />
-                            <div>
-                                <p className="text-xs font-bold leading-tight">Retailer</p>
-                                <p className="text-[10px] text-slate-400 mt-0.5">Wholesale & store pricing</p>
-                            </div>
-                        </button>
-                    </div>
-                    {data.role === 'RETAILER' && (
-                        <p className="text-[11px] text-purple-700 bg-purple-50 p-2 rounded-lg mt-2 font-medium">
-                            ℹ️ Retailer accounts can browse wholesale catalog. KYC verification is required to place orders.
-                        </p>
-                    )}
-                </div>
-
                 <div>
                     <label className="text-xs font-semibold text-slate-700">Full Name</label>
                     <div className="relative mt-1">
@@ -212,26 +167,6 @@ export default function Register({ initialStep = 'details', initialEmail = '', r
                     </div>
                     {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
                 </div>
-
-                {data.role === 'RETAILER' && (
-                    <div>
-                        <label className="text-xs font-semibold text-slate-700">
-                            Shop / Business Name <span className="text-rose-500">*</span>
-                        </label>
-                        <div className="relative mt-1">
-                            <input
-                                type="text"
-                                value={data.shop_name}
-                                onChange={(e) => setData('shop_name', e.target.value)}
-                                placeholder="e.g. Sharma Grocery & Provision Store"
-                                className="w-full text-sm pl-9 pr-4 py-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50 focus:bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition"
-                                required={data.role === 'RETAILER'}
-                            />
-                            <Store className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                        </div>
-                        {errors.shop_name && <p className="text-xs text-rose-600 mt-1">{errors.shop_name}</p>}
-                    </div>
-                )}
 
                 <div>
                     <label className="text-xs font-semibold text-slate-700">Email Address</label>
