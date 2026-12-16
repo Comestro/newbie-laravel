@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import UserSearchSelect from '../../../Components/Finance/UserSearchSelect';
 import FinanceNav from './FinanceNav';
 import { balanceMeta } from '../../../utils/currency';
 
 export default function ReceivePayment({ users = [], selectedUserId = null, paymentMethods = [] }) {
+    const [userError, setUserError] = useState('');
     const { data, setData, post, processing, errors } = useForm({
         user_id: selectedUserId ? String(selectedUserId) : '',
         amount: '',
@@ -23,6 +25,10 @@ export default function ReceivePayment({ users = [], selectedUserId = null, paym
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        if (!data.user_id) {
+            setUserError('Please select a customer or retailer.');
+            return;
+        }
         post('/admin/finance/payments');
     };
 
@@ -31,24 +37,17 @@ export default function ReceivePayment({ users = [], selectedUserId = null, paym
             <Head title="Receive Payment - Finance" />
             <FinanceNav />
 
-            <form onSubmit={handleSubmit} className="max-w-xl bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
-                <div>
-                    <label className="text-xs font-semibold text-slate-700">Customer / Retailer</label>
-                    <select
-                        value={data.user_id}
-                        onChange={(e) => setData('user_id', e.target.value)}
-                        className="w-full mt-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm"
-                        required
-                    >
-                        <option value="">Select user...</option>
-                        {users.map((u) => (
-                            <option key={u.id} value={u.id}>
-                                {u.name} ({u.role}{u.shop_name ? ` • ${u.shop_name}` : ''}) — Bal: {balanceMeta(u.current_balance).formatted}
-                            </option>
-                        ))}
-                    </select>
-                    {errors.user_id && <p className="text-xs text-rose-600 mt-1">{errors.user_id}</p>}
-                </div>
+            <form onSubmit={handleSubmit} noValidate className="max-w-xl bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+                <UserSearchSelect
+                    users={users}
+                    value={data.user_id}
+                    onChange={(val) => {
+                        setData('user_id', val);
+                        setUserError('');
+                    }}
+                    onMissingSelection={setUserError}
+                    error={userError || errors.user_id}
+                />
 
                 {selectedUser && (
                     <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 text-xs space-y-1">
@@ -77,7 +76,6 @@ export default function ReceivePayment({ users = [], selectedUserId = null, paym
                             value={data.amount}
                             onChange={(e) => setData('amount', e.target.value)}
                             className="w-full mt-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-bold"
-                            required
                         />
                         {errors.amount && <p className="text-xs text-rose-600 mt-1">{errors.amount}</p>}
                     </div>
@@ -102,17 +100,6 @@ export default function ReceivePayment({ users = [], selectedUserId = null, paym
                     </div>
                 </div>
 
-                {data.method === 'CHEQUE' && (
-                    <label className="flex items-center gap-2 text-xs text-slate-700">
-                        <input
-                            type="checkbox"
-                            checked={data.confirm_immediately}
-                            onChange={(e) => setData('confirm_immediately', e.target.checked)}
-                        />
-                        <span>Cheque already cleared (uncheck to record as Pending until cleared)</span>
-                    </label>
-                )}
-
                 <div>
                     <label className="text-xs font-semibold text-slate-700">Transaction Reference (UTR / Cheque #)</label>
                     <input
@@ -129,14 +116,26 @@ export default function ReceivePayment({ users = [], selectedUserId = null, paym
                         rows={2}
                         value={data.notes}
                         onChange={(e) => setData('notes', e.target.value)}
-                        className="w-full mt-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm"
+                        className="w-full mt-1 rounded-xl border border-slate-200 px-3 py-2 text-sm"
                     />
                 </div>
+
+                {data.method === 'CHEQUE' && (
+                    <label className="flex items-center gap-2 text-xs text-slate-700">
+                        <input
+                            type="checkbox"
+                            checked={data.confirm_immediately}
+                            onChange={(e) => setData('confirm_immediately', e.target.checked)}
+                            className="rounded border-slate-300 text-purple-600"
+                        />
+                        <span>Cheque already cleared (credit ledger immediately)</span>
+                    </label>
+                )}
 
                 <button
                     type="submit"
                     disabled={processing}
-                    className="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold cursor-pointer disabled:opacity-60"
+                    className="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
                 >
                     {processing ? 'Recording...' : 'Record Payment'}
                 </button>

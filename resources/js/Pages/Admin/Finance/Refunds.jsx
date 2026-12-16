@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
+import UserSearchSelect from '@/Components/Finance/UserSearchSelect';
 import FinanceNav from './FinanceNav';
 import { formatInr } from '@/utils/currency';
 import { RotateCcw, CheckCircle2 } from 'lucide-react';
 
 export default function Refunds({ refunds, usersWithAdvance = [] }) {
+    const [clientErrors, setClientErrors] = useState({});
     const { data, setData, post, processing, errors, reset } = useForm({
-        user_id: usersWithAdvance[0]?.id ? String(usersWithAdvance[0].id) : '',
+        user_id: '',
         amount: '',
         refund_method: 'CASH',
         reason: '',
@@ -18,6 +20,16 @@ export default function Refunds({ refunds, usersWithAdvance = [] }) {
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        const nextErrors = {};
+        if (!data.user_id) nextErrors.user_id = 'Please select a user with advance balance.';
+        if (!data.amount || Number(data.amount) < 1) nextErrors.amount = 'Please enter a refund amount of at least ₹1.';
+        if (!data.reason.trim()) nextErrors.reason = 'Please enter a reason for the refund.';
+
+        if (Object.keys(nextErrors).length > 0) {
+            setClientErrors(nextErrors);
+            return;
+        }
+        setClientErrors({});
         if (!confirm(`Process refund of ${formatInr(data.amount || 0)} to ${selectedUser?.name || 'user'}?`)) return;
         post('/admin/finance/refunds', {
             onSuccess: () => reset('amount', 'reason'),
@@ -48,23 +60,21 @@ export default function Refunds({ refunds, usersWithAdvance = [] }) {
                                 No customers or retailers currently hold a positive advance balance eligible for monetary refund.
                             </p>
                         ) : (
-                            <form onSubmit={handleSubmit} className="space-y-3">
-                                <div>
-                                    <label className="block text-xs font-semibold text-slate-700 mb-1">User (with Advance Balance)</label>
-                                    <select
-                                        value={data.user_id}
-                                        onChange={(e) => setData('user_id', e.target.value)}
-                                        className="w-full px-2.5 py-2 text-xs border border-slate-200 rounded-lg"
-                                        required
-                                    >
-                                        {usersWithAdvance.map((u) => (
-                                            <option key={u.id} value={u.id}>
-                                                {u.name} ({u.role}) — Advance: {formatInr(u.available_advance)}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    {errors.user_id && <p className="text-[11px] text-rose-600 mt-1">{errors.user_id}</p>}
-                                </div>
+                            <form onSubmit={handleSubmit} noValidate className="space-y-3">
+                                <UserSearchSelect
+                                    users={usersWithAdvance}
+                                    value={data.user_id}
+                                    onChange={(val) => {
+                                        setData('user_id', val);
+                                        setClientErrors((prev) => ({ ...prev, user_id: '' }));
+                                    }}
+                                    label="User (with Advance Balance)"
+                                    placeholder="Search user with advance balance..."
+                                    balanceField="available_advance"
+                                    balanceMode="advance"
+                                    onMissingSelection={(msg) => setClientErrors((prev) => ({ ...prev, user_id: msg }))}
+                                    error={clientErrors.user_id || errors.user_id}
+                                />
 
                                 {selectedUser && (
                                     <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex justify-between">
@@ -81,12 +91,16 @@ export default function Refunds({ refunds, usersWithAdvance = [] }) {
                                         min="1"
                                         max={selectedUser?.available_advance || undefined}
                                         value={data.amount}
-                                        onChange={(e) => setData('amount', e.target.value)}
+                                        onChange={(e) => {
+                                            setData('amount', e.target.value);
+                                            setClientErrors((prev) => ({ ...prev, amount: '' }));
+                                        }}
                                         className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg"
                                         placeholder="0.00"
-                                        required
                                     />
-                                    {errors.amount && <p className="text-[11px] text-rose-600 mt-1">{errors.amount}</p>}
+                                    {(clientErrors.amount || errors.amount) && (
+                                        <p className="text-[11px] text-rose-600 mt-1">{clientErrors.amount || errors.amount}</p>
+                                    )}
                                 </div>
 
                                 <div>
@@ -109,12 +123,16 @@ export default function Refunds({ refunds, usersWithAdvance = [] }) {
                                     <textarea
                                         rows={2}
                                         value={data.reason}
-                                        onChange={(e) => setData('reason', e.target.value)}
+                                        onChange={(e) => {
+                                            setData('reason', e.target.value);
+                                            setClientErrors((prev) => ({ ...prev, reason: '' }));
+                                        }}
                                         className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg"
                                         placeholder="Reason for monetary refund..."
-                                        required
                                     />
-                                    {errors.reason && <p className="text-[11px] text-rose-600 mt-1">{errors.reason}</p>}
+                                    {(clientErrors.reason || errors.reason) && (
+                                        <p className="text-[11px] text-rose-600 mt-1">{clientErrors.reason || errors.reason}</p>
+                                    )}
                                 </div>
 
                                 <button

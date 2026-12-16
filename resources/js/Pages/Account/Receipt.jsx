@@ -182,12 +182,6 @@ export default function Receipt({ payment, business = {}, balanceBefore = 0, bal
                         </div>
                     </div>
 
-                    {payment?.notes && (
-                        <div className="rounded-lg bg-amber-50/60 border border-amber-200/70 px-3.5 py-2.5 text-xs text-amber-900">
-                            <span className="font-bold">Notes:</span> {payment.notes}
-                        </div>
-                    )}
-
                     {/* Footer */}
                     <div className="pt-4 border-t border-dashed border-slate-200 text-[11px] text-slate-400">
                         <p className="font-semibold text-slate-600">Thank you for your payment!</p>

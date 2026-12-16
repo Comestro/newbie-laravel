@@ -131,7 +131,6 @@ export default function MyKhata({ summary = {}, transactions = {}, payments = {}
                                 onChange={(e) => setPayAmount(e.target.value)}
                                 placeholder="Enter amount in ₹"
                                 className="flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-semibold focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
-                                required
                             />
                             <button
                                 type="submit"

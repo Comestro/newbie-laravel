@@ -34,25 +34,18 @@ export default function AccountShow({
         <AdminLayout
             title={`${accountUser.name} — Financial Account`}
             subtitle={`${accountUser.role}${accountUser.shop_name ? ` • ${accountUser.shop_name}` : ''} • ${accountUser.phone || accountUser.email}`}
-            action={(
-                <div className="flex flex-wrap gap-2">
+        >
+            <Head title={`${accountUser.name} Account - Finance`} />
+            <FinanceNav
+                rightAction={(
                     <Link
                         href={`/admin/finance/accounts/${accountUser.id}/statement`}
-                        className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700"
+                        className="px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
                         Statement
                     </Link>
-                    <Link
-                        href={`/admin/finance/receive-payment?user_id=${accountUser.id}`}
-                        className="px-3.5 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold"
-                    >
-                        Receive Payment
-                    </Link>
-                </div>
-            )}
-        >
-            <Head title={`${accountUser.name} Account - Finance`} />
-            <FinanceNav />
+                )}
+            />
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
                 <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
@@ -152,8 +145,8 @@ export default function AccountShow({
                             value={adjForm.data.amount}
                             onChange={(e) => adjForm.setData('amount', e.target.value)}
                             className="w-full mt-1 rounded-xl border border-slate-200 px-3 py-2 text-xs"
-                            required
                         />
+                        {adjForm.errors.amount && <p className="text-[11px] text-rose-600 mt-1">{adjForm.errors.amount}</p>}
                     </div>
                     <div>
                         <label className="text-xs font-semibold text-slate-700">Reason / Description</label>
@@ -162,8 +155,8 @@ export default function AccountShow({
                             value={adjForm.data.description}
                             onChange={(e) => adjForm.setData('description', e.target.value)}
                             className="w-full mt-1 rounded-xl border border-slate-200 px-3 py-2 text-xs"
-                            required
                         />
+                        {adjForm.errors.description && <p className="text-[11px] text-rose-600 mt-1">{adjForm.errors.description}</p>}
                     </div>
                     <button
                         type="submit"
@@ -184,7 +177,13 @@ export default function AccountShow({
                             <div key={p.id} className="py-2.5 flex items-center justify-between gap-2">
                                 <div>
                                     <p className="font-bold text-slate-800">{formatInr(p.amount)} • {p.method} ({p.status})</p>
-                                    <p className="text-[11px] text-slate-400">{p.receipt_number || 'Pending Receipt'}</p>
+                                    <p className="text-[11px] text-slate-400">
+                                        {p.receipt_number || 'Pending Receipt'}
+                                        {p.transaction_reference ? ` • Ref: ${p.transaction_reference}` : ''}
+                                    </p>
+                                    {p.notes && (
+                                        <p className="text-[11px] text-slate-600 mt-0.5">{p.notes}</p>
+                                    )}
                                 </div>
                                 <div className="flex items-center gap-2">
                                     {p.status === 'PENDING' && (
