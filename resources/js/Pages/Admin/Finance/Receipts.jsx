@@ -1,54 +1,42 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
+import SearchBar from '@/Components/SearchBar';
 import FinanceNav from './FinanceNav';
 import { formatInr } from '@/utils/currency';
-import { Search, FileText, Printer } from 'lucide-react';
+import { FileText, Printer } from 'lucide-react';
 
 export default function Receipts({ receipts, filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
 
-    const applySearch = (e) => {
-        e.preventDefault();
-        router.get('/admin/finance/receipts', { search: search || undefined }, { preserveState: true, replace: true });
+    const applySearch = (val) => {
+        router.get('/admin/finance/receipts', { search: val || undefined }, { preserveState: true, replace: true });
     };
 
     const rows = receipts?.data || [];
 
     return (
-        <AdminLayout>
+        <AdminLayout title="Payment Receipts" subtitle="Confirmed monetary collections and printable receipts">
             <Head title="Payment Receipts — Accounts & Finance" />
-            <div className="max-w-7xl mx-auto">
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-xl font-bold text-slate-900">Payment Receipts</h1>
-                        <p className="text-xs text-slate-500 mt-0.5">Confirmed monetary collections and printable receipts</p>
-                    </div>
-                    <Link
-                        href="/admin/finance/receive-payment"
-                        className="px-3.5 py-2 bg-purple-600 text-white text-xs font-semibold rounded-lg hover:bg-purple-700"
-                    >
-                        + Receive Payment
-                    </Link>
-                </div>
+            <FinanceNav />
 
-                <FinanceNav />
-
-                <form onSubmit={applySearch} className="bg-white border border-slate-200 rounded-xl p-3.5 mb-4 flex gap-2.5">
-                    <div className="relative flex-1 max-w-sm">
-                        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
-                        <input
-                            type="text"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search receipt number or user name..."
-                            className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30"
-                        />
-                    </div>
-                    <button type="submit" className="px-3.5 py-1.5 bg-purple-600 text-white text-xs font-semibold rounded-lg hover:bg-purple-700">
-                        Search
-                    </button>
-                </form>
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 mb-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+                <SearchBar
+                    value={search}
+                    onChange={setSearch}
+                    onSearch={applySearch}
+                    onClear={() => applySearch('')}
+                    placeholder="Search receipt number or user name..."
+                    className="flex-1 min-w-[220px]"
+                    size="md"
+                />
+                <Link
+                    href="/admin/finance/receive-payment"
+                    className="px-4 py-2 bg-purple-600 text-white text-xs font-semibold rounded-xl hover:bg-purple-700 whitespace-nowrap"
+                >
+                    + Receive Payment
+                </Link>
+            </div>
 
                 <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
                     <div className="overflow-x-auto">
@@ -138,7 +126,6 @@ export default function Receipts({ receipts, filters = {} }) {
                         </div>
                     )}
                 </div>
-            </div>
         </AdminLayout>
     );
 }

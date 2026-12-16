@@ -37,7 +37,7 @@ class AdminFinanceController extends Controller
     ) {
     }
 
-    public function overview(): Response
+    public function overview(Request $request): Response
     {
         $allLedgers = AccountTransaction::query()
             ->selectRaw('user_id, SUM(credit) as total_credit, SUM(debit) as total_debit')
@@ -94,10 +94,27 @@ class AdminFinanceController extends Controller
             Order::where('status', OrderStatus::PENDING->value)->sum('total_amount')
         );
 
-        $recentTransactions = AccountTransaction::with(['user:id,name,role', 'order:id,order_number', 'payment:id,receipt_number'])
-            ->latest('id')
-            ->take(10)
-            ->get();
+        $type = $request->query('type');
+        $search = trim((string) $request->query('search', ''));
+        $from = $request->query('from');
+        $to = $request->query('to');
+        if ($from && $to && $from > $to) {
+            [$from, $to] = [$to, $from];
+        }
+
+        $transactions = AccountTransaction::with(['user:id,name,email,role', 'order:id,order_number', 'payment:id,receipt_number', 'refund:id,refund_number'])
+            ->when($type, fn ($q) => $q->where('type', $type))
+            ->when($from, fn ($q) => $q->whereDate('created_at', '>=', $from))
+            ->when($to, fn ($q) => $q->whereDate('created_at', '<=', $to))
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('description', 'like', "%{$search}%")
+                        ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"));
+                });
+            })
+            ->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
 
         return Inertia::render('Admin/Finance/Overview', [
             'metrics' => [
@@ -112,7 +129,14 @@ class AdminFinanceController extends Controller
                 'retailer_sales' => max(0.0, round($retailerSalesPaise / 100, 2)),
                 'pending_order_value' => round($pendingOrderValuePaise / 100, 2),
             ],
-            'recentTransactions' => $recentTransactions,
+            'transactions' => $transactions,
+            'types' => AccountTransactionType::cases(),
+            'filters' => [
+                'type' => $type,
+                'search' => $search,
+                'from' => $from,
+                'to' => $to,
+            ],
         ]);
     }
 
@@ -335,37 +359,9 @@ class AdminFinanceController extends Controller
         return back()->with('success', 'Payment reversed and ledger updated.');
     }
 
-    public function transactions(Request $request): Response
+    public function transactions(Request $request): RedirectResponse
     {
-        $type = $request->query('type');
-        $search = trim((string) $request->query('search', ''));
-        $from = $request->query('from');
-        $to = $request->query('to');
-
-        $transactions = AccountTransaction::with(['user:id,name,email,role', 'order:id,order_number', 'payment:id,receipt_number', 'refund:id,refund_number'])
-            ->when($type, fn ($q) => $q->where('type', $type))
-            ->when($from, fn ($q) => $q->whereDate('created_at', '>=', $from))
-            ->when($to, fn ($q) => $q->whereDate('created_at', '<=', $to))
-            ->when($search !== '', function ($q) use ($search) {
-                $q->where(function ($sub) use ($search) {
-                    $sub->where('description', 'like', "%{$search}%")
-                        ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"));
-                });
-            })
-            ->orderByDesc('id')
-            ->paginate(25)
-            ->withQueryString();
-
-        return Inertia::render('Admin/Finance/Transactions', [
-            'transactions' => $transactions,
-            'types' => AccountTransactionType::cases(),
-            'filters' => [
-                'type' => $type,
-                'search' => $search,
-                'from' => $from,
-                'to' => $to,
-            ],
-        ]);
+        return redirect()->route('admin.finance.overview', $request->query());
     }
 
     public function receipts(Request $request): Response

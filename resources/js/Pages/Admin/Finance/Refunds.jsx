@@ -32,15 +32,9 @@ export default function Refunds({ refunds, usersWithAdvance = [] }) {
     const rows = refunds?.data || [];
 
     return (
-        <AdminLayout>
+        <AdminLayout title="Monetary Refunds" subtitle="Return excess advance balances or process payment refunds">
             <Head title="Refunds — Accounts & Finance" />
-            <div className="max-w-7xl mx-auto">
-                <div className="mb-4">
-                    <h1 className="text-xl font-bold text-slate-900">Monetary Refunds</h1>
-                    <p className="text-xs text-slate-500 mt-0.5">Return excess advance balances or process payment refunds (only completed refunds debit the ledger)</p>
-                </div>
-
-                <FinanceNav />
+            <FinanceNav />
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                     <div className="bg-white border border-slate-200 rounded-xl p-4 h-fit">
@@ -205,7 +199,6 @@ export default function Refunds({ refunds, usersWithAdvance = [] }) {
                         </div>
                     </div>
                 </div>
-            </div>
         </AdminLayout>
     );
 }
