@@ -6,14 +6,8 @@ import { balanceMeta, formatInr } from '../../../utils/currency';
 
 export default function Overview({ metrics = {}, recentTransactions = [] }) {
     const cards = [
-        { label: 'Confirmed Sales', value: formatInr(metrics.confirmed_sales), tone: 'text-slate-900' },
-        { label: 'Payment Collections', value: formatInr(metrics.payment_collections), tone: 'text-emerald-700' },
-        { label: "Today's Collections", value: formatInr(metrics.today_collections), tone: 'text-purple-700' },
-        { label: 'Net Collections', value: formatInr(metrics.net_collections), tone: 'text-emerald-700' },
-        { label: 'Outstanding Dues', value: formatInr(metrics.outstanding_dues), tone: 'text-rose-600' },
-        { label: 'Advance Balances', value: formatInr(metrics.advance_balances), tone: 'text-emerald-600' },
-        { label: 'Completed Refunds', value: formatInr(metrics.completed_refunds), tone: 'text-amber-700' },
-        { label: 'Pending Order Value', value: formatInr(metrics.pending_order_value), tone: 'text-slate-600' },
+        { label: 'Outstanding Dues', value: formatInr(metrics.outstanding_dues), tone: 'text-rose-600', href: '/admin/finance/dues' },
+        { label: 'Advance Balances', value: formatInr(metrics.advance_balances), tone: 'text-emerald-600', href: '/admin/finance/advances' },
     ];
 
     return (
@@ -21,24 +15,17 @@ export default function Overview({ metrics = {}, recentTransactions = [] }) {
             <Head title="Accounts & Finance - Admin" />
             <FinanceNav />
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                 {cards.map((c) => (
-                    <div key={c.label} className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+                    <Link
+                        key={c.label}
+                        href={c.href}
+                        className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:border-purple-300 transition block"
+                    >
                         <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{c.label}</p>
-                        <p className={`text-xl font-black mt-1.5 tabular-nums ${c.tone}`}>{c.value}</p>
-                    </div>
+                        <p className={`text-2xl font-black mt-1.5 tabular-nums ${c.tone}`}>{c.value}</p>
+                    </Link>
                 ))}
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
-                    <p className="text-xs font-bold text-slate-500">B2C Customer Confirmed Sales</p>
-                    <p className="text-2xl font-black text-slate-900 mt-1 tabular-nums">{formatInr(metrics.customer_sales)}</p>
-                </div>
-                <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
-                    <p className="text-xs font-bold text-slate-500">B2B Retailer Confirmed Sales</p>
-                    <p className="text-2xl font-black text-purple-700 mt-1 tabular-nums">{formatInr(metrics.retailer_sales)}</p>
-                </div>
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">

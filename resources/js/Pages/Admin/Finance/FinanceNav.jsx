@@ -7,11 +7,8 @@ export default function FinanceNav() {
 
     const tabs = [
         { label: 'Overview', href: '/admin/finance' },
-        { label: 'User Accounts', href: '/admin/finance/accounts' },
+        { label: 'Accounts', href: '/admin/finance/accounts' },
         { label: 'Receive Payment', href: '/admin/finance/receive-payment' },
-        { label: 'Transactions', href: '/admin/finance/transactions' },
-        { label: 'Outstanding Dues', href: '/admin/finance/dues' },
-        { label: 'Advance Balances', href: '/admin/finance/advances' },
         { label: 'Receipts', href: '/admin/finance/receipts' },
         { label: 'Refunds', href: '/admin/finance/refunds' },
     ];

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import SearchBar from '../../../Components/SearchBar';
 import FinanceNav from './FinanceNav';
 import { balanceMeta, formatInr } from '../../../utils/currency';
 
@@ -9,9 +10,16 @@ export default function Accounts({ accounts = [], filters = {} }) {
     const [role, setRole] = useState(filters.role || 'ALL');
     const [balance, setBalance] = useState(filters.balance || 'all');
 
-    const applyFilters = (e) => {
-        e.preventDefault();
-        router.get('/admin/finance/accounts', { search, role, balance }, { preserveState: true });
+    const applyFilters = (nextSearch = search, nextRole = role, nextBalance = balance) => {
+        router.get(
+            '/admin/finance/accounts',
+            {
+                search: nextSearch || undefined,
+                role: nextRole,
+                balance: nextBalance,
+            },
+            { preserveState: true, replace: true }
+        );
     };
 
     return (
@@ -19,29 +27,44 @@ export default function Accounts({ accounts = [], filters = {} }) {
             <Head title="User Accounts - Finance" />
             <FinanceNav />
 
-            <form onSubmit={applyFilters} className="bg-white rounded-2xl border border-slate-200/80 p-4 mb-5 flex flex-wrap gap-3 items-center shadow-xs">
-                <input
-                    type="text"
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 mb-5 flex flex-wrap gap-3 items-center shadow-xs">
+                <SearchBar
                     value={search}
-                    onChange={(e) => setSearch(e.target.value)}
+                    onChange={setSearch}
+                    onSearch={(val) => applyFilters(val, role, balance)}
+                    onClear={() => applyFilters('', role, balance)}
                     placeholder="Search name, phone, email, or shop..."
-                    className="flex-1 min-w-[200px] rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                    className="flex-1 min-w-[220px]"
+                    size="md"
                 />
-                <select value={role} onChange={(e) => setRole(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2 text-xs">
+                <select
+                    value={role}
+                    onChange={(e) => {
+                        const nextRole = e.target.value;
+                        setRole(nextRole);
+                        applyFilters(search, nextRole, balance);
+                    }}
+                    className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                >
                     <option value="ALL">All Roles</option>
                     <option value="USER">Customers</option>
                     <option value="RETAILER">Retailers</option>
                 </select>
-                <select value={balance} onChange={(e) => setBalance(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2 text-xs">
+                <select
+                    value={balance}
+                    onChange={(e) => {
+                        const nextBalance = e.target.value;
+                        setBalance(nextBalance);
+                        applyFilters(search, role, nextBalance);
+                    }}
+                    className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                >
                     <option value="all">All Balances</option>
                     <option value="due">Outstanding Dues</option>
                     <option value="advance">Advance Balances</option>
                     <option value="settled">Settled (₹0)</option>
                 </select>
-                <button type="submit" className="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold cursor-pointer">
-                    Apply
-                </button>
-            </form>
+            </div>
 
             <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
                 <div className="overflow-x-auto">
