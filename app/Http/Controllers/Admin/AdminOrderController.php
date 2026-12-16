@@ -17,7 +17,10 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
 use App\Notifications\OrderUpdatedNotification;
+use App\Services\AccountLedgerService;
 use App\Services\LifetimeShoppingService;
+use App\Services\OrderFinancialService;
+use App\Services\PaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +31,13 @@ use Inertia\Response;
 
 class AdminOrderController extends Controller
 {
+    public function __construct(
+        private AccountLedgerService $ledger,
+        private OrderFinancialService $orderFinancial,
+        private PaymentService $paymentService,
+        private LifetimeShoppingService $lifetimeShopping,
+    ) {
+    }
     public function index(Request $request): Response
     {
         $status = $request->query('status');
@@ -188,31 +198,22 @@ class AdminOrderController extends Controller
                     'user_id' => $retailer->id,
                     'address_id' => $address?->id,
                     'total_amount' => $totalAmount,
+                    'paid_amount' => 0,
                     'subtotal' => $subtotal,
                     'discount' => $discount,
                     'delivery_fee' => $deliveryFee,
                     'order_number' => 'TMP-' . Str::uuid(),
                     'address' => $addressSnapshot,
                     'status' => $status,
-                    'payment_status' => $paymentStatus,
+                    'payment_status' => PaymentStatus::PENDING,
                     'payment_method' => $paymentMethod,
                     'confirmed_at' => in_array($status, [OrderStatus::CONFIRMED, OrderStatus::PROCESSING, OrderStatus::SHIPPED, OrderStatus::DELIVERED], true) ? now() : null,
+                    'delivered_at' => $status === OrderStatus::DELIVERED ? now() : null,
                     'admin_notes' => !empty($validated['admin_notes']) ? Str::ucfirst(trim($validated['admin_notes'])) : null,
                 ]);
 
                 $orderNumber = 'ORD' . str_pad((string) $order->id, 8, '0', STR_PAD_LEFT);
                 $order->update(['order_number' => $orderNumber]);
-
-                Payment::create([
-                    'order_id' => $order->id,
-                    'user_id' => $retailer->id,
-                    'gateway' => $paymentMethod === PaymentMethod::ONLINE ? 'manual_online' : 'cod',
-                    'method' => $paymentMethod,
-                    'status' => $paymentStatus,
-                    'amount' => $totalAmount,
-                    'currency' => 'INR',
-                    'paid_at' => $isPaid ? now() : null,
-                ]);
 
                 foreach ($lineItems as $item) {
                     $variant = $item['variant'];
@@ -230,7 +231,27 @@ class AdminOrderController extends Controller
                     $variant->decrement('stock', $item['quantity']);
                 }
 
-                return $order;
+                if ($isPaid && $totalAmount > 0) {
+                    $this->paymentService->recordOfflinePayment(
+                        userId: $retailer->id,
+                        amount: $totalAmount,
+                        method: $paymentMethod === PaymentMethod::ONLINE ? PaymentMethod::UPI : PaymentMethod::CASH,
+                        recordedBy: (int) auth()->id(),
+                        notes: "Recorded during admin order #{$orderNumber}",
+                        orderId: $order->id,
+                        idempotencyKey: "admin_order:{$order->id}:initial_payment",
+                    );
+                }
+
+                if ($status !== OrderStatus::PENDING) {
+                    $order = $this->orderFinancial->confirmAndPostOrder($order, auth()->id());
+                }
+
+                if ($status === OrderStatus::DELIVERED) {
+                    $this->lifetimeShopping->syncForUser($retailer, $order);
+                }
+
+                return $order->fresh();
             });
         } catch (\RuntimeException $e) {
             return back()->withErrors(['items' => $e->getMessage()])->withInput();
@@ -258,6 +279,8 @@ class AdminOrderController extends Controller
             'order' => $order,
             'statuses' => OrderStatus::cases(),
             'paymentStatuses' => PaymentStatus::cases(),
+            'accountSummary' => $order->user_id ? $this->ledger->getSummary((int) $order->user_id) : null,
+            'hasPurchasePosting' => $this->ledger->hasOrderPurchasePosting($order->id),
         ]);
     }
 
@@ -304,6 +327,7 @@ class AdminOrderController extends Controller
                 }
             }
 
+            $previousTotal = (float) $order->total_amount;
             $subtotal = (float) $order->items()->sum('total');
             $totalAmount = max(0, $subtotal - (float) $order->discount + (float) $order->delivery_fee);
 
@@ -316,6 +340,8 @@ class AdminOrderController extends Controller
                 'total_amount' => $totalAmount,
                 'admin_notes' => $adminNotes,
             ]);
+
+            $this->orderFinancial->adjustConfirmedOrder($order->fresh(), $previousTotal, $totalAmount, auth()->id());
         });
 
         $order->user?->notifySafely(new OrderUpdatedNotification($order->fresh(), 'edited'));
@@ -331,6 +357,13 @@ class AdminOrderController extends Controller
 
         $newStatus = OrderStatus::from($request->input('status'));
         $previousStatus = $order->status;
+
+        try {
+            $this->orderFinancial->validateTransition($order, $previousStatus, $newStatus);
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
         $data = ['status' => $newStatus];
 
         match ($newStatus) {
@@ -342,47 +375,12 @@ class AdminOrderController extends Controller
         };
 
         DB::transaction(function () use ($order, $data, $previousStatus, $newStatus) {
-            if ($previousStatus !== OrderStatus::CANCELLED && $newStatus === OrderStatus::CANCELLED) {
-                foreach ($order->items()->with('variant')->get() as $item) {
-                    $item->variant?->increment('stock', $item->quantity);
-                }
+            if ($newStatus === OrderStatus::CANCELLED) {
+                $this->orderFinancial->cancelOrder($order, $previousStatus, auth()->id());
+                return;
+            }
 
-                if ($order->points_used > 0 && $order->user) {
-                    $order->user->increment('loyalty_points', $order->points_used);
-                    LoyaltyTransaction::create([
-                        'user_id' => $order->user_id,
-                        'type' => 'ORDER_REFUND',
-                        'points' => $order->points_used,
-                        'amount' => $order->discount,
-                        'description' => "Refunded from cancelled Order #{$order->order_number}",
-                        'order_id' => $order->id,
-                    ]);
-                }
-
-                LoyaltyTransaction::where('order_id', $order->id)
-                    ->where('type', 'ORDER_EARN_PENDING')
-                    ->delete();
-
-                $earnedPoints = (int) LoyaltyTransaction::where('order_id', $order->id)
-                    ->where('type', 'ORDER_EARN')
-                    ->sum('points');
-
-                if ($earnedPoints > 0 && $order->user) {
-                    $order->user->refresh();
-                    $deductPoints = min($earnedPoints, max(0, (int) $order->user->loyalty_points));
-                    if ($deductPoints > 0) {
-                        $order->user->decrement('loyalty_points', $deductPoints);
-                    }
-                    LoyaltyTransaction::create([
-                        'user_id' => $order->user_id,
-                        'type' => 'ORDER_EARN_REVERSAL',
-                        'points' => -$deductPoints,
-                        'amount' => $order->total_amount,
-                        'description' => "Reversed earned points from cancelled Order #{$order->order_number}",
-                        'order_id' => $order->id,
-                    ]);
-                }
-            } elseif ($previousStatus !== OrderStatus::DELIVERED && $newStatus === OrderStatus::DELIVERED) {
+            if ($previousStatus !== OrderStatus::DELIVERED && $newStatus === OrderStatus::DELIVERED) {
                 $pendingEarned = LoyaltyTransaction::where('order_id', $order->id)
                     ->where('type', 'ORDER_EARN_PENDING')
                     ->get();
@@ -397,18 +395,16 @@ class AdminOrderController extends Controller
                         ]);
                     }
                 }
-            } elseif ($previousStatus === OrderStatus::CANCELLED && $newStatus !== OrderStatus::CANCELLED) {
-                foreach ($order->items()->with('variant')->get() as $item) {
-                    if ($item->variant) {
-                        $item->variant->decrement('stock', min($item->quantity, $item->variant->stock));
-                    }
-                }
             }
 
             $order->update($data);
 
-            if ($order->user && ($newStatus === OrderStatus::DELIVERED || $previousStatus === OrderStatus::DELIVERED || $newStatus === OrderStatus::CANCELLED)) {
-                app(LifetimeShoppingService::class)->syncForUser($order->user, $order);
+            if (in_array($newStatus, [OrderStatus::CONFIRMED, OrderStatus::PROCESSING, OrderStatus::SHIPPED, OrderStatus::DELIVERED], true)) {
+                $order = $this->orderFinancial->confirmAndPostOrder($order, auth()->id());
+            }
+
+            if ($order->user && ($newStatus === OrderStatus::DELIVERED || $previousStatus === OrderStatus::DELIVERED)) {
+                $this->lifetimeShopping->syncForUser($order->user, $order);
             }
         });
 

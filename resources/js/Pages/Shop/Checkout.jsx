@@ -4,11 +4,12 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import ShopLayout from '../../Layouts/ShopLayout';
 import AddressFormFields from '../../Components/Portal/AddressFormFields';
+import AccountBalanceBanner from '../../Components/Finance/AccountBalanceBanner';
 import { useCart } from '../../Context/CartContext';
 import { openRazorpayCheckout, startMembershipCheckout } from '../../utils/razorpay';
 import { ShieldAlert, Clock, AlertCircle, CreditCard, Banknote, Coins, Crown, Ticket, X } from 'lucide-react';
 
-export default function Checkout({ addresses = [], deliveryCharge = 15, appliedOffer = null }) {
+export default function Checkout({ addresses = [], deliveryCharge = 15, appliedOffer = null, accountSummary = null }) {
     const { auth, loyaltyConfig = {} } = usePage().props;
     const isRetailer = Boolean(auth?.user?.is_retailer);
     const isKycApproved = Boolean(auth?.user?.is_kyc_approved);
@@ -612,6 +613,12 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                     <span>₹{grandTotal.toLocaleString()}</span>
                                 </div>
                             </div>
+
+                            {accountSummary && (
+                                <div className="mt-4">
+                                    <AccountBalanceBanner accountSummary={accountSummary} orderAmount={grandTotal} />
+                                </div>
+                            )}
 
                             {needsMembership ? (
                                 <button

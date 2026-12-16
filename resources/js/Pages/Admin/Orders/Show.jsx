@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import AccountBalanceBanner from '../../../Components/Finance/AccountBalanceBanner';
 import { ArrowLeft, Check, FilePlus2, Pencil, Receipt, RefreshCw, Trash2, X, XCircle } from 'lucide-react';
 
-export default function Show({ order, statuses = [], paymentStatuses = [] }) {
+export default function Show({ order, statuses = [], paymentStatuses = [], accountSummary = null, hasPurchasePosting = false }) {
     const currentStatus = order.status?.value || order.status;
     const [selectedStatus, setSelectedStatus] = useState(currentStatus);
     const [selectedPaymentStatus, setSelectedPaymentStatus] = useState(order.payment_status?.value || order.payment_status);
@@ -267,6 +268,29 @@ export default function Show({ order, statuses = [], paymentStatuses = [] }) {
 
                 {/* Right: Controls & Customer */}
                 <div className="lg:col-span-4 space-y-4">
+                    {accountSummary && (
+                        <div className="bg-white rounded-xl border border-slate-100 p-4 shadow-xs space-y-2">
+                            <AccountBalanceBanner
+                                accountSummary={accountSummary}
+                                orderAmount={order.total_amount}
+                                alreadyPosted={hasPurchasePosting}
+                                note={
+                                    hasPurchasePosting
+                                        ? 'Purchase debit has already been posted to the user ledger.'
+                                        : 'Confirming this order will post the purchase debit to the user ledger.'
+                                }
+                            />
+                            {order.user_id && (
+                                <Link
+                                    href={`/admin/finance/accounts/${order.user_id}`}
+                                    className="block text-center text-[11px] font-semibold text-purple-600 hover:underline pt-1"
+                                >
+                                    View Full User Khata →
+                                </Link>
+                            )}
+                        </div>
+                    )}
+
                     {/* Quick Pending Actions */}
                     {currentStatus === 'PENDING' && (
                         <div className="bg-white rounded-xl border border-purple-100 p-4 shadow-xs space-y-2.5">

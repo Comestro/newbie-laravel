@@ -4,6 +4,7 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import RetailerLayout from '../../Layouts/RetailerLayout';
 import PosProductPicker from '../../Components/Orders/PosProductPicker';
+import AccountBalanceBanner from '../../Components/Finance/AccountBalanceBanner';
 import { openRazorpayCheckout, startMembershipCheckout } from '../../utils/razorpay';
 import { clearDraft, loadDraft, saveDraft } from '../../utils/draftStorage';
 import {
@@ -32,6 +33,7 @@ export default function QuickOrder({
     deliveryConfig = {},
     canPlaceOrder = false,
     needsMembership = false,
+    accountSummary = null,
 }) {
     const DRAFT_KEY = 'newbie_retailer_quick_order_draft';
     const { auth, loyaltyConfig = {} } = usePage().props;
@@ -628,6 +630,10 @@ export default function QuickOrder({
                                 </span>
                             </div>
                         </div>
+
+                        {accountSummary && (
+                            <AccountBalanceBanner accountSummary={accountSummary} orderAmount={grandTotal} />
+                        )}
                     </div>
                     </div>
 

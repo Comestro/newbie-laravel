@@ -19,6 +19,7 @@ import {
     ShoppingCart,
     User,
     Users,
+    Wallet,
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -92,6 +93,7 @@ export default function Navbar() {
 
         if (user.is_retailer) {
             return [
+                { label: 'My Khata', href: '/my-khata', icon: Wallet },
                 { label: 'Membership & Points', href: '/loyalty', icon: Coins, badge: `${user.loyalty_points ?? 0} pts` },
                 { label: 'Wholesale Orders', href: '/retailer/orders', icon: Package },
                 { label: 'Delivery Addresses', href: '/retailer/addresses', icon: MapPin },
@@ -102,6 +104,7 @@ export default function Navbar() {
         }
 
         return [
+            { label: 'My Khata', href: '/my-khata', icon: Wallet },
             { label: 'Membership & Points', href: '/loyalty', icon: Coins, badge: `${user.loyalty_points ?? 0} pts` },
             { label: 'My Orders', href: '/my-orders', icon: ShoppingBag },
             { label: 'Wishlist', href: '/wishlist', icon: Heart },

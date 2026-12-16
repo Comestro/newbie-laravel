@@ -7,18 +7,21 @@ use App\Models\LoyaltyTransaction;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\LifetimeShoppingService;
+use App\Services\RazorpayService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class LoyaltyController extends Controller
 {
+    public function __construct(private RazorpayService $razorpay)
+    {
+    }
     public function index(LifetimeShoppingService $shoppingService): Response
     {
         $user = Auth::user();
@@ -110,6 +113,11 @@ class LoyaltyController extends Controller
 
         DB::transaction(function () use ($amount, $points, $validated) {
             $user = User::where('id', Auth::id())->lockForUpdate()->firstOrFail();
+
+            if (LoyaltyTransaction::where('gateway_payment_id', $validated['razorpay_payment_id'])->exists()) {
+                return;
+            }
+
             $user->increment('loyalty_points', $points);
 
             LoyaltyTransaction::create([
@@ -164,35 +172,16 @@ class LoyaltyController extends Controller
 
     private function createRazorpayOrderResponse(float $amountInRupees, string $receipt): JsonResponse
     {
-        $amountInPaise = (int) round($amountInRupees * 100);
-        $key = config('services.razorpay.key');
-        $secret = config('services.razorpay.secret');
-
-        $response = Http::withBasicAuth($key, $secret)
-            ->post('https://api.razorpay.com/v1/orders', [
-                'amount' => $amountInPaise,
-                'currency' => 'INR',
-                'receipt' => $receipt,
-            ]);
-
-        if ($response->failed()) {
-            return response()->json([
-                'message' => $response->json('error.description') ?? 'Unable to initiate Razorpay payment.',
-            ], 502);
+        try {
+            return response()->json($this->razorpay->createOrder($amountInRupees, $receipt));
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 502);
         }
-
-        return response()->json([
-            'order_id' => $response->json('id'),
-            'amount' => $response->json('amount'),
-            'currency' => $response->json('currency', 'INR'),
-            'key' => $key,
-        ]);
     }
 
     private function verifySignature(string $orderId, string $paymentId, string $signature): bool
     {
-        $expected = hash_hmac('sha256', $orderId . '|' . $paymentId, config('services.razorpay.secret'));
-        return hash_equals($expected, $signature);
+        return $this->razorpay->verifySignature($orderId, $paymentId, $signature);
     }
 }
 

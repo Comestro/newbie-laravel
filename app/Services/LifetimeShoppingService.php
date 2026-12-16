@@ -29,11 +29,7 @@ class LifetimeShoppingService
             return false;
         }
 
-        if (in_array($order->payment_status, [PaymentStatus::FAILED, PaymentStatus::REFUNDED], true)) {
-            return false;
-        }
-
-        if ($order->payment_method === PaymentMethod::ONLINE && $order->payment_status !== PaymentStatus::PAID) {
+        if ($order->payment_status !== PaymentStatus::PAID) {
             return false;
         }
 
@@ -63,7 +59,7 @@ class LifetimeShoppingService
         $orders = Order::query()
             ->where('user_id', $user->id)
             ->where('status', OrderStatus::DELIVERED->value)
-            ->whereNotIn('payment_status', [PaymentStatus::FAILED->value, PaymentStatus::REFUNDED->value])
+            ->where('payment_status', PaymentStatus::PAID->value)
             ->get([
                 'id',
                 'user_id',

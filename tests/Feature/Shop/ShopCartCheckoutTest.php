@@ -412,7 +412,8 @@ class ShopCartCheckoutTest extends TestCase
         $this->assertDatabaseHas('orders', [
             'user_id' => $user->id,
             'payment_method' => 'ONLINE',
-            'payment_status' => 'PAID',
+            'status' => 'PENDING',
+            'payment_status' => 'PENDING',
         ]);
 
         $order = Order::where('user_id', $user->id)->latest('id')->first();

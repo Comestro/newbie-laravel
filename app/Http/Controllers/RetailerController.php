@@ -18,18 +18,24 @@ use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\NewOrderReceivedNotification;
+use App\Services\PaymentService;
+use App\Services\RazorpayService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class RetailerController extends Controller
 {
+    public function __construct(
+        private RazorpayService $razorpay,
+        private PaymentService $paymentService,
+    ) {
+    }
     public function dashboard(): Response
     {
         /** @var User $user */
@@ -110,6 +116,7 @@ class RetailerController extends Controller
                 'status' => $user->retailerProfile?->status ?? 'PENDING',
             ],
             'deliveryConfig' => Setting::getDeliveryConfig(),
+            'accountSummary' => app(\App\Services\AccountLedgerService::class)->getSummary($user->id),
             'canPlaceOrder' => $user->canPlaceOrder(),
             'needsMembership' => $user->needsMembershipToOrder(),
         ]);
@@ -227,29 +234,15 @@ class RetailerController extends Controller
             return response()->json(['free' => true, 'payable' => 0]);
         }
 
-        $amountInPaise = (int) round($summary['payable_total'] * 100);
-        $key = config('services.razorpay.key');
-        $secret = config('services.razorpay.secret');
-
-        $response = Http::withBasicAuth($key, $secret)
-            ->post('https://api.razorpay.com/v1/orders', [
-                'amount' => $amountInPaise,
-                'currency' => 'INR',
-                'receipt' => 'qord_' . Str::random(12),
-            ]);
-
-        if ($response->failed()) {
-            return response()->json([
-                'message' => $response->json('error.description') ?? 'Unable to initiate Razorpay payment.',
-            ], 502);
+        try {
+            return response()->json($this->razorpay->createOrder(
+                (float) $summary['payable_total'],
+                'qord_' . Str::random(12),
+                ['purpose' => 'quick_order', 'user_id' => $user->id]
+            ));
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 502);
         }
-
-        return response()->json([
-            'order_id' => $response->json('id'),
-            'amount' => $response->json('amount'),
-            'currency' => $response->json('currency', 'INR'),
-            'key' => $key,
-        ]);
     }
 
     public function storeQuickOrder(Request $request): RedirectResponse
@@ -296,17 +289,11 @@ class RetailerController extends Controller
                 $isOnline = $paymentMethod === PaymentMethod::ONLINE->value && $summary['payable_total'] > 0;
 
                 if ($isOnline) {
-                    $expectedSignature = hash_hmac(
-                        'sha256',
-                        $request->input('razorpay_order_id') . '|' . $request->input('razorpay_payment_id'),
-                        config('services.razorpay.secret')
-                    );
-
-                    if (
-                        !$request->filled('razorpay_order_id') ||
-                        !$request->filled('razorpay_payment_id') ||
-                        !hash_equals($expectedSignature, (string) $request->input('razorpay_signature'))
-                    ) {
+                    if (!$this->razorpay->verifySignature(
+                        (string) $request->input('razorpay_order_id'),
+                        (string) $request->input('razorpay_payment_id'),
+                        (string) $request->input('razorpay_signature')
+                    )) {
                         throw new \RuntimeException('Payment verification failed. Please try again.');
                     }
                 }
@@ -335,6 +322,7 @@ class RetailerController extends Controller
                     'user_id' => $user->id,
                     'address_id' => $address?->id,
                     'total_amount' => $summary['payable_total'],
+                    'paid_amount' => 0,
                     'subtotal' => $summary['subtotal'],
                     'discount' => $summary['total_discount'],
                     'coupon_code' => $summary['coupon']?->code,
@@ -347,7 +335,7 @@ class RetailerController extends Controller
                     'order_number' => 'TMP-' . Str::uuid(),
                     'address' => $addressSnapshot,
                     'status' => OrderStatus::PENDING,
-                    'payment_status' => $isPaid ? PaymentStatus::PAID : PaymentStatus::PENDING,
+                    'payment_status' => PaymentStatus::PENDING,
                     'payment_method' => $isOnline ? PaymentMethod::ONLINE : PaymentMethod::COD,
                     'notes' => !empty($validated['notes']) ? trim($validated['notes']) : null,
                 ]);
@@ -355,19 +343,17 @@ class RetailerController extends Controller
                 $orderNumber = 'ORD' . str_pad((string) $order->id, 8, '0', STR_PAD_LEFT);
                 $order->update(['order_number' => $orderNumber]);
 
-                Payment::create([
-                    'order_id' => $order->id,
-                    'user_id' => $user->id,
-                    'gateway' => $isOnline ? 'razorpay' : 'cod',
-                    'method' => $isOnline ? PaymentMethod::ONLINE : PaymentMethod::COD,
-                    'status' => $isPaid ? PaymentStatus::PAID : PaymentStatus::PENDING,
-                    'amount' => $summary['payable_total'],
-                    'currency' => 'INR',
-                    'gateway_order_id' => $isOnline ? $request->input('razorpay_order_id') : null,
-                    'gateway_payment_id' => $isOnline ? $request->input('razorpay_payment_id') : null,
-                    'gateway_signature' => $isOnline ? $request->input('razorpay_signature') : null,
-                    'paid_at' => $isPaid ? now() : null,
-                ]);
+                if ($isOnline) {
+                    $this->paymentService->confirmRazorpayPayment(
+                        userId: $lockedUser->id,
+                        amount: (float) $summary['payable_total'],
+                        gatewayOrderId: (string) $request->input('razorpay_order_id'),
+                        gatewayPaymentId: (string) $request->input('razorpay_payment_id'),
+                        gatewaySignature: (string) $request->input('razorpay_signature'),
+                        orderId: $order->id,
+                        notes: "Online payment received for pending Quick Order #{$orderNumber}",
+                    );
+                }
 
                 if ($summary['coupon']) {
                     $summary['coupon']->increment('used_count');

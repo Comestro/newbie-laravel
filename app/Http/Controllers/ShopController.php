@@ -227,6 +227,7 @@ class ShopController extends Controller
             'addresses' => $addresses,
             'deliveryCharge' => \App\Models\Setting::calculateDeliveryFee((float) $itemsTotal),
             'deliveryConfig' => \App\Models\Setting::getDeliveryConfig(),
+            'accountSummary' => app(\App\Services\AccountLedgerService::class)->getSummary((int) auth()->id()),
             'appliedOffer' => $bestOffer ? [
                 'id' => $bestOffer['offer']->id,
                 'title' => $bestOffer['offer']->title,

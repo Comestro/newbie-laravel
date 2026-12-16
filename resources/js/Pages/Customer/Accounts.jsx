@@ -1,13 +1,14 @@
 import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import CustomerLayout from '../../Layouts/CustomerLayout';
-import { ShoppingBag, Heart, MapPin, ShieldCheck, User } from 'lucide-react';
+import { ShoppingBag, Heart, MapPin, ShieldCheck, User, Wallet } from 'lucide-react';
 
 export default function Accounts({ auth }) {
     const user = auth?.user || {};
 
     const items = [
         { label: 'My Orders', href: '/my-orders', icon: ShoppingBag, desc: 'Track, view, and re-order previous items' },
+        { label: 'My Khata', href: '/my-khata', icon: Wallet, desc: 'View ledger balance, advance, dues & make payments' },
         { label: 'My Wishlist', href: '/wishlist', icon: Heart, desc: 'Saved favorite items for later' },
         { label: 'Saved Addresses', href: '/my-addresses', icon: MapPin, desc: 'Manage your delivery and home locations' },
         { label: 'Profile Settings', href: '/profile', icon: User, desc: 'Update contact info, name, and password' },

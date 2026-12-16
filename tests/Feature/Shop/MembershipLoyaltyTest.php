@@ -230,7 +230,10 @@ class MembershipLoyaltyTest extends TestCase
                 ->where('pendingPoints', 2)
             );
 
-        // When delivered, 2 points are credited to wallet
+        // When confirmed and delivered, 2 points are credited to wallet
+        $this->actingAs($this->admin)->post(route('admin.orders.status', $order1), [
+            'status' => OrderStatus::CONFIRMED->value,
+        ]);
         $this->actingAs($this->admin)->post(route('admin.orders.status', $order1), [
             'status' => OrderStatus::DELIVERED->value,
         ]);

@@ -27,6 +27,7 @@ class User extends Authenticatable
         'categories' => ['label' => 'Categories', 'description' => 'Manage product categories & hierarchy', 'route' => '/admin/categories'],
         'products' => ['label' => 'Products', 'description' => 'Manage products, variants, prices & stock', 'route' => '/admin/products'],
         'orders' => ['label' => 'Orders', 'description' => 'View, edit, update status & generate invoices', 'route' => '/admin/orders'],
+        'accounts' => ['label' => 'Accounts & Finance', 'description' => 'Manage customer/retailer ledgers, payments, receipts & refunds', 'route' => '/admin/finance'],
         'customers' => ['label' => 'Customers', 'description' => 'View customer profiles & toggle account status', 'route' => '/admin/customers'],
         'retailers' => ['label' => 'Retailers & KYC', 'description' => 'Add retailers & approve or reject KYC applications', 'route' => '/admin/review-retailer'],
         'coupons' => ['label' => 'Coupons', 'description' => 'Create & manage discount promo codes', 'route' => '/admin/coupons'],
@@ -260,6 +261,21 @@ class User extends Authenticatable
     public function loyaltyMilestoneAchievements(): HasMany
     {
         return $this->hasMany(UserLoyaltyMilestone::class);
+    }
+
+    public function accountTransactions(): HasMany
+    {
+        return $this->hasMany(AccountTransaction::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(Refund::class);
     }
 
     public function hasActiveMembership(): bool

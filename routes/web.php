@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\AccountLedgerController;
 use App\Http\Controllers\Admin\AdminBannerController;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminCouponController;
 use App\Http\Controllers\Admin\AdminCustomerController;
 use App\Http\Controllers\Admin\AdminCustomerLoyaltyController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminFinanceController;
 use App\Http\Controllers\Admin\AdminOfferController;
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminProductController;
@@ -20,6 +22,7 @@ use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\LoyaltyController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\RazorpayWebhookController;
 use App\Http\Controllers\RetailerController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WishlistController;
@@ -35,6 +38,7 @@ Route::get('/coming-soon', [ShopController::class, 'comingSoon'])->name('coming-
 
 Route::get('/privacy-policy', [ShopController::class, 'privacyPolicy'])->name('privacy-policy');
 Route::get('/sitemap.xml', [ShopController::class, 'sitemap'])->name('sitemap');
+Route::post('/webhooks/razorpay', [RazorpayWebhookController::class, 'handle'])->name('webhooks.razorpay');
 Route::get('/{slug}', [ShopController::class, 'dairyLanding'])
     ->whereIn('slug', [
         'dairy-products-in-purnea',
@@ -120,6 +124,12 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/apply-to-retailer', [CustomerPortalController::class, 'submitRetailer'])->name('applytoretailer.submit');
     Route::get('/accounts', [CustomerPortalController::class, 'accounts'])->name('accounts');
 
+    Route::get('/my-khata', [AccountLedgerController::class, 'index'])->name('khata.index');
+    Route::post('/my-khata/razorpay-order', [AccountLedgerController::class, 'createRazorpayOrder'])->name('khata.razorpay-order');
+    Route::post('/my-khata/razorpay-verify', [AccountLedgerController::class, 'verifyRazorpayPayment'])->name('khata.razorpay-verify');
+    Route::get('/my-khata/receipts/{payment}', [AccountLedgerController::class, 'receipt'])->name('khata.receipt');
+    Route::get('/my-khata/statement', [AccountLedgerController::class, 'statement'])->name('khata.statement');
+
     Route::get('/loyalty', [LoyaltyController::class, 'index'])->name('loyalty.index');
     Route::post('/loyalty/membership/razorpay-order', [LoyaltyController::class, 'createMembershipOrder'])->name('loyalty.membership.order');
     Route::post('/loyalty/membership/verify', [LoyaltyController::class, 'verifyMembership'])->name('loyalty.membership.verify');
@@ -199,6 +209,26 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
             Route::put('/customer-loyalty/milestones/{milestone}', [AdminCustomerLoyaltyController::class, 'updateMilestone'])->name('customer-loyalty.milestones.update');
             Route::post('/customer-loyalty/milestones/{milestone}/toggle', [AdminCustomerLoyaltyController::class, 'toggleMilestone'])->name('customer-loyalty.milestones.toggle');
             Route::delete('/customer-loyalty/milestones/{milestone}', [AdminCustomerLoyaltyController::class, 'destroyMilestone'])->name('customer-loyalty.milestones.destroy');
+        });
+
+        Route::middleware(EnsureUserIsAdmin::class . ':accounts')->group(function () {
+            Route::get('/finance', [AdminFinanceController::class, 'overview'])->name('finance.overview');
+            Route::get('/finance/accounts', [AdminFinanceController::class, 'accounts'])->name('finance.accounts');
+            Route::get('/finance/dues', fn (\Illuminate\Http\Request $r) => app(AdminFinanceController::class)->accounts($r, 'due'))->name('finance.dues');
+            Route::get('/finance/advances', fn (\Illuminate\Http\Request $r) => app(AdminFinanceController::class)->accounts($r, 'advance'))->name('finance.advances');
+            Route::get('/finance/accounts/{user}', [AdminFinanceController::class, 'showAccount'])->name('finance.accounts.show');
+            Route::get('/finance/accounts/{user}/statement', [AdminFinanceController::class, 'statement'])->name('finance.accounts.statement');
+            Route::post('/finance/accounts/{user}/adjust', [AdminFinanceController::class, 'adjustAccount'])->name('finance.accounts.adjust');
+            Route::get('/finance/receive-payment', [AdminFinanceController::class, 'recordPaymentForm'])->name('finance.payments.create');
+            Route::post('/finance/payments', [AdminFinanceController::class, 'storePayment'])->name('finance.payments.store');
+            Route::post('/finance/payments/{payment}/confirm', [AdminFinanceController::class, 'confirmPayment'])->name('finance.payments.confirm');
+            Route::post('/finance/payments/{payment}/reverse', [AdminFinanceController::class, 'reversePayment'])->name('finance.payments.reverse');
+            Route::get('/finance/transactions', [AdminFinanceController::class, 'transactions'])->name('finance.transactions');
+            Route::get('/finance/receipts', [AdminFinanceController::class, 'receipts'])->name('finance.receipts');
+            Route::get('/finance/receipts/{payment}', [AdminFinanceController::class, 'showReceipt'])->name('finance.receipts.show');
+            Route::get('/finance/refunds', [AdminFinanceController::class, 'refunds'])->name('finance.refunds');
+            Route::post('/finance/refunds', [AdminFinanceController::class, 'storeRefund'])->name('finance.refunds.store');
+            Route::post('/finance/refunds/{refund}/complete', [AdminFinanceController::class, 'completeRefund'])->name('finance.refunds.complete');
         });
 
         Route::middleware(EnsureUserIsAdmin::class . ':coupons')->group(function () {

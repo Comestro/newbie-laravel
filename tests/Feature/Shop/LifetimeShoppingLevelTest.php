@@ -48,7 +48,7 @@ class LifetimeShoppingLevelTest extends TestCase
         static $seq = 1;
         $seq++;
 
-        return Order::create(array_merge([
+        $order = Order::create(array_merge([
             'user_id' => $user->id,
             'order_number' => 'ORDTEST' . str_pad((string) $seq, 5, '0', STR_PAD_LEFT),
             'subtotal' => 1000,
@@ -63,6 +63,22 @@ class LifetimeShoppingLevelTest extends TestCase
             'payment_status' => PaymentStatus::PENDING,
             'payment_method' => PaymentMethod::COD,
         ], $overrides));
+
+        if ($order->payment_status === PaymentStatus::PAID && (float) $order->total_amount > 0) {
+            \App\Models\Payment::create([
+                'order_id' => $order->id,
+                'user_id' => $user->id,
+                'payment_scope' => \App\Enums\PaymentScope::ORDER,
+                'gateway' => $order->payment_method === PaymentMethod::ONLINE ? 'razorpay' : 'offline',
+                'method' => $order->payment_method,
+                'status' => PaymentStatus::PAID,
+                'amount' => $order->total_amount,
+                'currency' => 'INR',
+                'paid_at' => now(),
+            ]);
+        }
+
+        return $order;
     }
 
     public function test_lifetime_shopping_counts_only_eligible_delivered_customer_orders_and_excludes_shipping_and_retailer_orders(): void
@@ -138,7 +154,10 @@ class LifetimeShoppingLevelTest extends TestCase
             'payment_method' => PaymentMethod::ONLINE,
         ]);
 
-        // Trigger delivery via AdminOrderController
+        // Trigger confirmation then delivery via AdminOrderController
+        $this->actingAs($this->admin)
+            ->post(route('admin.orders.status', $order), ['status' => OrderStatus::CONFIRMED->value])
+            ->assertRedirect();
         $this->actingAs($this->admin)
             ->post(route('admin.orders.status', $order), ['status' => OrderStatus::DELIVERED->value])
             ->assertRedirect();
@@ -174,6 +193,8 @@ class LifetimeShoppingLevelTest extends TestCase
             'payment_method' => PaymentMethod::ONLINE,
         ]);
 
+        $this->actingAs($this->admin)
+            ->post(route('admin.orders.status', $order), ['status' => OrderStatus::CONFIRMED->value]);
         $this->actingAs($this->admin)
             ->post(route('admin.orders.status', $order), ['status' => OrderStatus::DELIVERED->value]);
 
@@ -423,10 +444,12 @@ class LifetimeShoppingLevelTest extends TestCase
             'payment_method' => PaymentMethod::ONLINE,
         ]);
 
+        $this->actingAs($this->admin)->post(route('admin.orders.status', $o1), ['status' => OrderStatus::CONFIRMED->value]);
         $this->actingAs($this->admin)->post(route('admin.orders.status', $o1), ['status' => OrderStatus::DELIVERED->value]);
         $this->assertSame($silver->id, $customer->fresh()->current_loyalty_level_id);
         $this->assertSame(0, $customer->fresh()->loyalty_points); // individual reward_enabled=false
 
+        $this->actingAs($this->admin)->post(route('admin.orders.status', $o2), ['status' => OrderStatus::CONFIRMED->value]);
         $this->actingAs($this->admin)->post(route('admin.orders.status', $o2), ['status' => OrderStatus::DELIVERED->value]);
         $this->assertSame($gold->id, $customer->fresh()->current_loyalty_level_id);
         $this->assertSame(500, $customer->fresh()->loyalty_points); // Gold reward credited
