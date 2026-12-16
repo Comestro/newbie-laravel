@@ -29,7 +29,10 @@ use Illuminate\Support\Facades\Route;
 
 // Public Shop Routes
 Route::get('/', [ShopController::class, 'index'])->name('home');
+
+Route::get('/public', [ShopController::class, 'index'])->name('home.preview');
 Route::get('/coming-soon', [ShopController::class, 'comingSoon'])->name('coming-soon');
+
 Route::get('/privacy-policy', [ShopController::class, 'privacyPolicy'])->name('privacy-policy');
 Route::get('/sitemap.xml', [ShopController::class, 'sitemap'])->name('sitemap');
 Route::get('/{slug}', [ShopController::class, 'dairyLanding'])
