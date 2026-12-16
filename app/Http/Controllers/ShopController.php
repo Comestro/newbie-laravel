@@ -21,8 +21,11 @@ class ShopController extends Controller
     public function __construct(private LocalSeoService $seo)
     {
     }
-    public function index(Request $request): Response|\Illuminate\Http\JsonResponse
+    public function index(Request $request): Response|\Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
     {
+        if (now('Asia/Kolkata')->lt('2026-12-18 13:40:00')) {
+            return redirect()->route('coming-soon');
+        }
         $selectedCategory = $request->query('category');
         $search = $request->query('search');
         $sort = $request->query('sort', 'default');
@@ -355,6 +358,21 @@ class ShopController extends Controller
                 'description' => "Read the Privacy Policy of {$storeName} covering data collection, Razorpay payments, account security, and data deletion requests.",
                 'canonical' => $canonical,
                 'robots' => 'index, follow',
+            ],
+        ]);
+    }
+
+    public function comingSoon(): Response
+    {
+        $business = Setting::getBusinessConfig();
+        $storeName = $business['store_name'] ?? 'Newbie Service';
+
+        return Inertia::render('Shop/ComingSoon')->withViewData([
+            'seo' => [
+                'title' => "Launching Soon | {$storeName}",
+                'description' => "{$storeName} is launching soon! Fresh dairy and daily essentials delivered to your doorstep.",
+                'canonical' => route('coming-soon'),
+                'robots' => 'noindex, follow',
             ],
         ]);
     }
