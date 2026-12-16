@@ -325,6 +325,12 @@ class AdminProductTest extends TestCase
 
     public function test_admin_can_create_product_with_image_file(): void
     {
+        config([
+            'services.imagekit.public_key' => null,
+            'services.imagekit.private_key' => null,
+            'services.imagekit.url_endpoint' => null,
+        ]);
+
         Storage::fake('public');
 
         $file = UploadedFile::fake()->image('cow-milk.jpg', 600, 600);

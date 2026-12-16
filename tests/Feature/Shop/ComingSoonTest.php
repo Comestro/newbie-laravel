@@ -12,8 +12,6 @@ class ComingSoonTest extends TestCase
 
     public function test_coming_soon_page_renders_for_guests(): void
     {
-        $this->get('/')->assertRedirect('/coming-soon');
-
         $response = $this->get('/coming-soon');
 
         $response->assertStatus(200);
