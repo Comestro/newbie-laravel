@@ -59,7 +59,14 @@ export default function PayLaterSettingsCard({ userId, payLaterSummary = null })
                     <input
                         type="checkbox"
                         checked={form.data.pay_later_enabled}
-                        onChange={(e) => form.setData('pay_later_enabled', e.target.checked)}
+                        onChange={(e) => {
+                            const checked = e.target.checked;
+                            form.setData((prev) => ({
+                                ...prev,
+                                pay_later_enabled: checked,
+                                credit_limit: checked && Number(prev.credit_limit || 0) <= 0 ? '1000' : prev.credit_limit,
+                            }));
+                        }}
                         className="rounded border-slate-300 text-purple-600"
                     />
                     <span>Enable Pay Later</span>

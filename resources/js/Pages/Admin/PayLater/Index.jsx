@@ -143,16 +143,20 @@ export default function Index({ metrics = {}, accounts = [], filters = {} }) {
                                                 type="button"
                                                 role="switch"
                                                 aria-checked={Boolean(acc.pay_later_enabled)}
-                                                onClick={() =>
+                                                onClick={() => {
+                                                    const nextEnabled = !acc.pay_later_enabled;
+                                                    const nextLimit = nextEnabled && Number(acc.credit_limit) <= 0
+                                                        ? 1000
+                                                        : acc.credit_limit;
                                                     router.post(
                                                         `/admin/pay-later/users/${acc.id}/settings`,
                                                         {
-                                                            pay_later_enabled: !acc.pay_later_enabled,
-                                                            credit_limit: acc.credit_limit,
+                                                            pay_later_enabled: nextEnabled,
+                                                            credit_limit: nextLimit,
                                                         },
                                                         { preserveScroll: true }
-                                                    )
-                                                }
+                                                    );
+                                                }}
                                                 className="inline-flex items-center gap-2 cursor-pointer group"
                                                 title={acc.pay_later_enabled ? 'Turn Pay Later OFF' : 'Turn Pay Later ON'}
                                             >
@@ -176,18 +180,12 @@ export default function Index({ metrics = {}, accounts = [], filters = {} }) {
                                                 </span>
                                             </button>
                                         </td>
-                                        <td className="py-3 px-4 text-right whitespace-nowrap space-x-2">
+                                        <td className="py-3 px-4 text-right whitespace-nowrap">
                                             <Link
                                                 href={`/admin/pay-later/users/${acc.id}`}
                                                 className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"
                                             >
                                                 Manage
-                                            </Link>
-                                            <Link
-                                                href={`/admin/pay-later/receive-payment?user_id=${acc.id}`}
-                                                className="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-semibold"
-                                            >
-                                                Receive Payment
                                             </Link>
                                         </td>
                                     </tr>

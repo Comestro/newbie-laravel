@@ -130,6 +130,19 @@ class PayLaterTest extends TestCase
             ->assertRedirect();
 
         $this->assertFalse($user->fresh()->pay_later_enabled);
+
+        // Enabling Pay Later when credit_limit is 0 defaults limit to 1000
+        $freshUser = User::factory()->create(['role' => UserRole::USER, 'pay_later_enabled' => false, 'credit_limit' => 0]);
+        $this->actingAs($admin)
+            ->post("/admin/pay-later/users/{$freshUser->id}/settings", [
+                'pay_later_enabled' => true,
+                'credit_limit' => 0,
+            ])
+            ->assertRedirect();
+
+        $freshUser->refresh();
+        $this->assertTrue($freshUser->pay_later_enabled);
+        $this->assertEquals(1000.0, (float) $freshUser->credit_limit);
     }
 
     public function test_mandatory_credit_calculation_matrix_and_cod_online_isolation(): void

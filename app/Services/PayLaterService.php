@@ -457,6 +457,9 @@ class PayLaterService
         ];
 
         $newLimit = max(0, round($creditLimit, 2));
+        if (!$oldValues['pay_later_enabled'] && $enabled && $newLimit <= 0) {
+            $newLimit = 1000.0;
+        }
 
         $targetUser->update([
             'pay_later_enabled' => $enabled,

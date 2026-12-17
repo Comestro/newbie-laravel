@@ -137,11 +137,11 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
             return;
         }
 
-        if (paymentMethod === 'COD' || grandTotal <= 0) {
+        if (paymentMethod === 'COD' || paymentMethod === 'PAY_LATER' || grandTotal <= 0) {
             setPlacingOrder(true);
             router.post(route('checkout.place-order'), {
                 address_id: selectedAddressId,
-                payment_method: 'COD',
+                payment_method: paymentMethod === 'PAY_LATER' ? 'PAY_LATER' : 'COD',
                 points_to_use: activePointsUsed,
                 coupon_code: appliedCoupon?.code || null,
             }, {
@@ -653,7 +653,6 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
 
                             {paymentMethod === 'PAY_LATER' && payLaterSummary?.pay_later_enabled && (() => {
                                 const availCredit = Number(payLaterSummary.available_credit || 0);
-                                const remainingCredit = Math.max(0, availCredit - grandTotal);
                                 return (
                                     <div className="mt-4 rounded-xl border border-purple-200/80 bg-purple-50/40 p-3.5 text-xs space-y-1.5">
                                         <div className="flex justify-between text-slate-600">
@@ -663,10 +662,6 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                         <div className="flex justify-between text-slate-600">
                                             <span>Available Credit</span>
                                             <span className="font-bold text-purple-700">{formatInr(availCredit)}</span>
-                                        </div>
-                                        <div className="flex justify-between text-slate-600">
-                                            <span>Remaining Credit</span>
-                                            <span className="font-bold text-slate-900">{formatInr(remainingCredit)}</span>
                                         </div>
                                         <div className="flex justify-between border-t border-purple-200/70 pt-1.5 font-bold text-slate-900">
                                             <span>Pay Now</span>

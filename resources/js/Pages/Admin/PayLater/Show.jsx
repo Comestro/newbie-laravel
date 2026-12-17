@@ -70,7 +70,14 @@ export default function Show({
                         <input
                             type="checkbox"
                             checked={settingsForm.data.pay_later_enabled}
-                            onChange={(e) => settingsForm.setData('pay_later_enabled', e.target.checked)}
+                            onChange={(e) => {
+                                const checked = e.target.checked;
+                                settingsForm.setData((prev) => ({
+                                    ...prev,
+                                    pay_later_enabled: checked,
+                                    credit_limit: checked && Number(prev.credit_limit || 0) <= 0 ? '1000' : prev.credit_limit,
+                                }));
+                            }}
                             className="rounded border-slate-300 text-purple-600"
                         />
                     </label>

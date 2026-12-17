@@ -655,12 +655,6 @@ export default function QuickOrder({
                                     <span>Available Credit</span>
                                     <span className="font-bold text-purple-700">{formatInr(payLaterSummary.available_credit)}</span>
                                 </div>
-                                <div className="flex justify-between text-slate-600">
-                                    <span>Remaining Credit</span>
-                                    <span className="font-bold text-slate-900">
-                                        {formatInr(Math.max(0, Number(payLaterSummary.available_credit || 0) - grandTotal))}
-                                    </span>
-                                </div>
                                 <div className="flex justify-between font-bold text-slate-900 pt-1 border-t border-purple-200/60">
                                     <span>Pay Now</span>
                                     <span className="text-emerald-700">₹0.00</span>
