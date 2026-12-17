@@ -270,12 +270,12 @@ class AdminPayLaterController extends Controller
                     message: '₹' . number_format((float) $payment->amount, 2) . " received ({$payment->receipt_number}).",
                     amount: (float) $payment->amount,
                     balanceAfter: $newBalance,
-                    url: "/pay-later/receipts/{$payment->id}",
+                    url: '/pay-later',
                 ));
             });
 
             return redirect()->route('admin.pay-later.show', $targetUser->id)
-                ->with('success', 'Repayment ₹' . number_format((float) $payment->amount, 2) . " recorded! Receipt: {$payment->receipt_number}");
+                ->with('success', 'Repayment ₹' . number_format((float) $payment->amount, 2) . ' recorded!');
         }
 
         return redirect()->route('admin.pay-later.show', $targetUser->id)
@@ -298,34 +298,6 @@ class AdminPayLaterController extends Controller
         $this->paymentService->reversePayment($payment, (int) auth()->id(), $validated['reason']);
 
         return back()->with('success', 'Pay Later repayment reversed.');
-    }
-
-    public function receipts(Request $request): Response
-    {
-        $search = trim((string) $request->query('search', ''));
-
-        $receipts = Payment::with(['user:id,name,phone,role', 'recordedBy:id,name'])
-            ->where('payment_scope', PaymentScope::PAY_LATER->value)
-            ->whereNotNull('receipt_number')
-            ->when($search !== '', function ($q) use ($search) {
-                $q->where(function ($sub) use ($search) {
-                    $sub->where('receipt_number', 'like', "%{$search}%")
-                        ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$search}%"));
-                });
-            })
-            ->latest('id')
-            ->paginate(20)
-            ->withQueryString();
-
-        return Inertia::render('Admin/PayLater/Receipts', [
-            'receipts' => $receipts,
-            'filters' => ['search' => $search],
-        ]);
-    }
-
-    public function showReceipt(Payment $payment): Response
-    {
-        return Inertia::render('Account/Receipt', PayLaterController::buildReceiptProps($payment));
     }
 
     public function refunds(): Response

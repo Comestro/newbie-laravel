@@ -139,13 +139,42 @@ export default function Index({ metrics = {}, accounts = [], filters = {} }) {
                                             {formatInr(acc.available_credit)}
                                         </td>
                                         <td className="py-3 px-4">
-                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                                                acc.pay_later_enabled
-                                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                                    : 'bg-slate-100 text-slate-500 border-slate-200'
-                                            }`}>
-                                                {acc.pay_later_enabled ? 'Enabled' : 'Disabled'}
-                                            </span>
+                                            <button
+                                                type="button"
+                                                role="switch"
+                                                aria-checked={Boolean(acc.pay_later_enabled)}
+                                                onClick={() =>
+                                                    router.post(
+                                                        `/admin/pay-later/users/${acc.id}/settings`,
+                                                        {
+                                                            pay_later_enabled: !acc.pay_later_enabled,
+                                                            credit_limit: acc.credit_limit,
+                                                        },
+                                                        { preserveScroll: true }
+                                                    )
+                                                }
+                                                className="inline-flex items-center gap-2 cursor-pointer group"
+                                                title={acc.pay_later_enabled ? 'Turn Pay Later OFF' : 'Turn Pay Later ON'}
+                                            >
+                                                <span
+                                                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                                                        acc.pay_later_enabled ? 'bg-emerald-500' : 'bg-slate-300'
+                                                    }`}
+                                                >
+                                                    <span
+                                                        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
+                                                            acc.pay_later_enabled ? 'translate-x-4.5' : 'translate-x-1'
+                                                        }`}
+                                                    />
+                                                </span>
+                                                <span
+                                                    className={`text-[11px] font-bold ${
+                                                        acc.pay_later_enabled ? 'text-emerald-700' : 'text-slate-500'
+                                                    }`}
+                                                >
+                                                    {acc.pay_later_enabled ? 'ON' : 'OFF'}
+                                                </span>
+                                            </button>
                                         </td>
                                         <td className="py-3 px-4 text-right whitespace-nowrap space-x-2">
                                             <Link

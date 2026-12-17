@@ -99,7 +99,7 @@ class PayLaterService
             'total_payments' => self::toRupees($netPaymentsPaise),
             'total_refunds' => self::toRupees($totalRefundsPaise),
             'has_activity' => $txCount > 0 || $balancePaise !== 0,
-            'can_access_page' => $enabled || $txCount > 0 || $balancePaise !== 0,
+            'can_access_page' => $enabled || $outstandingDuePaise > 0,
         ];
     }
 

@@ -384,9 +384,10 @@ class PayLaterTest extends TestCase
 
         $payment = $this->paymentService->recordPayLaterRepayment($user2->id, 500, PaymentMethod::CASH, $admin->id, idempotencyKey: 'pl:auth:p');
 
-        // IDOR protection
-        $this->actingAs($user1)->get("/pay-later/receipts/{$payment->id}")->assertForbidden();
+        // IDOR protection & authorized access
+        $this->actingAs($user1)->get('/pay-later')->assertOk();
         $this->actingAs($user1)->get('/admin/pay-later')->assertForbidden();
+        $this->actingAs($admin)->get("/admin/pay-later/users/{$user2->id}")->assertOk();
 
         // Staff without pay_later permission blocked; staff with pay_later allowed
         $staff = User::factory()->create(['role' => UserRole::STAFF, 'staff_permissions' => ['orders']]);

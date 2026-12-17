@@ -4,9 +4,10 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import ShopLayout from '../../Layouts/ShopLayout';
 import RetailerLayout from '../../Layouts/RetailerLayout';
+import PaymentDetailModal from '../../Components/Finance/PaymentDetailModal';
 import { openRazorpayCheckout } from '../../utils/razorpay';
 import { formatInr } from '../../utils/currency';
-import { CreditCard, FileText, ShieldCheck } from 'lucide-react';
+import { CreditCard, Eye, ShieldCheck } from 'lucide-react';
 
 export default function PayLater({ summary = {}, orders = [], payments = [], transactions = {} }) {
     const { auth } = usePage().props;
@@ -18,6 +19,7 @@ export default function PayLater({ summary = {}, orders = [], payments = [], tra
     );
     const [payError, setPayError] = useState('');
     const [paying, setPaying] = useState(false);
+    const [selectedPayment, setSelectedPayment] = useState(null);
 
     const txRows = transactions?.data || [];
 
@@ -202,14 +204,13 @@ export default function PayLater({ summary = {}, orders = [], payments = [], tra
                                                     {p.receipt_number || 'Pending'} • {new Date(p.created_at).toLocaleDateString('en-IN')}
                                                 </p>
                                             </div>
-                                            {p.receipt_number && (
-                                                <Link
-                                                    href={`/pay-later/receipts/${p.id}`}
-                                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"
-                                                >
-                                                    <FileText className="w-3 h-3" /> Receipt
-                                                </Link>
-                                            )}
+                                            <button
+                                                type="button"
+                                                onClick={() => setSelectedPayment(p)}
+                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
+                                            >
+                                                <Eye className="w-3 h-3" /> View Detail
+                                            </button>
                                         </div>
                                     ))
                                 )}
@@ -268,6 +269,8 @@ export default function PayLater({ summary = {}, orders = [], payments = [], tra
                     </div>
                 </>
             )}
+
+            <PaymentDetailModal payment={selectedPayment} onClose={() => setSelectedPayment(null)} />
         </div>
     );
 

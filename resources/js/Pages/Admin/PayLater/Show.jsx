@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Eye } from 'lucide-react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import PaymentDetailModal from '../../../Components/Finance/PaymentDetailModal';
 import PayLaterNav from './PayLaterNav';
 import { formatInr } from '../../../utils/currency';
 
@@ -11,6 +13,7 @@ export default function Show({
     payments = [],
     transactions = {},
 }) {
+    const [selectedPayment, setSelectedPayment] = useState(null);
     const settingsForm = useForm({
         pay_later_enabled: Boolean(summary.pay_later_enabled),
         credit_limit: String(summary.credit_limit ?? 0),
@@ -168,11 +171,13 @@ export default function Show({
                                                 Confirm
                                             </button>
                                         )}
-                                        {p.receipt_number && (
-                                            <Link href={`/admin/pay-later/receipts/${p.id}`} className="px-2.5 py-1 rounded-lg bg-slate-100 font-semibold">
-                                                Receipt
-                                            </Link>
-                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={() => setSelectedPayment(p)}
+                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
+                                        >
+                                            <Eye className="w-3 h-3" /> View Detail
+                                        </button>
                                     </div>
                                 </div>
                             ))
@@ -201,6 +206,8 @@ export default function Show({
                     </div>
                 </div>
             </div>
+
+            <PaymentDetailModal payment={selectedPayment} onClose={() => setSelectedPayment(null)} />
         </AdminLayout>
     );
 }

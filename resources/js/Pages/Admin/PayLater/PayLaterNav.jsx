@@ -8,7 +8,6 @@ export default function PayLaterNav({ rightAction = null }) {
     const tabs = [
         { label: 'Pay Later Accounts', href: '/admin/pay-later' },
         { label: 'Receive Payment', href: '/admin/pay-later/receive-payment' },
-        { label: 'Receipts', href: '/admin/pay-later/receipts' },
         { label: 'Refunds', href: '/admin/pay-later/refunds' },
     ];
 

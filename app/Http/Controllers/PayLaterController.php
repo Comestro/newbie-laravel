@@ -164,39 +164,10 @@ class PayLaterController extends Controller
                 message: '₹' . number_format((float) $payment->amount, 2) . " received ({$payment->receipt_number}).",
                 amount: (float) $payment->amount,
                 balanceAfter: $newBalance,
-                url: "/pay-later/receipts/{$payment->id}",
+                url: '/pay-later',
             ));
         });
 
-        return back()->with('success', "Repayment of ₹" . number_format((float) $payment->amount, 2) . " received! Receipt: {$payment->receipt_number}");
-    }
-
-    public function receipt(Payment $payment): Response
-    {
-        if ((int) $payment->user_id !== (int) Auth::id()) {
-            abort(403);
-        }
-
-        return Inertia::render('Account/Receipt', self::buildReceiptProps($payment));
-    }
-
-    public static function buildReceiptProps(Payment $payment): array
-    {
-        $payment->load(['user.retailerProfile', 'order:id,order_number', 'recordedBy:id,name']);
-        $tx = PayLaterTransaction::where('payment_id', $payment->id)
-            ->where('type', 'PAYMENT')
-            ->first();
-
-        $balanceAfter = $tx ? (float) $tx->balance_after : app(PayLaterService::class)->getBalance((int) $payment->user_id);
-        $balanceBefore = $tx
-            ? round($balanceAfter - (float) $payment->amount, 2)
-            : $balanceAfter;
-
-        return [
-            'payment' => $payment,
-            'business' => Setting::getBusinessDetails(),
-            'balanceBefore' => $balanceBefore,
-            'balanceAfter' => $balanceAfter,
-        ];
+        return back()->with('success', "Repayment of ₹" . number_format((float) $payment->amount, 2) . ' received!');
     }
 }

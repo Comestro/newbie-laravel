@@ -62,7 +62,8 @@ class HandleInertiaRequests extends Middleware
                     'membership_expires_at' => $user->membership_expires_at,
                     'loyalty_points' => (int) $user->loyalty_points,
                     'needs_membership' => $user->needsMembershipToOrder(),
-                    'can_access_pay_later' => (bool) $user->pay_later_enabled || $user->payLaterTransactions()->exists(),
+                    'can_access_pay_later' => (bool) $user->pay_later_enabled
+                        || app(\App\Services\PayLaterService::class)->getBalanceInPaise($user->id) < 0,
                     'kyc_reject_reason' => $user->kyc_reject_reason,
                     'profile_pic' => $user->profile_pic
                         ? (str_starts_with($user->profile_pic, 'http') || str_starts_with($user->profile_pic, '/')

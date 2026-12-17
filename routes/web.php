@@ -127,7 +127,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/pay-later', [PayLaterController::class, 'index'])->name('pay-later.index');
     Route::post('/pay-later/razorpay-order', [PayLaterController::class, 'createRazorpayOrder'])->name('pay-later.razorpay-order');
     Route::post('/pay-later/razorpay-verify', [PayLaterController::class, 'verifyRazorpayPayment'])->name('pay-later.razorpay-verify');
-    Route::get('/pay-later/receipts/{payment}', [PayLaterController::class, 'receipt'])->name('pay-later.receipt');
 
     Route::get('/loyalty', [LoyaltyController::class, 'index'])->name('loyalty.index');
     Route::post('/loyalty/membership/razorpay-order', [LoyaltyController::class, 'createMembershipOrder'])->name('loyalty.membership.order');
@@ -218,8 +217,6 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
             Route::post('/pay-later/payments', [AdminPayLaterController::class, 'storeRepayment'])->name('pay-later.payments.store');
             Route::post('/pay-later/payments/{payment}/confirm', [AdminPayLaterController::class, 'confirmPayment'])->name('pay-later.payments.confirm');
             Route::post('/pay-later/payments/{payment}/reverse', [AdminPayLaterController::class, 'reversePayment'])->name('pay-later.payments.reverse');
-            Route::get('/pay-later/receipts', [AdminPayLaterController::class, 'receipts'])->name('pay-later.receipts');
-            Route::get('/pay-later/receipts/{payment}', [AdminPayLaterController::class, 'showReceipt'])->name('pay-later.receipts.show');
             Route::get('/pay-later/refunds', [AdminPayLaterController::class, 'refunds'])->name('pay-later.refunds');
             Route::post('/pay-later/refunds', [AdminPayLaterController::class, 'storeRefund'])->name('pay-later.refunds.store');
             Route::post('/pay-later/refunds/{refund}/complete', [AdminPayLaterController::class, 'completeRefund'])->name('pay-later.refunds.complete');
