@@ -17,6 +17,7 @@ use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\OrderUpdatedNotification;
 use App\Services\LifetimeShoppingService;
@@ -381,6 +382,42 @@ class AdminOrderController extends Controller
                 if ($lockedOrder->payment_method === PaymentMethod::PAY_LATER) {
                     $this->payLater->adjustPayLaterOrder($lockedOrder->fresh(), $previousTotal, $totalAmount, auth()->id());
                 }
+
+                // Update pending loyalty earn calculation if order total changed before delivery
+                $pendingEarn = LoyaltyTransaction::where('order_id', $lockedOrder->id)
+                    ->where('type', 'ORDER_EARN_PENDING')
+                    ->lockForUpdate()
+                    ->first();
+                if ($pendingEarn && $lockedOrder->status !== OrderStatus::DELIVERED) {
+                    $loyaltyConfig = Setting::getLoyaltyConfig();
+                    $ptsPer100 = (int) ($loyaltyConfig['points_per_100_rupees'] ?? 0);
+                    $newEarnPoints = ($loyaltyConfig['earn_points_on_order'] ?? false) && $ptsPer100 > 0 && $totalAmount >= 100
+                        ? intdiv((int) floor($totalAmount), 100) * $ptsPer100
+                        : 0;
+                    if ($newEarnPoints > 0) {
+                        $pendingEarn->update(['points' => $newEarnPoints, 'amount' => $totalAmount]);
+                    } else {
+                        $pendingEarn->delete();
+                    }
+                }
+
+                // Update pending loyalty earn calculation if order total changed before delivery
+                $pendingEarn = LoyaltyTransaction::where('order_id', $lockedOrder->id)
+                    ->where('type', 'ORDER_EARN_PENDING')
+                    ->lockForUpdate()
+                    ->first();
+                if ($pendingEarn && $lockedOrder->status !== OrderStatus::DELIVERED) {
+                    $loyaltyConfig = \App\Models\Setting::getLoyaltyConfig();
+                    $ptsPer100 = (int) ($loyaltyConfig['points_per_100_rupees'] ?? 0);
+                    $newEarnPoints = ($loyaltyConfig['earn_points_on_order'] ?? false) && $ptsPer100 > 0 && $totalAmount >= 100
+                        ? intdiv((int) floor($totalAmount), 100) * $ptsPer100
+                        : 0;
+                    if ($newEarnPoints > 0) {
+                        $pendingEarn->update(['points' => $newEarnPoints, 'amount' => $totalAmount]);
+                    } else {
+                        $pendingEarn->delete();
+                    }
+                }
             });
         } catch (\RuntimeException $e) {
             return back()->with('error', $e->getMessage());
@@ -430,44 +467,64 @@ class AdminOrderController extends Controller
             return back()->with('success', 'Order status updated successfully.');
         }
 
-        $data = ['status' => $newStatus];
+        $actualPreviousStatus = null;
 
-        match ($newStatus) {
-            OrderStatus::CONFIRMED => $data['confirmed_at'] = $order->confirmed_at ?? now(),
-            OrderStatus::SHIPPED => $data['shipped_at'] = $order->shipped_at ?? now(),
-            OrderStatus::DELIVERED => $data['delivered_at'] = $order->delivered_at ?? now(),
-            default => null,
-        };
+        DB::transaction(function () use ($order, $newStatus, &$actualPreviousStatus) {
+            /** @var Order $lockedOrder */
+            $lockedOrder = Order::where('id', $order->id)->lockForUpdate()->firstOrFail();
+            $lockedPrevious = $lockedOrder->status;
+            $actualPreviousStatus = $lockedPrevious;
 
-        DB::transaction(function () use ($order, $data, $previousStatus, $newStatus) {
+            if ($lockedPrevious === OrderStatus::CANCELLED || ($lockedPrevious === OrderStatus::DELIVERED && $newStatus !== OrderStatus::DELIVERED)) {
+                return;
+            }
 
-            if ($previousStatus !== OrderStatus::DELIVERED && $newStatus === OrderStatus::DELIVERED) {
-                $pendingEarned = LoyaltyTransaction::where('order_id', $order->id)
+            $data = ['status' => $newStatus];
+            match ($newStatus) {
+                OrderStatus::CONFIRMED => $data['confirmed_at'] = $lockedOrder->confirmed_at ?? now(),
+                OrderStatus::SHIPPED => $data['shipped_at'] = $lockedOrder->shipped_at ?? now(),
+                OrderStatus::DELIVERED => $data['delivered_at'] = $lockedOrder->delivered_at ?? now(),
+                default => null,
+            };
+
+            if ($lockedPrevious !== OrderStatus::DELIVERED && $newStatus === OrderStatus::DELIVERED) {
+                $alreadyEarned = LoyaltyTransaction::where('order_id', $lockedOrder->id)
+                    ->where('type', 'ORDER_EARN')
+                    ->exists();
+
+                $pendingEarned = LoyaltyTransaction::where('order_id', $lockedOrder->id)
                     ->where('type', 'ORDER_EARN_PENDING')
+                    ->lockForUpdate()
                     ->get();
 
                 $totalPendingPoints = (int) $pendingEarned->sum('points');
-                if ($totalPendingPoints > 0 && $order->user) {
-                    $order->user->increment('loyalty_points', $totalPendingPoints);
-                    foreach ($pendingEarned as $tx) {
-                        $tx->update([
-                            'type' => 'ORDER_EARN',
-                            'description' => "Earned on Order #{$order->order_number}",
-                        ]);
+                if (! $alreadyEarned && $totalPendingPoints > 0 && $lockedOrder->user_id) {
+                    $lockedUser = User::where('id', $lockedOrder->user_id)->lockForUpdate()->first();
+                    if ($lockedUser) {
+                        $lockedUser->increment('loyalty_points', $totalPendingPoints);
+                        foreach ($pendingEarned as $tx) {
+                            $tx->update([
+                                'type' => 'ORDER_EARN',
+                                'description' => "Earned on Order #{$lockedOrder->order_number}",
+                            ]);
+                        }
                     }
                 }
             }
 
-            $order->update($data);
+            $lockedOrder->update($data);
 
-            if ($order->user && ($newStatus === OrderStatus::DELIVERED || $previousStatus === OrderStatus::DELIVERED)) {
-                $this->lifetimeShopping->syncForUser($order->user, $order);
+            if ($lockedOrder->user_id && ($newStatus === OrderStatus::DELIVERED || $lockedPrevious === OrderStatus::DELIVERED)) {
+                $lockedUser = User::where('id', $lockedOrder->user_id)->lockForUpdate()->first();
+                if ($lockedUser) {
+                    $this->lifetimeShopping->syncForUser($lockedUser, $lockedOrder);
+                }
             }
         });
 
-        if ($previousStatus !== $newStatus) {
+        if ($actualPreviousStatus !== $newStatus) {
             $order->user?->notifySafely(
-                new OrderUpdatedNotification($order->fresh(), 'status_changed', $previousStatus?->value)
+                new OrderUpdatedNotification($order->fresh(), 'status_changed', $actualPreviousStatus?->value)
             );
         }
 
@@ -486,6 +543,18 @@ class AdminOrderController extends Controller
         ]);
 
         $newPaymentStatus = $request->input('payment_status');
+
+        if (
+            $order->payment_method === PaymentMethod::COD
+            && $newPaymentStatus === PaymentStatus::PAID->value
+            && ! $request->filled('refunded_amount')
+        ) {
+            $this->paymentService->recordOrderCodCollection($order, (int) auth()->id());
+            $order->user?->notifySafely(new OrderUpdatedNotification($order->fresh(), 'payment_status_changed'));
+
+            return back()->with('success', 'COD payment collected and recorded.');
+        }
+
         $updatePayload = ['payment_status' => $newPaymentStatus];
         if ($newPaymentStatus === PaymentStatus::PAID->value) {
             $updatePayload['paid_amount'] = $order->total_amount;

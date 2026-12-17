@@ -159,8 +159,6 @@ class PayLaterService
                 );
             }
 
-            $advanceAppliedPaise = min(max(0, $currentBalancePaise), $orderPaise);
-
             $tx = $this->postTransaction(
                 userId: $lockedUser->id,
                 type: PayLaterTransactionType::PURCHASE,
@@ -171,17 +169,7 @@ class PayLaterService
                 actorId: $actorId ?? $lockedUser->id,
             );
 
-            $settlementStatus = PaymentStatus::PENDING;
-            if ($advanceAppliedPaise >= $orderPaise) {
-                $settlementStatus = PaymentStatus::PAID;
-            } elseif ($advanceAppliedPaise > 0) {
-                $settlementStatus = PaymentStatus::PARTIAL;
-            }
-
-            $order->update([
-                'paid_amount' => self::toRupees($advanceAppliedPaise),
-                'payment_status' => $settlementStatus,
-            ]);
+            $this->recalculatePayLaterOrderSettlements($lockedUser);
 
             return $tx;
         });
@@ -253,7 +241,7 @@ class PayLaterService
             return null;
         }
 
-        return DB::transaction(function () use ($order, $deltaPaise, $newPaise, $actorId) {
+        return DB::transaction(function () use ($order, $deltaPaise, $actorId) {
             /** @var User $lockedUser */
             $lockedUser = User::where('id', $order->user_id)->lockForUpdate()->firstOrFail();
 
@@ -281,13 +269,7 @@ class PayLaterService
                 actorId: $actorId,
             );
 
-            $paidPaise = min($newPaise, self::toPaise($order->paid_amount ?? 0));
-            $order->update([
-                'paid_amount' => self::toRupees($paidPaise),
-                'payment_status' => $newPaise > 0 && $paidPaise >= $newPaise
-                    ? PaymentStatus::PAID
-                    : ($paidPaise > 0 ? PaymentStatus::PARTIAL : PaymentStatus::PENDING),
-            ]);
+            $this->recalculatePayLaterOrderSettlements($lockedUser);
 
             return $tx;
         });
@@ -550,8 +532,8 @@ class PayLaterService
     {
         $poolRow = PayLaterTransaction::where('user_id', $user->id)
             ->selectRaw("
-                COALESCE(SUM(CASE WHEN type IN ('PAYMENT','RETURN','CREDIT_ADJUSTMENT') THEN amount ELSE 0 END), 0) as credits,
-                COALESCE(SUM(CASE WHEN type IN ('PAYMENT_REVERSAL','REFUND') THEN amount ELSE 0 END), 0) as reversals
+                COALESCE(SUM(CASE WHEN type IN ('PAYMENT','RETURN') OR (type = 'CREDIT_ADJUSTMENT' AND order_id IS NULL) THEN amount ELSE 0 END), 0) as credits,
+                COALESCE(SUM(CASE WHEN type IN ('PAYMENT_REVERSAL','REFUND') OR (type = 'DEBIT_ADJUSTMENT' AND order_id IS NULL) THEN amount ELSE 0 END), 0) as reversals
             ")
             ->first();
 

@@ -24,8 +24,7 @@ class OrderCancellationRefundService
     public function __construct(
         private PayLaterService $payLater,
         private LifetimeShoppingService $lifetimeShopping,
-    ) {
-    }
+    ) {}
 
     /**
      * Build server-authoritative refund & loyalty preview for an order cancellation.
@@ -182,12 +181,12 @@ class OrderCancellationRefundService
                 $destEnum = RefundDestination::tryFrom((string) $refundDestination)
                     ?? throw new \InvalidArgumentException('Please select a valid refund destination.');
 
-                if (!in_array($destEnum, [RefundDestination::PAY_LATER_CREDIT, RefundDestination::LOYALTY_POINTS], true)) {
+                if (! in_array($destEnum, [RefundDestination::PAY_LATER_CREDIT, RefundDestination::LOYALTY_POINTS], true)) {
                     throw new \InvalidArgumentException('Refund destination must be Pay Later Credit or Loyalty Points.');
                 }
 
                 if ($destEnum === RefundDestination::PAY_LATER_CREDIT) {
-                    if (!$lockedUser || !$lockedUser->pay_later_enabled) {
+                    if (! $lockedUser || ! $lockedUser->pay_later_enabled) {
                         throw new \RuntimeException('Pay Later Credit is not available because Pay Later is disabled for this user.');
                     }
                 }
@@ -228,7 +227,7 @@ class OrderCancellationRefundService
                             'type' => 'ORDER_REFUND_CREDIT',
                             'points' => $additionalLoyaltyPoints,
                             'amount' => $refundAmount,
-                            'description' => "Refund for cancelled Order #{$lockedOrder->order_number} (₹" . number_format($refundAmount, 2) . " @ {$conversionRate} pts/₹)",
+                            'description' => "Refund for cancelled Order #{$lockedOrder->order_number} (₹".number_format($refundAmount, 2)." @ {$conversionRate} pts/₹)",
                             'order_id' => $lockedOrder->id,
                         ]);
                     }
@@ -244,7 +243,7 @@ class OrderCancellationRefundService
                 'status' => OrderStatus::CANCELLED,
                 'cancelled_at' => $lockedOrder->cancelled_at ?? now(),
                 'admin_notes' => $reason !== ''
-                    ? trim(($lockedOrder->admin_notes ? $lockedOrder->admin_notes . "\n" : '') . "Cancellation reason: {$reason}")
+                    ? trim(($lockedOrder->admin_notes ? $lockedOrder->admin_notes."\n" : '')."Cancellation reason: {$reason}")
                     : $lockedOrder->admin_notes,
             ]);
 
@@ -277,6 +276,7 @@ class OrderCancellationRefundService
                 'refund' => $refund?->fresh(),
                 'user' => $lockedUser?->fresh(),
                 'already_cancelled' => false,
+                'previous_status' => $previousStatus?->value,
                 'destination' => $destEnum,
                 'restored_points' => $restoredPoints,
                 'additional_loyalty_points' => $additionalLoyaltyPoints,
@@ -284,7 +284,7 @@ class OrderCancellationRefundService
             ];
         });
 
-        if (!$result['already_cancelled'] && !empty($result['user'])) {
+        if (! $result['already_cancelled'] && ! empty($result['user'])) {
             /** @var User $user */
             $user = $result['user'];
             /** @var Order $cancelledOrder */
@@ -296,16 +296,18 @@ class OrderCancellationRefundService
             $additionalPoints = $result['additional_loyalty_points'];
             $payLaterDelta = $result['pay_later_delta'];
 
-            DB::afterCommit(function () use ($user, $cancelledOrder, $refund, $dest, $restoredPoints, $additionalPoints, $payLaterDelta) {
-                $user->notifySafely(new OrderUpdatedNotification($cancelledOrder, 'status_changed', OrderStatus::PENDING->value));
+            $previousStatusValue = $result['previous_status'] ?? OrderStatus::PENDING->value;
+
+            DB::afterCommit(function () use ($user, $cancelledOrder, $refund, $dest, $restoredPoints, $additionalPoints, $payLaterDelta, $previousStatusValue) {
+                $user->notifySafely(new OrderUpdatedNotification($cancelledOrder, 'status_changed', $previousStatusValue));
 
                 if ($refund && $payLaterDelta > 0 && in_array($dest, [RefundDestination::PAY_LATER_CREDIT, RefundDestination::PAY_LATER_REVERSAL], true)) {
                     $newBal = $this->payLater->getBalance($user->id);
                     $user->notifySafely(new PayLaterNotification(
                         event: 'order_refund',
                         title: $dest === RefundDestination::PAY_LATER_REVERSAL ? 'Pay Later Credit Restored' : 'Refund Credited to Pay Later',
-                        message: "Order #{$cancelledOrder->order_number} cancelled. ₹" . number_format($payLaterDelta, 2) . ' credited to your Pay Later balance.'
-                            . ($restoredPoints > 0 ? " {$restoredPoints} loyalty pts restored." : ''),
+                        message: "Order #{$cancelledOrder->order_number} cancelled. ₹".number_format($payLaterDelta, 2).' credited to your Pay Later balance.'
+                            .($restoredPoints > 0 ? " {$restoredPoints} loyalty pts restored." : ''),
                         amount: $payLaterDelta,
                         balanceAfter: $newBal,
                         url: '/pay-later',
@@ -315,8 +317,8 @@ class OrderCancellationRefundService
                         event: 'loyalty_refund',
                         title: 'Refund Credited to Loyalty Points',
                         message: "Order #{$cancelledOrder->order_number} cancelled. "
-                            . number_format($additionalPoints) . ' loyalty points credited (₹' . number_format((float) $refund->amount, 2) . ').'
-                            . ($restoredPoints > 0 ? " {$restoredPoints} redeemed pts also restored." : ''),
+                            .number_format($additionalPoints).' loyalty points credited (₹'.number_format((float) $refund->amount, 2).').'
+                            .($restoredPoints > 0 ? " {$restoredPoints} redeemed pts also restored." : ''),
                         amount: (float) $refund->amount,
                         url: '/loyalty',
                     ));
@@ -347,6 +349,7 @@ class OrderCancellationRefundService
 
         if ($paymentStatus === PaymentStatus::PAID) {
             $paidAmtPaise = PayLaterService::toPaise($order->paid_amount ?? 0);
+
             return min($orderTotalPaise, $paidAmtPaise > 0 ? $paidAmtPaise : $orderTotalPaise);
         }
 
@@ -374,7 +377,7 @@ class OrderCancellationRefundService
             'user_id' => $order->user_id,
             'order_id' => $order->id,
             'payment_id' => $payment?->id,
-            'refund_number' => 'TMP-RFD-' . Str::uuid(),
+            'refund_number' => 'TMP-RFD-'.Str::uuid(),
             'amount' => round($amount, 2),
             'converted_loyalty_points' => $convertedPoints,
             'restored_loyalty_points' => $restoredPoints,
@@ -390,7 +393,7 @@ class OrderCancellationRefundService
         ]);
 
         $refund->update([
-            'refund_number' => 'RFD-' . str_pad((string) $refund->id, 8, '0', STR_PAD_LEFT),
+            'refund_number' => 'RFD-'.str_pad((string) $refund->id, 8, '0', STR_PAD_LEFT),
         ]);
 
         return $refund;

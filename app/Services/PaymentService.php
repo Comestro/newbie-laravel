@@ -28,6 +28,79 @@ class PaymentService
         return 'RCP-'.str_pad((string) $payment->id, 8, '0', STR_PAD_LEFT);
     }
 
+    public function recordOrderCodCollection(Order $order, int $actorId, ?string $notes = null): Payment
+    {
+        return DB::transaction(function () use ($order, $actorId, $notes) {
+            /** @var Order $lockedOrder */
+            $lockedOrder = Order::where('id', $order->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedOrder->payment_method !== PaymentMethod::COD) {
+                throw new \RuntimeException('COD collection can only be recorded for Cash on Delivery orders.');
+            }
+            if ($lockedOrder->status === OrderStatus::CANCELLED) {
+                throw new \RuntimeException('Cannot record COD collection on a cancelled order.');
+            }
+
+            /** @var User $lockedUser */
+            $lockedUser = User::where('id', $lockedOrder->user_id)->lockForUpdate()->firstOrFail();
+
+            $existing = Payment::where('order_id', $lockedOrder->id)
+                ->where('status', PaymentStatus::PAID->value)
+                ->lockForUpdate()
+                ->first();
+
+            if ($existing) {
+                $lockedOrder->update([
+                    'paid_amount' => $lockedOrder->total_amount,
+                    'payment_status' => PaymentStatus::PAID,
+                ]);
+                $this->lifetimeShopping->syncForUser($lockedUser, $lockedOrder->fresh());
+
+                return $existing;
+            }
+
+            $amountPaise = PayLaterService::toPaise($lockedOrder->total_amount);
+            $payment = Payment::create([
+                'order_id' => $lockedOrder->id,
+                'user_id' => $lockedOrder->user_id,
+                'payment_scope' => PaymentScope::ORDER,
+                'recorded_by' => $actorId,
+                'gateway' => 'cod',
+                'method' => PaymentMethod::COD,
+                'status' => PaymentStatus::PAID,
+                'amount' => PayLaterService::toRupees($amountPaise),
+                'currency' => 'INR',
+                'idempotency_key' => "cod:order:{$lockedOrder->id}:collected",
+                'notes' => $notes ?: "COD collected for Order #{$lockedOrder->order_number}",
+                'paid_at' => now(),
+            ]);
+
+            $payment->update(['receipt_number' => $this->generateReceiptNumber($payment)]);
+
+            $lockedOrder->update([
+                'paid_amount' => $lockedOrder->total_amount,
+                'payment_status' => PaymentStatus::PAID,
+            ]);
+
+            AuditLog::create([
+                'user_id' => $actorId,
+                'action' => 'cod_payment_collected',
+                'entity' => 'Payment',
+                'entity_id' => $payment->id,
+                'new_values' => [
+                    'order_id' => $lockedOrder->id,
+                    'amount' => (float) $payment->amount,
+                    'receipt_number' => $payment->receipt_number,
+                ],
+                'ip_address' => request()?->ip(),
+            ]);
+
+            $this->lifetimeShopping->syncForUser($lockedUser, $lockedOrder->fresh());
+
+            return $payment->fresh();
+        });
+    }
+
     public function recordPayLaterRepayment(
         int $userId,
         float $amount,
