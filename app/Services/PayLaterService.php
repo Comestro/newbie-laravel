@@ -19,8 +19,7 @@ class PayLaterService
 {
     public function __construct(
         private LifetimeShoppingService $lifetimeShopping,
-    ) {
-    }
+    ) {}
 
     public static function toPaise(float|int|string $amount): int
     {
@@ -137,7 +136,7 @@ class PayLaterService
             /** @var User $lockedUser */
             $lockedUser = User::where('id', $order->user_id)->lockForUpdate()->firstOrFail();
 
-            if (!$lockedUser->pay_later_enabled) {
+            if (! $lockedUser->pay_later_enabled) {
                 throw new \RuntimeException('Pay Later is not enabled for your account. Please choose Cash on Delivery or Pay Online.');
             }
 
@@ -154,7 +153,7 @@ class PayLaterService
             $availableCreditPaise = $this->getAvailableCreditInPaise($lockedUser, $currentBalancePaise);
 
             if ($orderPaise > $availableCreditPaise) {
-                $availFormatted = '₹' . number_format(self::toRupees($availableCreditPaise), 2);
+                $availFormatted = '₹'.number_format(self::toRupees($availableCreditPaise), 2);
                 throw new \RuntimeException(
                     "Your available Pay Later limit is {$availFormatted}. Please clear your outstanding dues or choose another payment method."
                 );
@@ -230,6 +229,9 @@ class PayLaterService
                 'payment_status' => PaymentStatus::PENDING,
             ]);
 
+            $lockedUser = User::where('id', $order->user_id)->firstOrFail();
+            $this->recalculatePayLaterOrderSettlements($lockedUser, $order->id);
+
             return $tx;
         });
     }
@@ -256,7 +258,7 @@ class PayLaterService
             $lockedUser = User::where('id', $order->user_id)->lockForUpdate()->firstOrFail();
 
             if ($deltaPaise > 0) {
-                if (!$lockedUser->pay_later_enabled) {
+                if (! $lockedUser->pay_later_enabled) {
                     throw new \RuntimeException('Cannot increase Pay Later order total while Pay Later is disabled.');
                 }
                 $availableCreditPaise = $this->getAvailableCreditInPaise($lockedUser);
@@ -273,7 +275,7 @@ class PayLaterService
                 userId: $order->user_id,
                 type: $type,
                 amountPaise: abs($deltaPaise),
-                idempotencyKey: "pay_later:order:{$order->id}:adj:" . Str::uuid(),
+                idempotencyKey: "pay_later:order:{$order->id}:adj:".Str::uuid(),
                 orderId: $order->id,
                 description: "Pay Later order #{$order->order_number} amount adjusted",
                 actorId: $actorId,
@@ -320,7 +322,7 @@ class PayLaterService
                 amountPaise: $amountPaise,
                 idempotencyKey: $key,
                 paymentId: $payment->id,
-                description: 'Pay Later repayment' . ($payment->receipt_number ? " ({$payment->receipt_number})" : ''),
+                description: 'Pay Later repayment'.($payment->receipt_number ? " ({$payment->receipt_number})" : ''),
                 actorId: $actorId ?? $payment->recorded_by,
             );
 
@@ -348,7 +350,7 @@ class PayLaterService
                 ->where('type', PayLaterTransactionType::PAYMENT->value)
                 ->first();
 
-            if (!$originalTx) {
+            if (! $originalTx) {
                 return null;
             }
 
@@ -360,7 +362,7 @@ class PayLaterService
                 idempotencyKey: $key,
                 paymentId: $payment->id,
                 reversalOfId: $originalTx->id,
-                description: trim('Pay Later payment reversed' . ($reason ? ": {$reason}" : '')),
+                description: trim('Pay Later payment reversed'.($reason ? ": {$reason}" : '')),
                 actorId: $actorId,
             );
 
@@ -377,16 +379,25 @@ class PayLaterService
             return null;
         }
 
-        return $this->postTransaction(
-            userId: $order->user_id,
-            type: PayLaterTransactionType::RETURN,
-            amountPaise: $amountPaise,
-            idempotencyKey: "pay_later:order:{$order->id}:refund:{$refund->id}",
-            orderId: $order->id,
-            paymentId: $refund->payment_id,
-            description: "Order #{$order->order_number} refund credited to Pay Later ({$refund->refund_number})",
-            actorId: $actorId ?? $refund->processed_by,
-        );
+        return DB::transaction(function () use ($order, $refund, $amountPaise, $actorId) {
+            /** @var User $lockedUser */
+            $lockedUser = User::where('id', $order->user_id)->lockForUpdate()->firstOrFail();
+
+            $tx = $this->postTransaction(
+                userId: $order->user_id,
+                type: PayLaterTransactionType::RETURN,
+                amountPaise: $amountPaise,
+                idempotencyKey: "pay_later:order:{$order->id}:refund:{$refund->id}",
+                orderId: $order->id,
+                paymentId: $refund->payment_id,
+                description: "Order #{$order->order_number} refund credited to Pay Later ({$refund->refund_number})",
+                actorId: $actorId ?? $refund->processed_by,
+            );
+
+            $this->recalculatePayLaterOrderSettlements($lockedUser);
+
+            return $tx;
+        });
     }
 
     public function postRefundDebit(Refund $refund, ?int $actorId = null): ?PayLaterTransaction
@@ -430,7 +441,7 @@ class PayLaterService
         string $idempotencyKey,
         ?int $actorId = null,
     ): PayLaterTransaction {
-        if (!in_array($type, [PayLaterTransactionType::DEBIT_ADJUSTMENT, PayLaterTransactionType::CREDIT_ADJUSTMENT], true)) {
+        if (! in_array($type, [PayLaterTransactionType::DEBIT_ADJUSTMENT, PayLaterTransactionType::CREDIT_ADJUSTMENT], true)) {
             throw new \InvalidArgumentException('Manual adjustment must be DEBIT_ADJUSTMENT or CREDIT_ADJUSTMENT.');
         }
 
@@ -457,9 +468,6 @@ class PayLaterService
         ];
 
         $newLimit = max(0, round($creditLimit, 2));
-        if (!$oldValues['pay_later_enabled'] && $enabled && $newLimit <= 0) {
-            $newLimit = 1000.0;
-        }
 
         $targetUser->update([
             'pay_later_enabled' => $enabled,
@@ -538,11 +546,11 @@ class PayLaterService
     /**
      * Recompute paid_amount & payment_status across active PAY_LATER orders from total net payments/credits.
      */
-    private function recalculatePayLaterOrderSettlements(User $user): void
+    private function recalculatePayLaterOrderSettlements(User $user, ?int $excludeOrderId = null): void
     {
         $poolRow = PayLaterTransaction::where('user_id', $user->id)
             ->selectRaw("
-                COALESCE(SUM(CASE WHEN type IN ('PAYMENT','CREDIT_ADJUSTMENT') THEN amount ELSE 0 END), 0) as credits,
+                COALESCE(SUM(CASE WHEN type IN ('PAYMENT','RETURN','CREDIT_ADJUSTMENT') THEN amount ELSE 0 END), 0) as credits,
                 COALESCE(SUM(CASE WHEN type IN ('PAYMENT_REVERSAL','REFUND') THEN amount ELSE 0 END), 0) as reversals
             ")
             ->first();
@@ -552,6 +560,7 @@ class PayLaterService
         $orders = Order::where('user_id', $user->id)
             ->where('payment_method', PaymentMethod::PAY_LATER->value)
             ->where('status', '!=', OrderStatus::CANCELLED->value)
+            ->when($excludeOrderId, fn ($q) => $q->where('id', '!=', $excludeOrderId))
             ->orderBy('created_at')
             ->orderBy('id')
             ->lockForUpdate()

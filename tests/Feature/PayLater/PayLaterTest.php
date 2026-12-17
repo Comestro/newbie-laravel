@@ -5,10 +5,8 @@ namespace Tests\Feature\PayLater;
 use App\Enums\OrderStatus;
 use App\Enums\PayLaterTransactionType;
 use App\Enums\PaymentMethod;
-use App\Enums\PaymentScope;
 use App\Enums\PaymentStatus;
 use App\Enums\UserRole;
-use App\Models\Address;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PayLaterTransaction;
@@ -27,6 +25,7 @@ class PayLaterTest extends TestCase
     use RefreshDatabase;
 
     private PayLaterService $payLater;
+
     private PaymentService $paymentService;
 
     protected function setUp(): void
@@ -48,7 +47,7 @@ class PayLaterTest extends TestCase
 
         $order = Order::create([
             'user_id' => $user->id,
-            'order_number' => 'ORD' . str_pad((string) (Order::max('id') + 100), 8, '0', STR_PAD_LEFT),
+            'order_number' => 'ORD'.str_pad((string) (Order::max('id') + 100), 8, '0', STR_PAD_LEFT),
             'subtotal' => $amount,
             'total_amount' => $amount,
             'discount' => 0,
@@ -131,7 +130,7 @@ class PayLaterTest extends TestCase
 
         $this->assertFalse($user->fresh()->pay_later_enabled);
 
-        // Enabling Pay Later when credit_limit is 0 defaults limit to 1000
+        // Enabling Pay Later with explicit 0 credit_limit does not silently grant credit
         $freshUser = User::factory()->create(['role' => UserRole::USER, 'pay_later_enabled' => false, 'credit_limit' => 0]);
         $this->actingAs($admin)
             ->post("/admin/pay-later/users/{$freshUser->id}/settings", [
@@ -142,7 +141,7 @@ class PayLaterTest extends TestCase
 
         $freshUser->refresh();
         $this->assertTrue($freshUser->pay_later_enabled);
-        $this->assertEquals(1000.0, (float) $freshUser->credit_limit);
+        $this->assertEquals(0.0, (float) $freshUser->credit_limit);
     }
 
     public function test_mandatory_credit_calculation_matrix_and_cod_online_isolation(): void
@@ -479,5 +478,106 @@ class PayLaterTest extends TestCase
         $this->assertEquals(3000.0, $s3['credit_limit']);
         $this->assertEquals(0.0, $s3['outstanding_due']);
         $this->assertEquals(5100.0, $s3['available_credit']);
+    }
+
+    public function test_mandatory_payment_reversal_exceeding_credit_limit_and_fifo_reallocation(): void
+    {
+        $admin = User::where('role', UserRole::ADMIN->value)->first();
+        $user = User::factory()->create([
+            'role' => UserRole::USER,
+            'pay_later_enabled' => true,
+            'credit_limit' => 5000,
+        ]);
+
+        // 1. Order 4000
+        $order1 = $this->createOrderForUser($user, 4000, PaymentMethod::PAY_LATER);
+        $this->payLater->placePayLaterOrder($order1, $user->id);
+
+        // 2. Repayment 3000
+        $repayment = $this->paymentService->recordPayLaterRepayment(
+            $user->id,
+            3000,
+            PaymentMethod::UPI,
+            $admin->id,
+            idempotencyKey: 'rev:test:3000'
+        );
+        $this->assertEquals(3000.0, (float) $order1->fresh()->paid_amount);
+        $this->assertEquals(PaymentStatus::PARTIAL, $order1->fresh()->payment_status);
+
+        // 3. Order 4000
+        $order2 = $this->createOrderForUser($user, 4000, PaymentMethod::PAY_LATER);
+        $this->payLater->placePayLaterOrder($order2, $user->id);
+
+        // 4. Reverse the 3000 repayment
+        $this->paymentService->reversePayment($repayment, $admin->id, 'Bounced UPI');
+
+        $summary = $this->payLater->getSummary($user->fresh());
+        $this->assertEquals(5000.0, $summary['credit_limit']);
+        $this->assertEquals(8000.0, $summary['outstanding_due']);
+        $this->assertEquals(0.0, $summary['available_credit']);
+        $this->assertEquals(0.0, (float) $order1->fresh()->paid_amount);
+        $this->assertEquals(PaymentStatus::PENDING, $order1->fresh()->payment_status);
+        $this->assertEquals(0.0, (float) $order2->fresh()->paid_amount);
+
+        // Further Pay Later orders must be blocked
+        $order3 = $this->createOrderForUser($user, 100, PaymentMethod::PAY_LATER);
+        $this->expectException(\RuntimeException::class);
+        $this->payLater->placePayLaterOrder($order3, $user->id);
+    }
+
+    public function test_fifo_reallocation_on_cancelled_partially_paid_order_and_manual_status_block(): void
+    {
+        $admin = User::where('role', UserRole::ADMIN->value)->first();
+        $user = User::factory()->create([
+            'role' => UserRole::USER,
+            'pay_later_enabled' => true,
+            'credit_limit' => 10000,
+        ]);
+
+        $order1 = $this->createOrderForUser($user, 4000, PaymentMethod::PAY_LATER);
+        $this->payLater->placePayLaterOrder($order1, $user->id);
+        $order2 = $this->createOrderForUser($user, 4000, PaymentMethod::PAY_LATER);
+        $this->payLater->placePayLaterOrder($order2, $user->id);
+
+        $this->paymentService->recordPayLaterRepayment($user->id, 3000, PaymentMethod::CASH, $admin->id, idempotencyKey: 'fifo:cancel:1');
+        $this->assertEquals(3000.0, (float) $order1->fresh()->paid_amount);
+        $this->assertEquals(0.0, (float) $order2->fresh()->paid_amount);
+
+        // Cancel order1 -> released 3000 must reallocate FIFO to order2
+        $this->actingAs($admin)->post("/admin/orders/{$order1->id}/status", ['status' => OrderStatus::CANCELLED->value]);
+        $this->assertEquals(3000.0, (float) $order2->fresh()->paid_amount);
+        $this->assertEquals(PaymentStatus::PARTIAL, $order2->fresh()->payment_status);
+
+        // Admin cannot manually override payment_status on PAY_LATER orders
+        $this->actingAs($admin)
+            ->post("/admin/orders/{$order2->id}/payment-status", ['payment_status' => PaymentStatus::PAID->value])
+            ->assertSessionHas('error');
+        $this->assertEquals(PaymentStatus::PARTIAL, $order2->fresh()->payment_status);
+    }
+
+    public function test_razorpay_payment_replay_across_orders_is_blocked(): void
+    {
+        $user = User::factory()->create(['role' => UserRole::USER]);
+        $order1 = $this->createOrderForUser($user, 500, PaymentMethod::ONLINE);
+        $order2 = $this->createOrderForUser($user, 2000, PaymentMethod::ONLINE);
+
+        $this->paymentService->confirmRazorpayPayment(
+            userId: $user->id,
+            amount: 500,
+            gatewayOrderId: 'order_replay_1',
+            gatewayPaymentId: 'pay_replay_1',
+            gatewaySignature: 'sig_1',
+            orderId: $order1->id,
+        );
+
+        $this->expectException(\RuntimeException::class);
+        $this->paymentService->confirmRazorpayPayment(
+            userId: $user->id,
+            amount: 2000,
+            gatewayOrderId: 'order_replay_1',
+            gatewayPaymentId: 'pay_replay_1',
+            gatewaySignature: 'sig_1',
+            orderId: $order2->id,
+        );
     }
 }

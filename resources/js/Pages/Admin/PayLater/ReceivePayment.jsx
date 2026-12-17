@@ -3,10 +3,15 @@ import { Head, useForm } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import UserSearchSelect from '../../../Components/Finance/UserSearchSelect';
 import PayLaterNav from './PayLaterNav';
-import { balanceMeta } from '../../../utils/currency';
+import { formatInr } from '../../../utils/currency';
 
 export default function ReceivePayment({ users = [], selectedUserId = null, paymentMethods = [] }) {
     const [clientErrors, setClientErrors] = useState({});
+    const [idempotencyKey] = useState(() =>
+        typeof crypto !== 'undefined' && crypto.randomUUID
+            ? `pl_offline:${crypto.randomUUID()}`
+            : `pl_offline:${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+    );
     const { data, setData, post, processing, errors } = useForm({
         user_id: selectedUserId ? String(selectedUserId) : '',
         amount: '',
@@ -14,14 +19,20 @@ export default function ReceivePayment({ users = [], selectedUserId = null, paym
         transaction_reference: '',
         notes: '',
         confirm_immediately: true,
+        idempotency_key: idempotencyKey,
     });
 
     const selectedUser = users.find((u) => String(u.id) === String(data.user_id));
     const currentBal = Number(selectedUser?.current_balance || 0);
+    const creditLimit = Number(selectedUser?.credit_limit || 0);
+    const currentDue = Math.max(0, -currentBal);
     const payAmt = Number(data.amount || 0);
-    const projectedBal = currentBal + (Number.isFinite(payAmt) ? payAmt : 0);
-    const curMeta = balanceMeta(currentBal);
-    const projMeta = balanceMeta(projectedBal);
+    const validPayAmt = Number.isFinite(payAmt) && payAmt > 0 ? payAmt : 0;
+    const projectedBal = currentBal + validPayAmt;
+    const projectedDue = Math.max(0, -projectedBal);
+    const projectedAvail = selectedUser?.pay_later_enabled
+        ? Math.max(0, creditLimit + projectedBal)
+        : 0;
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -57,17 +68,27 @@ export default function ReceivePayment({ users = [], selectedUserId = null, paym
                 {selectedUser && (
                     <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 text-xs space-y-1">
                         <div className="flex justify-between">
-                            <span className="text-slate-500">Current Pay Later Balance</span>
-                            <span className={`font-bold ${curMeta.textClass}`}>{curMeta.formatted}</span>
+                            <span className="text-slate-500">Current Outstanding Dues</span>
+                            <span className={`font-bold tabular-nums ${currentDue > 0 ? 'text-rose-600' : 'text-slate-700'}`}>
+                                {formatInr(currentDue)}
+                            </span>
                         </div>
                         <div className="flex justify-between">
                             <span className="text-slate-500">Repayment Amount</span>
-                            <span className="font-bold text-emerald-700">+₹{payAmt.toFixed(2)}</span>
+                            <span className="font-bold text-emerald-700 tabular-nums">+{formatInr(validPayAmt)}</span>
                         </div>
                         <div className="flex justify-between border-t border-slate-200 pt-1 font-bold">
-                            <span>Balance After Repayment</span>
-                            <span className={projMeta.textClass}>{projMeta.formatted}</span>
+                            <span>Remaining Dues</span>
+                            <span className={`tabular-nums ${projectedDue > 0 ? 'text-rose-600' : 'text-emerald-700'}`}>
+                                {formatInr(projectedDue)}
+                            </span>
                         </div>
+                        {selectedUser.pay_later_enabled && (
+                            <div className="flex justify-between text-purple-700 font-bold">
+                                <span>Available Credit After Repayment</span>
+                                <span className="tabular-nums">{formatInr(projectedAvail)}</span>
+                            </div>
+                        )}
                     </div>
                 )}
 

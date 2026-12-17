@@ -13,7 +13,7 @@ export function balanceMeta(balance) {
     const num = Number(balance || 0);
     if (num > 0) {
         return {
-            label: 'Advance Available',
+            label: 'Credit Balance',
             badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
             textClass: 'text-emerald-700',
             formatted: `+₹${num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,

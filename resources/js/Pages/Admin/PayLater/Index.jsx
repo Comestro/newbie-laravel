@@ -9,6 +9,10 @@ export default function Index({ metrics = {}, accounts = [], filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
     const [role, setRole] = useState(filters.role || 'ALL');
     const [filter, setFilter] = useState(filters.filter || 'all');
+    const [enableModalUser, setEnableModalUser] = useState(null);
+    const [enableLimitInput, setEnableLimitInput] = useState('1000');
+    const [enableLimitError, setEnableLimitError] = useState('');
+    const [savingEnable, setSavingEnable] = useState(false);
 
     const applyFilters = (next = {}) => {
         router.get(
@@ -145,14 +149,17 @@ export default function Index({ metrics = {}, accounts = [], filters = {} }) {
                                                 aria-checked={Boolean(acc.pay_later_enabled)}
                                                 onClick={() => {
                                                     const nextEnabled = !acc.pay_later_enabled;
-                                                    const nextLimit = nextEnabled && Number(acc.credit_limit) <= 0
-                                                        ? 1000
-                                                        : acc.credit_limit;
+                                                    if (nextEnabled && Number(acc.credit_limit) <= 0) {
+                                                        setEnableModalUser(acc);
+                                                        setEnableLimitInput('1000');
+                                                        setEnableLimitError('');
+                                                        return;
+                                                    }
                                                     router.post(
                                                         `/admin/pay-later/users/${acc.id}/settings`,
                                                         {
                                                             pay_later_enabled: nextEnabled,
-                                                            credit_limit: nextLimit,
+                                                            credit_limit: acc.credit_limit,
                                                         },
                                                         { preserveScroll: true }
                                                     );
@@ -195,6 +202,75 @@ export default function Index({ metrics = {}, accounts = [], filters = {} }) {
                     </table>
                 </div>
             </div>
+
+            {enableModalUser && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+                    <form
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            const parsed = Number(enableLimitInput);
+                            if (!Number.isFinite(parsed) || parsed < 0) {
+                                setEnableLimitError('Please enter a valid credit limit (0 or higher).');
+                                return;
+                            }
+                            setSavingEnable(true);
+                            router.post(
+                                `/admin/pay-later/users/${enableModalUser.id}/settings`,
+                                {
+                                    pay_later_enabled: true,
+                                    credit_limit: parsed,
+                                },
+                                {
+                                    preserveScroll: true,
+                                    onSuccess: () => setEnableModalUser(null),
+                                    onFinish: () => setSavingEnable(false),
+                                }
+                            );
+                        }}
+                        noValidate
+                        className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl border border-slate-200 space-y-4"
+                    >
+                        <div>
+                            <h3 className="text-sm font-bold text-slate-900">Approve Pay Later Credit Limit</h3>
+                            <p className="text-xs text-slate-500 mt-0.5">
+                                Set and approve the credit limit for <span className="font-semibold text-slate-800">{enableModalUser.name}</span>.
+                            </p>
+                        </div>
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">Credit Limit (₹)</label>
+                            <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value={enableLimitInput}
+                                onChange={(e) => {
+                                    setEnableLimitInput(e.target.value);
+                                    setEnableLimitError('');
+                                }}
+                                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold"
+                                autoFocus
+                            />
+                            {enableLimitError && <p className="text-xs text-rose-600 mt-1">{enableLimitError}</p>}
+                        </div>
+                        <div className="flex justify-end gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setEnableModalUser(null)}
+                                className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={savingEnable}
+                                className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
+                            >
+                                {savingEnable ? 'Saving...' : 'Enable & Save Limit'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
         </AdminLayout>
     );
 }

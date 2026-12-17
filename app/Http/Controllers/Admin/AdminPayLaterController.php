@@ -2,16 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\OrderStatus;
-use App\Enums\PayLaterTransactionType;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentScope;
 use App\Enums\PaymentStatus;
-use App\Enums\RefundStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\PayLaterController;
-use App\Models\AuditLog;
 use App\Models\Order;
 use App\Models\PayLaterTransaction;
 use App\Models\Payment;
@@ -33,8 +28,7 @@ class AdminPayLaterController extends Controller
     public function __construct(
         private PayLaterService $payLater,
         private PaymentService $paymentService,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -127,7 +121,7 @@ class AdminPayLaterController extends Controller
 
     public function show(User $user): Response
     {
-        if (!in_array($user->role, [UserRole::USER, UserRole::RETAILER], true)) {
+        if (! in_array($user->role, [UserRole::USER, UserRole::RETAILER], true)) {
             abort(404);
         }
 
@@ -171,7 +165,7 @@ class AdminPayLaterController extends Controller
 
     public function updateSettings(Request $request, User $user): RedirectResponse
     {
-        if (!in_array($user->role, [UserRole::USER, UserRole::RETAILER], true)) {
+        if (! in_array($user->role, [UserRole::USER, UserRole::RETAILER], true)) {
             abort(404);
         }
 
@@ -193,7 +187,7 @@ class AdminPayLaterController extends Controller
             $updated->notifySafely(new PayLaterNotification(
                 event: 'settings_updated',
                 title: 'Pay Later Settings Updated',
-                message: "Pay Later is {$statusLabel} with limit ₹" . number_format((float) $updated->credit_limit, 2) . '.',
+                message: "Pay Later is {$statusLabel} with limit ₹".number_format((float) $updated->credit_limit, 2).'.',
             ));
         });
 
@@ -208,6 +202,7 @@ class AdminPayLaterController extends Controller
             ->get()
             ->map(function (User $u) {
                 $summary = $this->payLater->getSummary($u);
+
                 return [
                     'id' => $u->id,
                     'name' => $u->name,
@@ -216,6 +211,9 @@ class AdminPayLaterController extends Controller
                     'shop_name' => $u->retailerProfile?->shop_name,
                     'current_balance' => $summary['current_balance'],
                     'outstanding_due' => $summary['outstanding_due'],
+                    'credit_limit' => $summary['credit_limit'],
+                    'available_credit' => $summary['available_credit'],
+                    'pay_later_enabled' => $summary['pay_later_enabled'],
                 ];
             });
 
@@ -255,7 +253,7 @@ class AdminPayLaterController extends Controller
             recordedBy: (int) auth()->id(),
             transactionReference: $validated['transaction_reference'] ?? null,
             notes: $validated['notes'] ?? null,
-            idempotencyKey: $validated['idempotency_key'] ?? ('pl_offline:' . auth()->id() . ':' . Str::uuid()),
+            idempotencyKey: $validated['idempotency_key'] ?? ('pl_offline:'.auth()->id().':'.Str::uuid()),
             confirmImmediately: $confirmImmediately,
         );
 
@@ -265,7 +263,7 @@ class AdminPayLaterController extends Controller
                 $targetUser->notifySafely(new PayLaterNotification(
                     event: 'repayment_received',
                     title: 'Pay Later Repayment Recorded',
-                    message: '₹' . number_format((float) $payment->amount, 2) . " received ({$payment->receipt_number}).",
+                    message: '₹'.number_format((float) $payment->amount, 2)." received ({$payment->receipt_number}).",
                     amount: (float) $payment->amount,
                     balanceAfter: $newBalance,
                     url: '/pay-later',
@@ -273,7 +271,7 @@ class AdminPayLaterController extends Controller
             });
 
             return redirect()->route('admin.pay-later.show', $targetUser->id)
-                ->with('success', 'Repayment ₹' . number_format((float) $payment->amount, 2) . ' recorded!');
+                ->with('success', 'Repayment ₹'.number_format((float) $payment->amount, 2).' recorded!');
         }
 
         return redirect()->route('admin.pay-later.show', $targetUser->id)

@@ -17,12 +17,11 @@ class PaymentService
     public function __construct(
         private PayLaterService $payLater,
         private LifetimeShoppingService $lifetimeShopping,
-    ) {
-    }
+    ) {}
 
     public function generateReceiptNumber(Payment $payment): string
     {
-        return 'RCP-' . str_pad((string) $payment->id, 8, '0', STR_PAD_LEFT);
+        return 'RCP-'.str_pad((string) $payment->id, 8, '0', STR_PAD_LEFT);
     }
 
     public function recordPayLaterRepayment(
@@ -40,7 +39,7 @@ class PaymentService
             throw new \InvalidArgumentException('Payment amount must be greater than zero.');
         }
 
-        $isPendingCheque = $method === PaymentMethod::CHEQUE && !$confirmImmediately;
+        $isPendingCheque = $method === PaymentMethod::CHEQUE && ! $confirmImmediately;
         $status = $isPendingCheque ? PaymentStatus::PENDING : PaymentStatus::PAID;
 
         return DB::transaction(function () use (
@@ -176,14 +175,32 @@ class PaymentService
                 ->lockForUpdate()
                 ->first();
 
-            if ($existingByGatewayPayment && $existingByGatewayPayment->status === PaymentStatus::PAID) {
-                return $existingByGatewayPayment;
+            if ($existingByGatewayPayment) {
+                if ((int) $existingByGatewayPayment->user_id !== $userId) {
+                    throw new \RuntimeException('This Razorpay payment belongs to a different user.');
+                }
+                if ($orderId && $existingByGatewayPayment->order_id && (int) $existingByGatewayPayment->order_id !== (int) $orderId) {
+                    throw new \RuntimeException('This Razorpay payment has already been used for another order.');
+                }
+                if ($orderId && $existingByGatewayPayment->payment_scope === PaymentScope::PAY_LATER) {
+                    throw new \RuntimeException('This Razorpay payment was already applied to Pay Later.');
+                }
+                if (! $orderId && $existingByGatewayPayment->order_id) {
+                    throw new \RuntimeException('This Razorpay payment is already linked to an order.');
+                }
+                if ($existingByGatewayPayment->status === PaymentStatus::PAID) {
+                    if (PayLaterService::toPaise($existingByGatewayPayment->amount) !== $amountPaise) {
+                        throw new \RuntimeException('Razorpay payment amount mismatch.');
+                    }
+
+                    return $existingByGatewayPayment;
+                }
             }
 
             $scope = $orderId ? PaymentScope::ORDER : PaymentScope::PAY_LATER;
             $payment = $existingByGatewayPayment;
 
-            if (!$payment && $gatewayOrderId) {
+            if (! $payment && $gatewayOrderId) {
                 $payment = Payment::where('gateway', 'razorpay')
                     ->where('gateway_order_id', $gatewayOrderId)
                     ->where('user_id', $userId)
@@ -266,7 +283,7 @@ class PaymentService
 
             $locked->update([
                 'status' => PaymentStatus::FAILED,
-                'notes' => trim(($locked->notes ? $locked->notes . ' | ' : '') . 'Reversed: ' . ($reason ?: 'Admin reversal')),
+                'notes' => trim(($locked->notes ? $locked->notes.' | ' : '').'Reversed: '.($reason ?: 'Admin reversal')),
             ]);
 
             AuditLog::create([

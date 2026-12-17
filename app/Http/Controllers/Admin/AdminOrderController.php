@@ -38,18 +38,18 @@ class AdminOrderController extends Controller
         private PaymentService $paymentService,
         private LifetimeShoppingService $lifetimeShopping,
         private OrderCancellationRefundService $cancellationRefund,
-    ) {
-    }
+    ) {}
+
     public function index(Request $request): Response
     {
         $status = $request->query('status');
         $search = $request->query('search');
 
         $orders = Order::with(['user', 'invoice'])
-            ->when($status, fn($q) => $q->where('status', $status))
+            ->when($status, fn ($q) => $q->where('status', $status))
             ->when($search, function ($q) use ($search) {
                 $q->where('order_number', 'like', "%{$search}%")
-                    ->orWhereHas('user', fn($u) => $u->where('name', 'like', "%{$search}%"));
+                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"));
             })
             ->latest()
             ->paginate(10)
@@ -148,11 +148,11 @@ class AdminOrderController extends Controller
 
                 foreach ($mergedItems as $entry) {
                     $variant = $variants->get($entry['variant_id']);
-                    if (!$variant || !$variant->is_active) {
+                    if (! $variant || ! $variant->is_active) {
                         throw new \RuntimeException('One or more selected product variants are unavailable.');
                     }
                     if ($variant->stock < $entry['quantity']) {
-                        $label = ($variant->product?->name ?? 'Product') . ($variant->unit_size ? " ({$variant->unit_size})" : '');
+                        $label = ($variant->product?->name ?? 'Product').($variant->unit_size ? " ({$variant->unit_size})" : '');
                         throw new \RuntimeException("Insufficient stock for {$label}. Available: {$variant->stock}.");
                     }
 
@@ -173,11 +173,11 @@ class AdminOrderController extends Controller
                 $discount = isset($validated['discount']) ? (float) $validated['discount'] : 0.0;
                 $totalAmount = max(0, round($subtotal - $discount + $deliveryFee, 2));
 
-                $address = !empty($validated['address_id'])
+                $address = ! empty($validated['address_id'])
                     ? Address::where('user_id', $retailer->id)->find($validated['address_id'])
                     : null;
 
-                if (!$address) {
+                if (! $address) {
                     $address = $retailer->addresses->sortByDesc('is_default')->first();
                 }
 
@@ -204,17 +204,17 @@ class AdminOrderController extends Controller
                     'subtotal' => $subtotal,
                     'discount' => $discount,
                     'delivery_fee' => $deliveryFee,
-                    'order_number' => 'TMP-' . Str::uuid(),
+                    'order_number' => 'TMP-'.Str::uuid(),
                     'address' => $addressSnapshot,
                     'status' => $status,
                     'payment_status' => ($isPaid && $paymentMethod !== PaymentMethod::PAY_LATER) ? PaymentStatus::PAID : PaymentStatus::PENDING,
                     'payment_method' => $paymentMethod,
                     'confirmed_at' => in_array($status, [OrderStatus::CONFIRMED, OrderStatus::PROCESSING, OrderStatus::SHIPPED, OrderStatus::DELIVERED], true) ? now() : null,
                     'delivered_at' => $status === OrderStatus::DELIVERED ? now() : null,
-                    'admin_notes' => !empty($validated['admin_notes']) ? Str::ucfirst(trim($validated['admin_notes'])) : null,
+                    'admin_notes' => ! empty($validated['admin_notes']) ? Str::ucfirst(trim($validated['admin_notes'])) : null,
                 ]);
 
-                $orderNumber = 'ORD' . str_pad((string) $order->id, 8, '0', STR_PAD_LEFT);
+                $orderNumber = 'ORD'.str_pad((string) $order->id, 8, '0', STR_PAD_LEFT);
                 $order->update(['order_number' => $orderNumber]);
 
                 foreach ($lineItems as $item) {
@@ -332,54 +332,59 @@ class AdminOrderController extends Controller
             'admin_notes' => 'nullable|string|max:1000',
         ]);
 
-        DB::transaction(function () use ($order, $validated) {
-            $existingItems = $order->items()->with('variant')->get()->keyBy('id');
-            $submittedIds = collect($validated['items'])->pluck('id')->all();
+        try {
+            DB::transaction(function () use ($order, $validated) {
+                $lockedOrder = Order::where('id', $order->id)->lockForUpdate()->firstOrFail();
+                $existingItems = $lockedOrder->items()->with('variant')->get()->keyBy('id');
+                $submittedIds = collect($validated['items'])->pluck('id')->all();
 
-            // Restore stock for removed items
-            foreach ($existingItems->whereNotIn('id', $submittedIds) as $removedItem) {
-                $removedItem->variant?->increment('stock', $removedItem->quantity);
-            }
-            $order->items()->whereNotIn('id', $submittedIds)->delete();
-
-            // Adjust stock for updated quantities
-            foreach ($validated['items'] as $itemData) {
-                $item = $existingItems->get($itemData['id']);
-                if ($item) {
-                    $qty = (int) $itemData['quantity'];
-                    $diff = $qty - $item->quantity;
-
-                    if ($diff > 0 && $item->variant) {
-                        $item->variant->decrement('stock', min($diff, $item->variant->stock));
-                    } elseif ($diff < 0 && $item->variant) {
-                        $item->variant->increment('stock', abs($diff));
-                    }
-
-                    $item->update([
-                        'quantity' => $qty,
-                        'total' => $item->price * $qty,
-                    ]);
+                // Restore stock for removed items
+                foreach ($existingItems->whereNotIn('id', $submittedIds) as $removedItem) {
+                    $removedItem->variant?->increment('stock', $removedItem->quantity);
                 }
-            }
+                $lockedOrder->items()->whereNotIn('id', $submittedIds)->delete();
 
-            $previousTotal = (float) $order->total_amount;
-            $subtotal = (float) $order->items()->sum('total');
-            $totalAmount = max(0, $subtotal - (float) $order->discount + (float) $order->delivery_fee);
+                // Adjust stock for updated quantities
+                foreach ($validated['items'] as $itemData) {
+                    $item = $existingItems->get($itemData['id']);
+                    if ($item) {
+                        $qty = (int) $itemData['quantity'];
+                        $diff = $qty - $item->quantity;
 
-            $adminNotes = array_key_exists('admin_notes', $validated)
-                ? (filled($validated['admin_notes']) ? Str::ucfirst(trim($validated['admin_notes'])) : null)
-                : $order->admin_notes;
+                        if ($diff > 0 && $item->variant) {
+                            $item->variant->decrement('stock', min($diff, $item->variant->stock));
+                        } elseif ($diff < 0 && $item->variant) {
+                            $item->variant->increment('stock', abs($diff));
+                        }
 
-            $order->update([
-                'subtotal' => $subtotal,
-                'total_amount' => $totalAmount,
-                'admin_notes' => $adminNotes,
-            ]);
+                        $item->update([
+                            'quantity' => $qty,
+                            'total' => $item->price * $qty,
+                        ]);
+                    }
+                }
 
-            if ($order->payment_method === PaymentMethod::PAY_LATER) {
-                $this->payLater->adjustPayLaterOrder($order->fresh(), $previousTotal, $totalAmount, auth()->id());
-            }
-        });
+                $previousTotal = (float) $lockedOrder->total_amount;
+                $subtotal = (float) $lockedOrder->items()->sum('total');
+                $totalAmount = max(0, $subtotal - (float) $lockedOrder->discount + (float) $lockedOrder->delivery_fee);
+
+                $adminNotes = array_key_exists('admin_notes', $validated)
+                    ? (filled($validated['admin_notes']) ? Str::ucfirst(trim($validated['admin_notes'])) : null)
+                    : $lockedOrder->admin_notes;
+
+                $lockedOrder->update([
+                    'subtotal' => $subtotal,
+                    'total_amount' => $totalAmount,
+                    'admin_notes' => $adminNotes,
+                ]);
+
+                if ($lockedOrder->payment_method === PaymentMethod::PAY_LATER) {
+                    $this->payLater->adjustPayLaterOrder($lockedOrder->fresh(), $previousTotal, $totalAmount, auth()->id());
+                }
+            });
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         $order->user?->notifySafely(new OrderUpdatedNotification($order->fresh(), 'edited'));
 
@@ -399,14 +404,14 @@ class AdminOrderController extends Controller
             return back()->with('error', 'Cancelled orders cannot be moved back to an active status.');
         }
 
-        if ($previousStatus === OrderStatus::DELIVERED && !in_array($newStatus, [OrderStatus::DELIVERED, OrderStatus::CANCELLED], true)) {
+        if ($previousStatus === OrderStatus::DELIVERED && ! in_array($newStatus, [OrderStatus::DELIVERED, OrderStatus::CANCELLED], true)) {
             return back()->with('error', 'Delivered orders cannot change fulfillment status.');
         }
 
         if ($newStatus === OrderStatus::CANCELLED) {
             $preview = $this->cancellationRefund->buildCancellationPreview($order);
             $destination = $request->input('refund_destination');
-            if (!$destination && $preview['refundable_amount'] > 0) {
+            if (! $destination && $preview['refundable_amount'] > 0) {
                 $destination = RefundDestination::NONE->value;
             }
 
@@ -471,8 +476,12 @@ class AdminOrderController extends Controller
 
     public function updatePaymentStatus(Request $request, Order $order): RedirectResponse
     {
+        if ($order->payment_method === PaymentMethod::PAY_LATER) {
+            return back()->with('error', 'Pay Later order payment status is derived from Pay Later repayments. Please record a repayment in Pay Later Management.');
+        }
+
         $request->validate([
-            'payment_status' => 'required',
+            'payment_status' => ['required', Rule::enum(PaymentStatus::class)],
             'refunded_amount' => 'nullable|numeric|min:0',
         ]);
 
@@ -528,4 +537,3 @@ class AdminOrderController extends Controller
         ]);
     }
 }
-
