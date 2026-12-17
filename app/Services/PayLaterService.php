@@ -370,6 +370,25 @@ class PayLaterService
         });
     }
 
+    public function postOrderRefundCredit(Order $order, Refund $refund, ?int $actorId = null): ?PayLaterTransaction
+    {
+        $amountPaise = self::toPaise($refund->amount);
+        if ($amountPaise <= 0) {
+            return null;
+        }
+
+        return $this->postTransaction(
+            userId: $order->user_id,
+            type: PayLaterTransactionType::RETURN,
+            amountPaise: $amountPaise,
+            idempotencyKey: "pay_later:order:{$order->id}:refund:{$refund->id}",
+            orderId: $order->id,
+            paymentId: $refund->payment_id,
+            description: "Order #{$order->order_number} refund credited to Pay Later ({$refund->refund_number})",
+            actorId: $actorId ?? $refund->processed_by,
+        );
+    }
+
     public function postRefundDebit(Refund $refund, ?int $actorId = null): ?PayLaterTransaction
     {
         $amountPaise = self::toPaise($refund->amount);

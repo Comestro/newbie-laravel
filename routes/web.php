@@ -174,6 +174,7 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
             Route::post('/orders', [AdminOrderController::class, 'store'])->name('orders.store');
             Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
             Route::put('/orders/{order}', [AdminOrderController::class, 'update'])->name('orders.update');
+            Route::post('/orders/{order}/cancel', [AdminOrderController::class, 'cancel'])->name('orders.cancel');
             Route::post('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
             Route::post('/orders/{order}/payment-status', [AdminOrderController::class, 'updatePaymentStatus'])->name('orders.payment-status');
             Route::post('/orders/{order}/generate-invoice', [AdminOrderController::class, 'generateInvoice'])->name('orders.generate-invoice');
@@ -217,9 +218,6 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
             Route::post('/pay-later/payments', [AdminPayLaterController::class, 'storeRepayment'])->name('pay-later.payments.store');
             Route::post('/pay-later/payments/{payment}/confirm', [AdminPayLaterController::class, 'confirmPayment'])->name('pay-later.payments.confirm');
             Route::post('/pay-later/payments/{payment}/reverse', [AdminPayLaterController::class, 'reversePayment'])->name('pay-later.payments.reverse');
-            Route::get('/pay-later/refunds', [AdminPayLaterController::class, 'refunds'])->name('pay-later.refunds');
-            Route::post('/pay-later/refunds', [AdminPayLaterController::class, 'storeRefund'])->name('pay-later.refunds.store');
-            Route::post('/pay-later/refunds/{refund}/complete', [AdminPayLaterController::class, 'completeRefund'])->name('pay-later.refunds.complete');
         });
 
         Route::middleware(EnsureUserIsAdmin::class . ':coupons')->group(function () {

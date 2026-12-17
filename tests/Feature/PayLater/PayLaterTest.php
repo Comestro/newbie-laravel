@@ -18,7 +18,6 @@ use App\Models\User;
 use App\Services\LifetimeShoppingService;
 use App\Services\PayLaterService;
 use App\Services\PaymentService;
-use App\Services\RefundService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -29,7 +28,6 @@ class PayLaterTest extends TestCase
 
     private PayLaterService $payLater;
     private PaymentService $paymentService;
-    private RefundService $refundService;
 
     protected function setUp(): void
     {
@@ -38,7 +36,6 @@ class PayLaterTest extends TestCase
 
         $this->payLater = app(PayLaterService::class);
         $this->paymentService = app(PaymentService::class);
-        $this->refundService = app(RefundService::class);
     }
 
     private function createOrderForUser(
@@ -371,9 +368,10 @@ class PayLaterTest extends TestCase
         $this->assertTrue($lifetime->isOrderEligible($order->fresh()));
         $this->assertEquals(2000.0, $this->payLater->getBalance($user->id));
 
-        // Refund 1500 advance -> +500 advance remaining
-        $this->refundService->createAndProcessRefund($user->id, 1500, 'CASH', 'Advance return', $admin->id, paymentId: $payment->id);
-        $this->assertEquals(500.0, $this->payLater->getBalance($user->id));
+        // Reverse payment -> order becomes PENDING & ineligible, balance returns to -5000
+        $this->paymentService->reversePayment($payment, $admin->id, 'Cheque bounced');
+        $this->assertEquals(-5000.0, $this->payLater->getBalance($user->id));
+        $this->assertFalse($lifetime->isOrderEligible($order->fresh()));
     }
 
     public function test_authorization_and_staff_pay_later_permissions(): void

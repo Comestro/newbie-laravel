@@ -61,6 +61,65 @@ export default function OrderDetail({ order, backUrl = '/my-orders' }) {
                 </div>
             </div>
 
+            {/* Cancellation & Refund Summary */}
+            {(order.status === 'CANCELLED' || order.status?.value === 'CANCELLED') && (
+                <div className="bg-rose-50/60 rounded-2xl border border-rose-200/80 p-4 sm:p-5 space-y-2.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-rose-900">Order Cancelled</span>
+                        {order.cancelled_at && (
+                            <span className="text-[11px] text-rose-700">
+                                {new Date(order.cancelled_at).toLocaleString('en-IN')}
+                            </span>
+                        )}
+                    </div>
+                    {order.refunds && order.refunds.length > 0 && (() => {
+                        const r = order.refunds[order.refunds.length - 1];
+                        const destLabel = {
+                            PAY_LATER_CREDIT: 'Pay Later Credit',
+                            LOYALTY_POINTS: 'Loyalty Points',
+                            PAY_LATER_REVERSAL: 'Pay Later Credit Restored',
+                            ORIGINAL_PAYMENT_METHOD: 'Original Payment Method',
+                        }[r.refund_destination] || r.refund_destination;
+                        return (
+                            <div className="bg-white rounded-xl border border-rose-100 p-3 space-y-1">
+                                <div className="flex justify-between">
+                                    <span className="text-slate-500">Refund Reference</span>
+                                    <span className="font-bold text-slate-900">{r.refund_number} ({r.status})</span>
+                                </div>
+                                {r.cancellation_reason && (
+                                    <div className="flex justify-between gap-3">
+                                        <span className="text-slate-500">Reason</span>
+                                        <span className="text-slate-800 text-right">{r.cancellation_reason}</span>
+                                    </div>
+                                )}
+                                {Number(r.amount) > 0 && (
+                                    <div className="flex justify-between">
+                                        <span className="text-slate-500">Refund Amount</span>
+                                        <span className="font-bold text-emerald-700">₹{Number(r.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                    </div>
+                                )}
+                                <div className="flex justify-between">
+                                    <span className="text-slate-500">Destination</span>
+                                    <span className="font-semibold text-purple-700">{destLabel}</span>
+                                </div>
+                                {Number(r.restored_loyalty_points) > 0 && (
+                                    <div className="flex justify-between">
+                                        <span className="text-slate-500">Redeemed Points Restored</span>
+                                        <span className="font-semibold text-slate-900">{Number(r.restored_loyalty_points).toLocaleString()} pts</span>
+                                    </div>
+                                )}
+                                {Number(r.converted_loyalty_points) > 0 && (
+                                    <div className="flex justify-between">
+                                        <span className="text-slate-500">Additional Loyalty Refund</span>
+                                        <span className="font-bold text-purple-700">+{Number(r.converted_loyalty_points).toLocaleString()} pts</span>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })()}
+                </div>
+            )}
+
             {/* Admin Note */}
             {order.admin_notes && (
                 <div className="bg-amber-50/80 rounded-2xl border border-amber-200/80 p-4 text-xs text-amber-900">

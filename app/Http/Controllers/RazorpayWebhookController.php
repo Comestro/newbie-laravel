@@ -7,7 +7,6 @@ use App\Models\Refund;
 use App\Models\User;
 use App\Services\PaymentService;
 use App\Services\RazorpayService;
-use App\Services\RefundService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -16,7 +15,6 @@ class RazorpayWebhookController extends Controller
     public function __construct(
         private RazorpayService $razorpay,
         private PaymentService $paymentService,
-        private RefundService $refundService,
     ) {
     }
 
@@ -70,7 +68,10 @@ class RazorpayWebhookController extends Controller
                     ->where('status', RefundStatus::PENDING->value)
                     ->first();
                 if ($refund) {
-                    $this->refundService->completePendingRefund($refund, $refund->processed_by ?? $refund->user_id);
+                    $refund->update([
+                        'status' => RefundStatus::COMPLETED,
+                        'refunded_at' => now(),
+                    ]);
                 }
             }
         }

@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
+import CancelOrderModal from '../../../Components/Admin/CancelOrderModal';
 import { ArrowLeft, Check, FilePlus2, Pencil, Receipt, RefreshCw, Trash2, X, XCircle } from 'lucide-react';
 
-export default function Show({ order, statuses = [], paymentStatuses = [], payLaterSummary = null }) {
+export default function Show({ order, statuses = [], paymentStatuses = [], payLaterSummary = null, cancellationPreview = null }) {
     const currentStatus = order.status?.value || order.status;
     const [selectedStatus, setSelectedStatus] = useState(currentStatus);
     const [selectedPaymentStatus, setSelectedPaymentStatus] = useState(order.payment_status?.value || order.payment_status);
+    const [showCancelModal, setShowCancelModal] = useState(false);
 
     const isEditable = !['SHIPPED', 'DELIVERED', 'CANCELLED'].includes(currentStatus);
     const [isEditing, setIsEditing] = useState(false);
@@ -23,6 +25,10 @@ export default function Show({ order, statuses = [], paymentStatuses = [], payLa
 
     const handleUpdateStatus = (statusOverride = null) => {
         const statusToSave = typeof statusOverride === 'string' ? statusOverride : selectedStatus;
+        if (statusToSave === 'CANCELLED') {
+            setShowCancelModal(true);
+            return;
+        }
         router.post(`/admin/orders/${order.id}/status`, { status: statusToSave }, { preserveScroll: true });
     };
 
@@ -306,7 +312,7 @@ export default function Show({ order, statuses = [], paymentStatuses = [], payLa
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={() => handleUpdateStatus('CANCELLED')}
+                                    onClick={() => setShowCancelModal(true)}
                                     disabled={isEditing}
                                     className="py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 disabled:opacity-50 font-semibold text-xs rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer"
                                 >
@@ -417,8 +423,69 @@ export default function Show({ order, statuses = [], paymentStatuses = [], payLa
                             <p className="text-slate-400 mt-1">📞 {address.phone}</p>
                         </div>
                     </div>
+
+                    {currentStatus === 'CANCELLED' && (
+                        <div className="bg-rose-50/70 rounded-xl border border-rose-200/80 p-4 shadow-xs text-xs space-y-2">
+                            <div className="flex items-center justify-between">
+                                <h4 className="font-bold text-rose-900 uppercase tracking-wider">Cancellation & Refund</h4>
+                                {order.cancelled_at && (
+                                    <span className="text-[11px] text-rose-700">
+                                        {new Date(order.cancelled_at).toLocaleDateString('en-IN')}
+                                    </span>
+                                )}
+                            </div>
+                            {order.refunds && order.refunds.length > 0 ? (() => {
+                                const r = order.refunds[order.refunds.length - 1];
+                                return (
+                                    <div className="bg-white rounded-lg border border-rose-100 p-3 space-y-1">
+                                        <div className="flex justify-between">
+                                            <span className="text-slate-500">Ref #</span>
+                                            <span className="font-bold text-slate-900">{r.refund_number} ({r.status})</span>
+                                        </div>
+                                        {Number(r.amount) > 0 && (
+                                            <div className="flex justify-between">
+                                                <span className="text-slate-500">Refund Amount</span>
+                                                <span className="font-bold text-emerald-700">₹{Number(r.amount).toFixed(2)}</span>
+                                            </div>
+                                        )}
+                                        <div className="flex justify-between">
+                                            <span className="text-slate-500">Destination</span>
+                                            <span className="font-semibold text-purple-700">{String(r.refund_destination).replaceAll('_', ' ')}</span>
+                                        </div>
+                                        {Number(r.restored_loyalty_points) > 0 && (
+                                            <div className="flex justify-between">
+                                                <span className="text-slate-500">Points Restored</span>
+                                                <span className="font-semibold">{Number(r.restored_loyalty_points).toLocaleString()} pts</span>
+                                            </div>
+                                        )}
+                                        {Number(r.converted_loyalty_points) > 0 && (
+                                            <div className="flex justify-between">
+                                                <span className="text-slate-500">Loyalty Refund</span>
+                                                <span className="font-bold text-purple-700">+{Number(r.converted_loyalty_points).toLocaleString()} pts</span>
+                                            </div>
+                                        )}
+                                        {r.cancellation_reason && (
+                                            <p className="text-[11px] text-slate-500 pt-1 border-t border-slate-100">
+                                                Reason: {r.cancellation_reason}
+                                            </p>
+                                        )}
+                                    </div>
+                                );
+                            })() : (
+                                <p className="text-rose-800">No monetary refund required (unpaid order).</p>
+                            )}
+                        </div>
+                    )}
                 </div>
             </div>
+
+            {showCancelModal && (
+                <CancelOrderModal
+                    order={order}
+                    preview={cancellationPreview}
+                    onClose={() => setShowCancelModal(false)}
+                />
+            )}
         </AdminLayout>
     );
 }

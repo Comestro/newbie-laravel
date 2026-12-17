@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\RefundDestination;
 use App\Enums\RefundStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Refund extends Model
 {
@@ -13,7 +13,11 @@ class Refund extends Model
 
     protected $casts = [
         'status' => RefundStatus::class,
+        'refund_destination' => RefundDestination::class,
         'amount' => 'decimal:2',
+        'converted_loyalty_points' => 'integer',
+        'restored_loyalty_points' => 'integer',
+        'conversion_rate' => 'integer',
         'refunded_at' => 'datetime',
     ];
 

@@ -20,7 +20,6 @@ use App\Models\User;
 use App\Notifications\PayLaterNotification;
 use App\Services\PayLaterService;
 use App\Services\PaymentService;
-use App\Services\RefundService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +33,6 @@ class AdminPayLaterController extends Controller
     public function __construct(
         private PayLaterService $payLater,
         private PaymentService $paymentService,
-        private RefundService $refundService,
     ) {
     }
 
@@ -298,74 +296,5 @@ class AdminPayLaterController extends Controller
         $this->paymentService->reversePayment($payment, (int) auth()->id(), $validated['reason']);
 
         return back()->with('success', 'Pay Later repayment reversed.');
-    }
-
-    public function refunds(): Response
-    {
-        $refunds = Refund::with(['user:id,name,role', 'payment:id,receipt_number', 'processor:id,name'])
-            ->latest('id')
-            ->paginate(20)
-            ->withQueryString();
-
-        $refundableUsers = User::whereIn('role', [UserRole::USER->value, UserRole::RETAILER->value])
-            ->orderBy('name')
-            ->get()
-            ->map(function (User $u) {
-                $bal = $this->payLater->getBalance($u->id);
-                return [
-                    'id' => $u->id,
-                    'name' => $u->name,
-                    'role' => $u->role?->value ?? (string) $u->role,
-                    'refundable_balance' => $bal > 0 ? $bal : 0.0,
-                ];
-            })
-            ->filter(fn (array $row) => $row['refundable_balance'] > 0)
-            ->values();
-
-        return Inertia::render('Admin/PayLater/Refunds', [
-            'refunds' => $refunds,
-            'refundableUsers' => $refundableUsers,
-        ]);
-    }
-
-    public function storeRefund(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'user_id' => 'required|integer|exists:users,id',
-            'amount' => 'required|numeric|min:1|max:5000000',
-            'refund_method' => 'required|string|in:CASH,UPI,BANK_TRANSFER,RAZORPAY,MANUAL',
-            'reason' => 'required|string|max:500',
-            'payment_id' => 'nullable|integer|exists:payments,id',
-            'idempotency_key' => 'nullable|string|max:120',
-            'complete_immediately' => 'nullable|boolean',
-        ]);
-
-        try {
-            $refund = $this->refundService->createAndProcessRefund(
-                userId: (int) $validated['user_id'],
-                amount: (float) $validated['amount'],
-                refundMethod: $validated['refund_method'],
-                reason: $validated['reason'],
-                processedBy: (int) auth()->id(),
-                paymentId: isset($validated['payment_id']) ? (int) $validated['payment_id'] : null,
-                idempotencyKey: $validated['idempotency_key'] ?? null,
-                completeImmediately: $request->boolean('complete_immediately', true),
-            );
-        } catch (\RuntimeException|\InvalidArgumentException $e) {
-            return back()->with('error', $e->getMessage());
-        }
-
-        return back()->with('success', "Refund {$refund->refund_number} processed successfully.");
-    }
-
-    public function completeRefund(Refund $refund): RedirectResponse
-    {
-        try {
-            $completed = $this->refundService->completePendingRefund($refund, (int) auth()->id());
-        } catch (\RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
-        }
-
-        return back()->with('success', "Refund {$completed->refund_number} marked completed.");
     }
 }

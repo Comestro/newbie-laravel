@@ -45,7 +45,7 @@ class CustomerPortalController extends Controller
     {
         $order = Order::where('order_number', $orderNumber)
             ->where('user_id', Auth::id())
-            ->with(['items.variant.product', 'address', 'invoice'])
+            ->with(['items.variant.product', 'address', 'invoice', 'refunds'])
             ->firstOrFail();
 
         return Inertia::render('Customer/OrderShow', [

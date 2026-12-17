@@ -78,6 +78,11 @@ class Order extends Model
         return $this->hasMany(Refund::class);
     }
 
+    public function latestRefund(): HasOne
+    {
+        return $this->hasOne(Refund::class)->latestOfMany();
+    }
+
     /**
      * Build 7d, 30d, 12m chart series and status breakdown (optionally scoped to one user).
      */

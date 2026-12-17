@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentScope;
 use App\Enums\PaymentStatus;
+use App\Enums\RefundDestination;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Address;
@@ -19,6 +20,7 @@ use App\Models\ProductVariant;
 use App\Models\User;
 use App\Notifications\OrderUpdatedNotification;
 use App\Services\LifetimeShoppingService;
+use App\Services\OrderCancellationRefundService;
 use App\Services\PayLaterService;
 use App\Services\PaymentService;
 use Illuminate\Http\RedirectResponse;
@@ -35,6 +37,7 @@ class AdminOrderController extends Controller
         private PayLaterService $payLater,
         private PaymentService $paymentService,
         private LifetimeShoppingService $lifetimeShopping,
+        private OrderCancellationRefundService $cancellationRefund,
     ) {
     }
     public function index(Request $request): Response
@@ -277,16 +280,43 @@ class AdminOrderController extends Controller
 
     public function show(Order $order): Response
     {
-        $order->load(['items.variant.product', 'address', 'user', 'payments', 'invoice']);
+        $order->load(['items.variant.product', 'address', 'user', 'payments', 'refunds', 'invoice']);
 
         return Inertia::render('Admin/Orders/Show', [
             'order' => $order,
             'statuses' => OrderStatus::cases(),
             'paymentStatuses' => PaymentStatus::cases(),
+            'cancellationPreview' => $this->cancellationRefund->buildCancellationPreview($order),
             'payLaterSummary' => ($order->user && $order->payment_method === PaymentMethod::PAY_LATER)
                 ? $this->payLater->getSummary($order->user)
                 : null,
         ]);
+    }
+
+    public function cancel(Request $request, Order $order): RedirectResponse
+    {
+        $validated = $request->validate([
+            'refund_destination' => 'nullable|string|max:50',
+            'cancellation_reason' => 'nullable|string|max:500',
+        ]);
+
+        try {
+            $result = $this->cancellationRefund->cancelOrderAndProcessRefund(
+                order: $order,
+                refundDestination: $validated['refund_destination'] ?? null,
+                cancellationReason: $validated['cancellation_reason'] ?? null,
+                actorId: (int) auth()->id(),
+                ipAddress: $request->ip(),
+            );
+        } catch (\InvalidArgumentException|\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        if ($result['already_cancelled']) {
+            return back()->with('info', 'Order is already cancelled.');
+        }
+
+        return back()->with('success', 'Order cancelled and refund processed successfully.');
     }
 
     public function update(Request $request, Order $order): RedirectResponse
@@ -373,39 +403,38 @@ class AdminOrderController extends Controller
             return back()->with('error', 'Delivered orders cannot change fulfillment status.');
         }
 
+        if ($newStatus === OrderStatus::CANCELLED) {
+            $preview = $this->cancellationRefund->buildCancellationPreview($order);
+            $destination = $request->input('refund_destination');
+            if (!$destination && $preview['refundable_amount'] > 0) {
+                $destination = RefundDestination::NONE->value;
+            }
+
+            try {
+                $this->cancellationRefund->cancelOrderAndProcessRefund(
+                    order: $order,
+                    refundDestination: $destination,
+                    cancellationReason: $request->input('cancellation_reason'),
+                    actorId: (int) auth()->id(),
+                    ipAddress: $request->ip(),
+                );
+            } catch (\InvalidArgumentException|\RuntimeException $e) {
+                return back()->with('error', $e->getMessage());
+            }
+
+            return back()->with('success', 'Order status updated successfully.');
+        }
+
         $data = ['status' => $newStatus];
 
         match ($newStatus) {
             OrderStatus::CONFIRMED => $data['confirmed_at'] = $order->confirmed_at ?? now(),
             OrderStatus::SHIPPED => $data['shipped_at'] = $order->shipped_at ?? now(),
             OrderStatus::DELIVERED => $data['delivered_at'] = $order->delivered_at ?? now(),
-            OrderStatus::CANCELLED => $data['cancelled_at'] = $order->cancelled_at ?? now(),
             default => null,
         };
 
         DB::transaction(function () use ($order, $data, $previousStatus, $newStatus) {
-            if ($previousStatus !== OrderStatus::CANCELLED && $newStatus === OrderStatus::CANCELLED) {
-                $order->loadMissing('items.variant');
-                foreach ($order->items as $item) {
-                    $item->variant?->increment('stock', $item->quantity);
-                }
-
-                if ($order->user) {
-                    LoyaltyTransaction::refundOrderLoyalty($order->user, $order->id, $order->order_number);
-                }
-
-                if ($order->payment_method === PaymentMethod::PAY_LATER) {
-                    $this->payLater->cancelPayLaterOrder($order, auth()->id());
-                }
-
-                $order->update($data);
-
-                if ($order->user && $previousStatus === OrderStatus::DELIVERED) {
-                    $this->lifetimeShopping->syncForUser($order->user, $order);
-                }
-
-                return;
-            }
 
             if ($previousStatus !== OrderStatus::DELIVERED && $newStatus === OrderStatus::DELIVERED) {
                 $pendingEarned = LoyaltyTransaction::where('order_id', $order->id)
