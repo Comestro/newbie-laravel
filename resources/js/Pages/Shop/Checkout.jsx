@@ -4,12 +4,12 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import ShopLayout from '../../Layouts/ShopLayout';
 import AddressFormFields from '../../Components/Portal/AddressFormFields';
-import AccountBalanceBanner from '../../Components/Finance/AccountBalanceBanner';
 import { useCart } from '../../Context/CartContext';
 import { openRazorpayCheckout, startMembershipCheckout } from '../../utils/razorpay';
-import { ShieldAlert, Clock, AlertCircle, CreditCard, Banknote, Coins, Crown, Ticket, X } from 'lucide-react';
+import { formatInr } from '../../utils/currency';
+import { ShieldAlert, Clock, AlertCircle, CreditCard, Banknote, Coins, Crown, Ticket, X, Wallet } from 'lucide-react';
 
-export default function Checkout({ addresses = [], deliveryCharge = 15, appliedOffer = null, accountSummary = null }) {
+export default function Checkout({ addresses = [], deliveryCharge = 15, appliedOffer = null, payLaterSummary = null }) {
     const { auth, loyaltyConfig = {} } = usePage().props;
     const isRetailer = Boolean(auth?.user?.is_retailer);
     const isKycApproved = Boolean(auth?.user?.is_kyc_approved);
@@ -469,6 +469,43 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                 </div>
                                 <CreditCard className="w-4 h-4 text-purple-600" />
                             </label>
+
+                            {payLaterSummary?.pay_later_enabled && (() => {
+                                const availCredit = Number(payLaterSummary.available_credit || 0);
+                                const hasEnough = grandTotal <= availCredit;
+                                return (
+                                    <label
+                                        onClick={() => hasEnough && setPaymentMethod('PAY_LATER')}
+                                        className={`flex items-center justify-between gap-3 p-3.5 border rounded-xl transition ${
+                                            !hasEnough
+                                                ? 'border-slate-200 bg-slate-50 opacity-60 cursor-not-allowed'
+                                                : paymentMethod === 'PAY_LATER'
+                                                ? 'border-purple-500 bg-purple-50/40 cursor-pointer'
+                                                : 'border-slate-200/80 hover:border-slate-300 bg-white cursor-pointer'
+                                        }`}
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <input
+                                                type="radio"
+                                                name="payment_method"
+                                                disabled={!hasEnough}
+                                                checked={paymentMethod === 'PAY_LATER'}
+                                                onChange={() => hasEnough && setPaymentMethod('PAY_LATER')}
+                                                className="accent-purple-600"
+                                            />
+                                            <div>
+                                                <span className="font-semibold text-xs text-slate-900 block">Pay Later</span>
+                                                <span className="text-[11px] text-slate-400">
+                                                    {hasEnough
+                                                        ? `Place your order now and pay later. Available credit: ${formatInr(availCredit)}`
+                                                        : `Insufficient Pay Later limit (Available: ${formatInr(availCredit)})`}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <Wallet className="w-4 h-4 text-purple-600" />
+                                    </label>
+                                );
+                            })()}
                         </div>
                     </div>
 
@@ -614,11 +651,30 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                 </div>
                             </div>
 
-                            {accountSummary && (
-                                <div className="mt-4">
-                                    <AccountBalanceBanner accountSummary={accountSummary} orderAmount={grandTotal} />
-                                </div>
-                            )}
+                            {paymentMethod === 'PAY_LATER' && payLaterSummary?.pay_later_enabled && (() => {
+                                const availCredit = Number(payLaterSummary.available_credit || 0);
+                                const remainingCredit = Math.max(0, availCredit - grandTotal);
+                                return (
+                                    <div className="mt-4 rounded-xl border border-purple-200/80 bg-purple-50/40 p-3.5 text-xs space-y-1.5">
+                                        <div className="flex justify-between text-slate-600">
+                                            <span>Order Total</span>
+                                            <span className="font-bold text-slate-900">{formatInr(grandTotal)}</span>
+                                        </div>
+                                        <div className="flex justify-between text-slate-600">
+                                            <span>Available Credit</span>
+                                            <span className="font-bold text-purple-700">{formatInr(availCredit)}</span>
+                                        </div>
+                                        <div className="flex justify-between text-slate-600">
+                                            <span>Remaining Credit</span>
+                                            <span className="font-bold text-slate-900">{formatInr(remainingCredit)}</span>
+                                        </div>
+                                        <div className="flex justify-between border-t border-purple-200/70 pt-1.5 font-bold text-slate-900">
+                                            <span>Pay Now</span>
+                                            <span className="text-emerald-700">₹0.00</span>
+                                        </div>
+                                    </div>
+                                );
+                            })()}
 
                             {needsMembership ? (
                                 <button
@@ -653,6 +709,8 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                         ? 'Place Order (Paid with Points) →'
                                         : paymentMethod === 'ONLINE'
                                         ? `Pay ₹${grandTotal.toLocaleString()} & Place Order →`
+                                        : paymentMethod === 'PAY_LATER'
+                                        ? 'Place Order — Pay Later'
                                         : 'Place Order →'}
                                 </button>
                             )}

@@ -1,0 +1,173 @@
+import React, { useState } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
+import AdminLayout from '../../../Layouts/AdminLayout';
+import SearchBar from '../../../Components/SearchBar';
+import PayLaterNav from './PayLaterNav';
+import { formatInr } from '../../../utils/currency';
+
+export default function Index({ metrics = {}, accounts = [], filters = {} }) {
+    const [search, setSearch] = useState(filters.search || '');
+    const [role, setRole] = useState(filters.role || 'ALL');
+    const [filter, setFilter] = useState(filters.filter || 'all');
+
+    const applyFilters = (next = {}) => {
+        router.get(
+            '/admin/pay-later',
+            {
+                search: (next.search ?? search) || undefined,
+                role: next.role ?? role,
+                filter: next.filter ?? filter,
+            },
+            { preserveState: true, replace: true }
+        );
+    };
+
+    const hasFilters = Boolean(search) || role !== 'ALL' || filter !== 'all';
+
+    const resetFilters = () => {
+        setSearch('');
+        setRole('ALL');
+        setFilter('all');
+        router.get('/admin/pay-later', {}, { preserveState: true, replace: true });
+    };
+
+    return (
+        <AdminLayout title="Pay Later Management" subtitle="Enable Pay Later, manage credit limits, and collect repayments">
+            <Head title="Pay Later - Admin" />
+            <PayLaterNav />
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+                <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+                    <p className="text-[11px] font-bold uppercase text-slate-400">Outstanding Dues</p>
+                    <p className="text-xl font-black text-rose-600 mt-1 tabular-nums">{formatInr(metrics.total_outstanding_dues)}</p>
+                </div>
+                <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+                    <p className="text-[11px] font-bold uppercase text-slate-400">Total Repayments</p>
+                    <p className="text-xl font-black text-emerald-600 mt-1 tabular-nums">{formatInr(metrics.total_repayments)}</p>
+                </div>
+                <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+                    <p className="text-[11px] font-bold uppercase text-slate-400">Users With Dues</p>
+                    <p className="text-xl font-black text-slate-900 mt-1 tabular-nums">{metrics.users_with_dues || 0}</p>
+                </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 mb-5 flex flex-wrap gap-3 items-center shadow-xs">
+                <SearchBar
+                    value={search}
+                    onChange={setSearch}
+                    onSearch={(val) => applyFilters({ search: val })}
+                    onClear={() => applyFilters({ search: '' })}
+                    placeholder="Search name, phone, email, or shop..."
+                    className="flex-1 min-w-[220px]"
+                    size="md"
+                />
+                <select
+                    value={role}
+                    onChange={(e) => {
+                        const val = e.target.value;
+                        setRole(val);
+                        applyFilters({ role: val });
+                    }}
+                    className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                >
+                    <option value="ALL">All Roles</option>
+                    <option value="USER">Customers</option>
+                    <option value="RETAILER">Retailers</option>
+                </select>
+                <select
+                    value={filter}
+                    onChange={(e) => {
+                        const val = e.target.value;
+                        setFilter(val);
+                        applyFilters({ filter: val });
+                    }}
+                    className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                >
+                    <option value="all">All Users</option>
+                    <option value="enabled">Pay Later Enabled</option>
+                    <option value="due">With Outstanding Dues</option>
+                </select>
+                {hasFilters && (
+                    <button
+                        type="button"
+                        onClick={resetFilters}
+                        className="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
+                    >
+                        Reset
+                    </button>
+                )}
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                        <thead className="bg-slate-50 text-[10px] uppercase font-bold text-slate-500">
+                            <tr>
+                                <th className="py-3 px-4">User</th>
+                                <th className="py-3 px-4">Role</th>
+                                <th className="py-3 px-4 text-right">Credit Limit</th>
+                                <th className="py-3 px-4 text-right">Outstanding Due</th>
+                                <th className="py-3 px-4 text-right">Available Credit</th>
+                                <th className="py-3 px-4">Status</th>
+                                <th className="py-3 px-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                            {accounts.length === 0 ? (
+                                <tr>
+                                    <td colSpan={7} className="py-8 text-center text-slate-400">No matching users found.</td>
+                                </tr>
+                            ) : (
+                                accounts.map((acc) => (
+                                    <tr key={acc.id} className="hover:bg-slate-50/70">
+                                        <td className="py-3 px-4">
+                                            <p className="font-bold text-slate-900">{acc.name}</p>
+                                            <p className="text-[11px] text-slate-500">
+                                                {acc.shop_name ? `${acc.shop_name} • ` : ''}{acc.phone || acc.email}
+                                            </p>
+                                        </td>
+                                        <td className="py-3 px-4">
+                                            <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[10px]">
+                                                {acc.role}
+                                            </span>
+                                        </td>
+                                        <td className="py-3 px-4 text-right font-semibold tabular-nums">{formatInr(acc.credit_limit)}</td>
+                                        <td className={`py-3 px-4 text-right font-bold tabular-nums ${acc.outstanding_due > 0 ? 'text-rose-600' : 'text-slate-500'}`}>
+                                            {formatInr(acc.outstanding_due)}
+                                        </td>
+                                        <td className="py-3 px-4 text-right font-bold text-purple-700 tabular-nums">
+                                            {formatInr(acc.available_credit)}
+                                        </td>
+                                        <td className="py-3 px-4">
+                                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                                acc.pay_later_enabled
+                                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                                    : 'bg-slate-100 text-slate-500 border-slate-200'
+                                            }`}>
+                                                {acc.pay_later_enabled ? 'Enabled' : 'Disabled'}
+                                            </span>
+                                        </td>
+                                        <td className="py-3 px-4 text-right whitespace-nowrap space-x-2">
+                                            <Link
+                                                href={`/admin/pay-later/users/${acc.id}`}
+                                                className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"
+                                            >
+                                                Manage
+                                            </Link>
+                                            <Link
+                                                href={`/admin/pay-later/receive-payment?user_id=${acc.id}`}
+                                                className="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-semibold"
+                                            >
+                                                Receive Payment
+                                            </Link>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </AdminLayout>
+    );
+}

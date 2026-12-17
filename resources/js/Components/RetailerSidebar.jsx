@@ -1,4 +1,5 @@
 import React from 'react';
+import { usePage } from '@inertiajs/react';
 import {
     LayoutDashboard,
     Zap,
@@ -13,11 +14,14 @@ import {
 import PanelSidebar from './Portal/PanelSidebar';
 
 export default function RetailerSidebar() {
+    const { auth } = usePage().props;
+    const canPayLater = Boolean(auth?.user?.can_access_pay_later);
+
     const links = [
         { label: 'Dashboard', href: '/retailer/dashboard', icon: LayoutDashboard },
         { label: 'Quick Order', href: '/retailer/quick-order', icon: Zap },
         { label: 'Orders', href: '/retailer/orders', icon: ShoppingBag },
-        { label: 'My Khata', href: '/my-khata', icon: Wallet },
+        ...(canPayLater ? [{ label: 'Pay Later', href: '/pay-later', icon: Wallet }] : []),
         { label: 'KYC & Shop', href: '/retailer/kyc', icon: ShieldCheck },
         { label: 'Membership', href: '/loyalty', icon: Crown },
         { label: 'Addresses', href: '/retailer/addresses', icon: MapPin },

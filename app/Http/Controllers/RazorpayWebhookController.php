@@ -40,11 +40,11 @@ class RazorpayWebhookController extends Controller
             $paymentEntity = $payload['payload']['payment']['entity'] ?? null;
             if (is_array($paymentEntity) && ($paymentEntity['status'] ?? '') === 'captured') {
                 $notes = $paymentEntity['notes'] ?? [];
-                $purpose = (string) ($notes['purpose'] ?? 'account_payment');
+                $purpose = (string) ($notes['purpose'] ?? 'pay_later_repayment');
                 $userId = isset($notes['user_id']) ? (int) $notes['user_id'] : null;
 
-                // Keep loyalty/membership separate from merchandise/account ledger
-                if ($userId && in_array($purpose, ['account_payment', 'order_checkout', 'quick_order'], true)) {
+                // Keep loyalty/membership separate from merchandise/Pay Later payments
+                if ($userId && in_array($purpose, ['pay_later_repayment', 'order_checkout', 'quick_order'], true)) {
                     $user = User::find($userId);
                     if ($user) {
                         $amount = round(((int) ($paymentEntity['amount'] ?? 0)) / 100, 2);

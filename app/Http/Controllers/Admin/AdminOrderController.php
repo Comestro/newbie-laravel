@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentScope;
 use App\Enums\PaymentStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
@@ -17,9 +18,8 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
 use App\Notifications\OrderUpdatedNotification;
-use App\Services\AccountLedgerService;
 use App\Services\LifetimeShoppingService;
-use App\Services\OrderFinancialService;
+use App\Services\PayLaterService;
 use App\Services\PaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,8 +32,7 @@ use Inertia\Response;
 class AdminOrderController extends Controller
 {
     public function __construct(
-        private AccountLedgerService $ledger,
-        private OrderFinancialService $orderFinancial,
+        private PayLaterService $payLater,
         private PaymentService $paymentService,
         private LifetimeShoppingService $lifetimeShopping,
     ) {
@@ -115,7 +114,7 @@ class AdminOrderController extends Controller
             'discount' => 'nullable|numeric|min:0',
             'status' => ['nullable', Rule::enum(OrderStatus::class)],
             'payment_status' => ['nullable', Rule::in([PaymentStatus::PENDING->value, PaymentStatus::PAID->value])],
-            'payment_method' => ['nullable', Rule::in([PaymentMethod::COD->value, PaymentMethod::ONLINE->value])],
+            'payment_method' => ['nullable', Rule::in([PaymentMethod::COD->value, PaymentMethod::ONLINE->value, PaymentMethod::PAY_LATER->value])],
             'admin_notes' => 'nullable|string|max:1000',
             'quick_bill' => 'nullable|boolean',
         ]);
@@ -205,7 +204,7 @@ class AdminOrderController extends Controller
                     'order_number' => 'TMP-' . Str::uuid(),
                     'address' => $addressSnapshot,
                     'status' => $status,
-                    'payment_status' => PaymentStatus::PENDING,
+                    'payment_status' => ($isPaid && $paymentMethod !== PaymentMethod::PAY_LATER) ? PaymentStatus::PAID : PaymentStatus::PENDING,
                     'payment_method' => $paymentMethod,
                     'confirmed_at' => in_array($status, [OrderStatus::CONFIRMED, OrderStatus::PROCESSING, OrderStatus::SHIPPED, OrderStatus::DELIVERED], true) ? now() : null,
                     'delivered_at' => $status === OrderStatus::DELIVERED ? now() : null,
@@ -231,24 +230,29 @@ class AdminOrderController extends Controller
                     $variant->decrement('stock', $item['quantity']);
                 }
 
-                if ($isPaid && $totalAmount > 0) {
-                    $this->paymentService->recordOfflinePayment(
-                        userId: $retailer->id,
-                        amount: $totalAmount,
-                        method: $paymentMethod === PaymentMethod::ONLINE ? PaymentMethod::UPI : PaymentMethod::CASH,
-                        recordedBy: (int) auth()->id(),
-                        notes: "Recorded during admin order #{$orderNumber}",
-                        orderId: $order->id,
-                        idempotencyKey: "admin_order:{$order->id}:initial_payment",
-                    );
-                }
-
-                if ($status !== OrderStatus::PENDING) {
-                    $order = $this->orderFinancial->confirmAndPostOrder($order, auth()->id());
+                if ($paymentMethod === PaymentMethod::PAY_LATER) {
+                    $this->payLater->placePayLaterOrder($order, auth()->id());
+                } elseif ($isPaid && $totalAmount > 0) {
+                    $payment = Payment::create([
+                        'order_id' => $order->id,
+                        'user_id' => $retailer->id,
+                        'payment_scope' => PaymentScope::ORDER,
+                        'recorded_by' => auth()->id(),
+                        'gateway' => 'offline',
+                        'method' => $paymentMethod === PaymentMethod::ONLINE ? PaymentMethod::UPI : PaymentMethod::CASH,
+                        'status' => PaymentStatus::PAID,
+                        'amount' => $totalAmount,
+                        'currency' => 'INR',
+                        'idempotency_key' => "admin_order:{$order->id}:initial_payment",
+                        'notes' => "Recorded during admin order #{$orderNumber}",
+                        'paid_at' => now(),
+                    ]);
+                    $payment->update(['receipt_number' => $this->paymentService->generateReceiptNumber($payment)]);
+                    $order->update(['paid_amount' => $totalAmount, 'payment_status' => PaymentStatus::PAID]);
                 }
 
                 if ($status === OrderStatus::DELIVERED) {
-                    $this->lifetimeShopping->syncForUser($retailer, $order);
+                    $this->lifetimeShopping->syncForUser($retailer, $order->fresh());
                 }
 
                 return $order->fresh();
@@ -279,8 +283,9 @@ class AdminOrderController extends Controller
             'order' => $order,
             'statuses' => OrderStatus::cases(),
             'paymentStatuses' => PaymentStatus::cases(),
-            'accountSummary' => $order->user_id ? $this->ledger->getSummary((int) $order->user_id) : null,
-            'hasPurchasePosting' => $this->ledger->hasOrderPurchasePosting($order->id),
+            'payLaterSummary' => ($order->user && $order->payment_method === PaymentMethod::PAY_LATER)
+                ? $this->payLater->getSummary($order->user)
+                : null,
         ]);
     }
 
@@ -341,7 +346,9 @@ class AdminOrderController extends Controller
                 'admin_notes' => $adminNotes,
             ]);
 
-            $this->orderFinancial->adjustConfirmedOrder($order->fresh(), $previousTotal, $totalAmount, auth()->id());
+            if ($order->payment_method === PaymentMethod::PAY_LATER) {
+                $this->payLater->adjustPayLaterOrder($order->fresh(), $previousTotal, $totalAmount, auth()->id());
+            }
         });
 
         $order->user?->notifySafely(new OrderUpdatedNotification($order->fresh(), 'edited'));
@@ -358,10 +365,12 @@ class AdminOrderController extends Controller
         $newStatus = OrderStatus::from($request->input('status'));
         $previousStatus = $order->status;
 
-        try {
-            $this->orderFinancial->validateTransition($order, $previousStatus, $newStatus);
-        } catch (\RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+        if ($previousStatus === OrderStatus::CANCELLED && $newStatus !== OrderStatus::CANCELLED) {
+            return back()->with('error', 'Cancelled orders cannot be moved back to an active status.');
+        }
+
+        if ($previousStatus === OrderStatus::DELIVERED && !in_array($newStatus, [OrderStatus::DELIVERED, OrderStatus::CANCELLED], true)) {
+            return back()->with('error', 'Delivered orders cannot change fulfillment status.');
         }
 
         $data = ['status' => $newStatus];
@@ -375,8 +384,26 @@ class AdminOrderController extends Controller
         };
 
         DB::transaction(function () use ($order, $data, $previousStatus, $newStatus) {
-            if ($newStatus === OrderStatus::CANCELLED) {
-                $this->orderFinancial->cancelOrder($order, $previousStatus, auth()->id());
+            if ($previousStatus !== OrderStatus::CANCELLED && $newStatus === OrderStatus::CANCELLED) {
+                $order->loadMissing('items.variant');
+                foreach ($order->items as $item) {
+                    $item->variant?->increment('stock', $item->quantity);
+                }
+
+                if ($order->user) {
+                    LoyaltyTransaction::refundOrderLoyalty($order->user, $order->id, $order->order_number);
+                }
+
+                if ($order->payment_method === PaymentMethod::PAY_LATER) {
+                    $this->payLater->cancelPayLaterOrder($order, auth()->id());
+                }
+
+                $order->update($data);
+
+                if ($order->user && $previousStatus === OrderStatus::DELIVERED) {
+                    $this->lifetimeShopping->syncForUser($order->user, $order);
+                }
+
                 return;
             }
 
@@ -398,10 +425,6 @@ class AdminOrderController extends Controller
             }
 
             $order->update($data);
-
-            if (in_array($newStatus, [OrderStatus::CONFIRMED, OrderStatus::PROCESSING, OrderStatus::SHIPPED, OrderStatus::DELIVERED], true)) {
-                $order = $this->orderFinancial->confirmAndPostOrder($order, auth()->id());
-            }
 
             if ($order->user && ($newStatus === OrderStatus::DELIVERED || $previousStatus === OrderStatus::DELIVERED)) {
                 $this->lifetimeShopping->syncForUser($order->user, $order);
@@ -426,6 +449,11 @@ class AdminOrderController extends Controller
 
         $newPaymentStatus = $request->input('payment_status');
         $updatePayload = ['payment_status' => $newPaymentStatus];
+        if ($newPaymentStatus === PaymentStatus::PAID->value) {
+            $updatePayload['paid_amount'] = $order->total_amount;
+        } elseif ($newPaymentStatus === PaymentStatus::PENDING->value) {
+            $updatePayload['paid_amount'] = 0;
+        }
         if ($request->filled('refunded_amount')) {
             $updatePayload['refunded_amount'] = min((float) $order->subtotal, (float) $request->input('refunded_amount'));
         }

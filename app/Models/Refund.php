@@ -36,9 +36,4 @@ class Refund extends Model
     {
         return $this->belongsTo(User::class, 'processed_by');
     }
-
-    public function accountTransactions(): HasMany
-    {
-        return $this->hasMany(AccountTransaction::class);
-    }
 }

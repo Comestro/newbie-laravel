@@ -26,7 +26,7 @@ class RazorpayService
      */
     public function createOrder(float $amountInRupees, string $receipt, array $notes = []): array
     {
-        $amountInPaise = AccountLedgerService::toPaise($amountInRupees);
+        $amountInPaise = PayLaterService::toPaise($amountInRupees);
         if ($amountInPaise <= 0) {
             throw new \RuntimeException('Razorpay order amount must be greater than zero.');
         }
@@ -84,7 +84,7 @@ class RazorpayService
 
     public function createRefund(string $gatewayPaymentId, float $amountInRupees, array $notes = []): array
     {
-        $amountInPaise = AccountLedgerService::toPaise($amountInRupees);
+        $amountInPaise = PayLaterService::toPaise($amountInRupees);
         if ($amountInPaise <= 0) {
             throw new \RuntimeException('Refund amount must be greater than zero.');
         }

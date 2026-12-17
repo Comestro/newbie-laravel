@@ -4,6 +4,7 @@ import AdminLayout from '../../Layouts/AdminLayout';
 import ConfirmModal from '../../Components/ConfirmModal';
 import UserOrderHistory from '../../Components/Admin/UserOrderHistory';
 import UserLoyaltyMembershipCard from '../../Components/Admin/UserLoyaltyMembershipCard';
+import PayLaterSettingsCard from '../../Components/Finance/PayLaterSettingsCard';
 import { resolveImageUrl } from '../../utils/media';
 import {
     ArrowLeft,
@@ -26,7 +27,7 @@ import {
     XCircle,
 } from 'lucide-react';
 
-export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTransactions = [] }) {
+export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTransactions = [], payLaterSummary = null }) {
     const [rejectReason, setRejectReason] = useState('');
     const [showRejectForm, setShowRejectForm] = useState(false);
     const [confirmApprove, setConfirmApprove] = useState(false);
@@ -553,6 +554,7 @@ export default function ReviewRetailerShow({ applicant, orders = [], loyaltyTran
 
                 {/* Membership & Loyalty Points */}
                 <UserLoyaltyMembershipCard user={applicant} transactions={loyaltyTransactions} compact />
+                <PayLaterSettingsCard userId={applicant.user_id || applicant.id} payLaterSummary={payLaterSummary} />
                 </div>
             </div>
 

@@ -3,9 +3,10 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import AdminLayout from '../../Layouts/AdminLayout';
 import UserOrderHistory from '../../Components/Admin/UserOrderHistory';
 import UserLoyaltyMembershipCard from '../../Components/Admin/UserLoyaltyMembershipCard';
+import PayLaterSettingsCard from '../../Components/Finance/PayLaterSettingsCard';
 import { ArrowLeft, Check, Coins, Crown, Mail, MapPin, Pencil, Phone, User, X } from 'lucide-react';
 
-export default function CustomerShow({ customer, orders = [], loyaltyTransactions = [] }) {
+export default function CustomerShow({ customer, orders = [], loyaltyTransactions = [], payLaterSummary = null }) {
     const [editing, setEditing] = useState(false);
     const { data, setData, put, processing, errors, reset, clearErrors } = useForm({
         name: customer.name || '',
@@ -245,6 +246,7 @@ export default function CustomerShow({ customer, orders = [], loyaltyTransaction
 
                 {/* Membership & Loyalty Points */}
                 <UserLoyaltyMembershipCard user={customer} transactions={loyaltyTransactions} />
+                <PayLaterSettingsCard userId={customer.id} payLaterSummary={payLaterSummary} />
 
                 {/* Order History */}
                 <UserOrderHistory orders={orders} />

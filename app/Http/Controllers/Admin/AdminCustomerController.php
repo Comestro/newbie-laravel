@@ -58,6 +58,7 @@ class AdminCustomerController extends Controller
             'customer' => $user,
             'orders' => $orders,
             'loyaltyTransactions' => $loyaltyTransactions,
+            'payLaterSummary' => app(\App\Services\PayLaterService::class)->getSummary($user),
         ]);
     }
 

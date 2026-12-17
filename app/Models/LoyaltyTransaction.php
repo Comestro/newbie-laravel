@@ -87,5 +87,50 @@ class LoyaltyTransaction extends Model
 
         return $earnedPoints;
     }
+
+    /**
+     * Reverse pending/earned loyalty points and refund redeemed points on order cancellation.
+     */
+    public static function refundOrderLoyalty(User $user, int $orderId, string $orderNumber): void
+    {
+        static::where('order_id', $orderId)
+            ->where('type', 'ORDER_EARN_PENDING')
+            ->delete();
+
+        $earnedPoints = (int) static::where('order_id', $orderId)
+            ->where('type', 'ORDER_EARN')
+            ->sum('points');
+
+        if ($earnedPoints > 0 && !static::where('order_id', $orderId)->where('type', 'ORDER_EARN_REVERSAL')->exists()) {
+            $deduct = min((int) $user->loyalty_points, $earnedPoints);
+            if ($deduct > 0) {
+                $user->decrement('loyalty_points', $deduct);
+            }
+            static::create([
+                'user_id' => $user->id,
+                'type' => 'ORDER_EARN_REVERSAL',
+                'points' => -$deduct,
+                'amount' => 0,
+                'description' => "Reversed earned points on cancelled Order #{$orderNumber}",
+                'order_id' => $orderId,
+            ]);
+        }
+
+        $redeemedPoints = (int) abs((int) static::where('order_id', $orderId)
+            ->where('type', 'ORDER_REDEEM')
+            ->sum('points'));
+
+        if ($redeemedPoints > 0 && !static::where('order_id', $orderId)->where('type', 'ORDER_REFUND')->exists()) {
+            $user->increment('loyalty_points', $redeemedPoints);
+            static::create([
+                'user_id' => $user->id,
+                'type' => 'ORDER_REFUND',
+                'points' => $redeemedPoints,
+                'amount' => 0,
+                'description' => "Refunded redeemed points on cancelled Order #{$orderNumber}",
+                'order_id' => $orderId,
+            ]);
+        }
+    }
 }
 

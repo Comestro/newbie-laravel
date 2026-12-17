@@ -31,7 +31,7 @@ export default function AdminSidebar() {
         { label: 'Products', href: '/admin/products', icon: Package, module: 'products' },
         { label: 'Quick Order', href: '/admin/orders/create', icon: Zap, module: 'orders' },
         { label: 'Orders', href: '/admin/orders', icon: ShoppingBag, module: 'orders' },
-        { label: 'Accounts & Finance', href: '/admin/finance', icon: Wallet, module: 'accounts' },
+        { label: 'Pay Later', href: '/admin/pay-later', icon: Wallet, module: 'pay_later' },
         { label: 'Customers', href: '/admin/customers', icon: Users, module: 'customers' },
         { label: 'Shopping Levels', href: '/admin/customer-loyalty', icon: Award, module: 'customers' },
         { label: 'Retailer', href: '/admin/review-retailer', icon: ShieldCheck, module: 'retailers' },

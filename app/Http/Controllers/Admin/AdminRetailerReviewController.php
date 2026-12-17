@@ -103,6 +103,7 @@ class AdminRetailerReviewController extends Controller
             'applicant' => $this->formatApplicant($profile),
             'orders' => $orders,
             'loyaltyTransactions' => $loyaltyTransactions,
+            'payLaterSummary' => app(\App\Services\PayLaterService::class)->getSummary($user),
         ]);
     }
 

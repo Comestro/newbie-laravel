@@ -4,8 +4,8 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import RetailerLayout from '../../Layouts/RetailerLayout';
 import PosProductPicker from '../../Components/Orders/PosProductPicker';
-import AccountBalanceBanner from '../../Components/Finance/AccountBalanceBanner';
 import { openRazorpayCheckout, startMembershipCheckout } from '../../utils/razorpay';
+import { formatInr } from '../../utils/currency';
 import { clearDraft, loadDraft, saveDraft } from '../../utils/draftStorage';
 import {
     Banknote,
@@ -21,6 +21,7 @@ import {
     Sparkles,
     Tag,
     Trash2,
+    Wallet,
     X,
     Zap,
 } from 'lucide-react';
@@ -33,7 +34,7 @@ export default function QuickOrder({
     deliveryConfig = {},
     canPlaceOrder = false,
     needsMembership = false,
-    accountSummary = null,
+    payLaterSummary = null,
 }) {
     const DRAFT_KEY = 'newbie_retailer_quick_order_draft';
     const { auth, loyaltyConfig = {} } = usePage().props;
@@ -463,7 +464,7 @@ export default function QuickOrder({
                             <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                                 Payment Method
                             </label>
-                            <div className="grid grid-cols-2 gap-2">
+                            <div className={`grid ${payLaterSummary?.pay_later_enabled ? 'grid-cols-3' : 'grid-cols-2'} gap-2`}>
                                 <button
                                     type="button"
                                     onClick={() => setData('payment_method', 'COD')}
@@ -488,6 +489,23 @@ export default function QuickOrder({
                                     <CreditCard className="w-3.5 h-3.5" />
                                     <span>Pay Online</span>
                                 </button>
+                                {payLaterSummary?.pay_later_enabled && (
+                                    <button
+                                        type="button"
+                                        disabled={grandTotal > Number(payLaterSummary.available_credit || 0)}
+                                        onClick={() => setData('payment_method', 'PAY_LATER')}
+                                        className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border text-xs font-semibold transition ${
+                                            grandTotal > Number(payLaterSummary.available_credit || 0)
+                                                ? 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed'
+                                                : data.payment_method === 'PAY_LATER'
+                                                ? 'border-purple-600 bg-purple-50 text-purple-700 shadow-xs'
+                                                : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                                        }`}
+                                    >
+                                        <Wallet className="w-3.5 h-3.5" />
+                                        <span>Pay Later</span>
+                                    </button>
+                                )}
                             </div>
                         </div>
 
@@ -631,8 +649,23 @@ export default function QuickOrder({
                             </div>
                         </div>
 
-                        {accountSummary && (
-                            <AccountBalanceBanner accountSummary={accountSummary} orderAmount={grandTotal} />
+                        {data.payment_method === 'PAY_LATER' && payLaterSummary?.pay_later_enabled && (
+                            <div className="rounded-xl border border-purple-200/80 bg-purple-50/40 p-3 text-xs space-y-1">
+                                <div className="flex justify-between text-slate-600">
+                                    <span>Available Credit</span>
+                                    <span className="font-bold text-purple-700">{formatInr(payLaterSummary.available_credit)}</span>
+                                </div>
+                                <div className="flex justify-between text-slate-600">
+                                    <span>Remaining Credit</span>
+                                    <span className="font-bold text-slate-900">
+                                        {formatInr(Math.max(0, Number(payLaterSummary.available_credit || 0) - grandTotal))}
+                                    </span>
+                                </div>
+                                <div className="flex justify-between font-bold text-slate-900 pt-1 border-t border-purple-200/60">
+                                    <span>Pay Now</span>
+                                    <span className="text-emerald-700">₹0.00</span>
+                                </div>
+                            </div>
                         )}
                     </div>
                     </div>
@@ -683,6 +716,8 @@ export default function QuickOrder({
                                             ? 'Processing...'
                                             : data.payment_method === 'ONLINE' && grandTotal > 0
                                             ? `Pay & Place Order • ₹${grandTotal.toFixed(2)}`
+                                            : data.payment_method === 'PAY_LATER'
+                                            ? 'Place Order — Pay Later'
                                             : `Place Quick Order • ₹${grandTotal.toFixed(2)}`}
                                     </span>
                                 </button>

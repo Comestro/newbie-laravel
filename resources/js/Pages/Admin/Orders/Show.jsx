@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
-import AccountBalanceBanner from '../../../Components/Finance/AccountBalanceBanner';
 import { ArrowLeft, Check, FilePlus2, Pencil, Receipt, RefreshCw, Trash2, X, XCircle } from 'lucide-react';
 
-export default function Show({ order, statuses = [], paymentStatuses = [], accountSummary = null, hasPurchasePosting = false }) {
+export default function Show({ order, statuses = [], paymentStatuses = [], payLaterSummary = null }) {
     const currentStatus = order.status?.value || order.status;
     const [selectedStatus, setSelectedStatus] = useState(currentStatus);
     const [selectedPaymentStatus, setSelectedPaymentStatus] = useState(order.payment_status?.value || order.payment_status);
@@ -268,26 +267,23 @@ export default function Show({ order, statuses = [], paymentStatuses = [], accou
 
                 {/* Right: Controls & Customer */}
                 <div className="lg:col-span-4 space-y-4">
-                    {accountSummary && (
-                        <div className="bg-white rounded-xl border border-slate-100 p-4 shadow-xs space-y-2">
-                            <AccountBalanceBanner
-                                accountSummary={accountSummary}
-                                orderAmount={order.total_amount}
-                                alreadyPosted={hasPurchasePosting}
-                                note={
-                                    hasPurchasePosting
-                                        ? 'Purchase debit has already been posted to the user ledger.'
-                                        : 'Confirming this order will post the purchase debit to the user ledger.'
-                                }
-                            />
-                            {order.user_id && (
-                                <Link
-                                    href={`/admin/finance/accounts/${order.user_id}`}
-                                    className="block text-center text-[11px] font-semibold text-purple-600 hover:underline pt-1"
-                                >
-                                    View Full User Khata →
-                                </Link>
-                            )}
+                    {payLaterSummary && order.user_id && (
+                        <div className="bg-white rounded-xl border border-purple-100 p-4 shadow-xs space-y-2 text-xs">
+                            <p className="font-bold text-slate-900 uppercase tracking-wider">Pay Later Order</p>
+                            <div className="flex justify-between text-slate-600">
+                                <span>Outstanding Due</span>
+                                <span className="font-bold text-rose-600">₹{Number(payLaterSummary.outstanding_due || 0).toFixed(2)}</span>
+                            </div>
+                            <div className="flex justify-between text-slate-600">
+                                <span>Available Credit</span>
+                                <span className="font-bold text-purple-700">₹{Number(payLaterSummary.available_credit || 0).toFixed(2)}</span>
+                            </div>
+                            <Link
+                                href={`/admin/pay-later/users/${order.user_id}`}
+                                className="block text-center text-[11px] font-semibold text-purple-600 hover:underline pt-1"
+                            >
+                                Manage User Pay Later →
+                            </Link>
                         </div>
                     )}
 

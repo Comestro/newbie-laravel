@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentScope;
 use App\Enums\PaymentStatus;
@@ -14,8 +15,7 @@ use Illuminate\Support\Facades\DB;
 class PaymentService
 {
     public function __construct(
-        private AccountLedgerService $ledger,
-        private PaymentAllocationService $allocations,
+        private PayLaterService $payLater,
         private LifetimeShoppingService $lifetimeShopping,
     ) {
     }
@@ -25,18 +25,17 @@ class PaymentService
         return 'RCP-' . str_pad((string) $payment->id, 8, '0', STR_PAD_LEFT);
     }
 
-    public function recordOfflinePayment(
+    public function recordPayLaterRepayment(
         int $userId,
         float $amount,
         PaymentMethod $method,
         int $recordedBy,
         ?string $transactionReference = null,
         ?string $notes = null,
-        ?int $orderId = null,
         ?string $idempotencyKey = null,
         bool $confirmImmediately = true,
     ): Payment {
-        $amountPaise = AccountLedgerService::toPaise($amount);
+        $amountPaise = PayLaterService::toPaise($amount);
         if ($amountPaise <= 0) {
             throw new \InvalidArgumentException('Payment amount must be greater than zero.');
         }
@@ -51,11 +50,10 @@ class PaymentService
             $recordedBy,
             $transactionReference,
             $notes,
-            $orderId,
             $idempotencyKey,
             $status
         ) {
-            $user = User::where('id', $userId)->lockForUpdate()->firstOrFail();
+            User::where('id', $userId)->lockForUpdate()->firstOrFail();
 
             if ($idempotencyKey) {
                 $existing = Payment::where('idempotency_key', $idempotencyKey)->first();
@@ -64,44 +62,34 @@ class PaymentService
                 }
             }
 
-            $order = null;
-            if ($orderId !== null) {
-                $order = Order::where('id', $orderId)->where('user_id', $user->id)->firstOrFail();
-            }
-
             $payment = Payment::create([
-                'order_id' => $order?->id,
-                'user_id' => $user->id,
-                'payment_scope' => $order ? PaymentScope::ORDER : PaymentScope::ACCOUNT,
+                'order_id' => null,
+                'user_id' => $userId,
+                'payment_scope' => PaymentScope::PAY_LATER,
                 'recorded_by' => $recordedBy,
                 'gateway' => 'offline',
                 'method' => $method,
                 'status' => $status,
-                'amount' => AccountLedgerService::fromPaise($amountPaise),
+                'amount' => PayLaterService::toRupees($amountPaise),
                 'currency' => 'INR',
-                'transaction_reference' => $transactionReference ? trim($transactionReference) : null,
+                'transaction_reference' => $transactionReference,
                 'idempotency_key' => $idempotencyKey,
-                'notes' => $notes ? trim($notes) : null,
+                'notes' => $notes,
                 'paid_at' => $status === PaymentStatus::PAID ? now() : null,
             ]);
 
             if ($status === PaymentStatus::PAID) {
-                $payment->update([
-                    'receipt_number' => $this->generateReceiptNumber($payment),
-                ]);
-
-                $this->ledger->postPaymentCredit($payment->fresh('order'), $recordedBy);
-                $this->allocations->allocatePayment($payment->fresh(), $recordedBy);
-                $this->syncDeliveredPaidOrdersForUser($user);
+                $payment->update(['receipt_number' => $this->generateReceiptNumber($payment)]);
+                $this->payLater->postRepayment($payment->fresh(), $recordedBy);
             }
 
             AuditLog::create([
                 'user_id' => $recordedBy,
-                'action' => $status === PaymentStatus::PAID ? 'payment_recorded' : 'payment_pending_recorded',
+                'action' => 'pay_later_repayment_recorded',
                 'entity' => 'Payment',
                 'entity_id' => $payment->id,
                 'new_values' => [
-                    'target_user_id' => $user->id,
+                    'target_user_id' => $userId,
                     'amount' => (float) $payment->amount,
                     'method' => $method->value,
                     'status' => $status->value,
@@ -119,6 +107,7 @@ class PaymentService
         return DB::transaction(function () use ($payment, $actorId) {
             /** @var Payment $locked */
             $locked = Payment::where('id', $payment->id)->lockForUpdate()->firstOrFail();
+
             if ($locked->status === PaymentStatus::PAID) {
                 return $locked;
             }
@@ -127,16 +116,16 @@ class PaymentService
                 throw new \RuntimeException('Only pending payments can be confirmed.');
             }
 
+            User::where('id', $locked->user_id)->lockForUpdate()->firstOrFail();
+
             $locked->update([
                 'status' => PaymentStatus::PAID,
-                'paid_at' => $locked->paid_at ?? now(),
+                'paid_at' => now(),
                 'receipt_number' => $locked->receipt_number ?: $this->generateReceiptNumber($locked),
             ]);
 
-            $this->ledger->postPaymentCredit($locked->fresh('order'), $actorId);
-            $this->allocations->allocatePayment($locked->fresh(), $actorId);
-            if ($locked->user) {
-                $this->syncDeliveredPaidOrdersForUser($locked->user);
+            if ($locked->payment_scope === PaymentScope::PAY_LATER) {
+                $this->payLater->postRepayment($locked->fresh(), $actorId);
             }
 
             AuditLog::create([
@@ -144,7 +133,10 @@ class PaymentService
                 'action' => 'payment_confirmed',
                 'entity' => 'Payment',
                 'entity_id' => $locked->id,
-                'new_values' => ['status' => PaymentStatus::PAID->value, 'receipt_number' => $locked->receipt_number],
+                'new_values' => [
+                    'status' => PaymentStatus::PAID->value,
+                    'receipt_number' => $locked->receipt_number,
+                ],
                 'ip_address' => request()?->ip(),
             ]);
 
@@ -162,7 +154,7 @@ class PaymentService
         ?array $payload = null,
         ?string $notes = null,
     ): Payment {
-        $amountPaise = AccountLedgerService::toPaise($amount);
+        $amountPaise = PayLaterService::toPaise($amount);
         if ($amountPaise <= 0) {
             throw new \InvalidArgumentException('Razorpay payment amount must be greater than zero.');
         }
@@ -179,54 +171,78 @@ class PaymentService
         ) {
             $user = User::where('id', $userId)->lockForUpdate()->firstOrFail();
 
-            $existing = Payment::where('gateway', 'razorpay')
+            $existingByGatewayPayment = Payment::where('gateway', 'razorpay')
                 ->where('gateway_payment_id', $gatewayPaymentId)
                 ->lockForUpdate()
                 ->first();
 
-            if ($existing) {
-                if ((int) $existing->user_id !== $user->id) {
-                    throw new \RuntimeException('Payment ownership mismatch.');
-                }
-
-                if ($existing->status === PaymentStatus::PAID) {
-                    return $existing;
-                }
+            if ($existingByGatewayPayment && $existingByGatewayPayment->status === PaymentStatus::PAID) {
+                return $existingByGatewayPayment;
             }
 
-            $order = null;
-            if ($orderId !== null) {
-                $order = Order::where('id', $orderId)->where('user_id', $user->id)->firstOrFail();
+            $scope = $orderId ? PaymentScope::ORDER : PaymentScope::PAY_LATER;
+            $payment = $existingByGatewayPayment;
+
+            if (!$payment && $gatewayOrderId) {
+                $payment = Payment::where('gateway', 'razorpay')
+                    ->where('gateway_order_id', $gatewayOrderId)
+                    ->where('user_id', $userId)
+                    ->lockForUpdate()
+                    ->first();
             }
 
-            $payment = $existing ?: Payment::create([
-                'order_id' => $order?->id,
-                'user_id' => $user->id,
-                'payment_scope' => $order ? PaymentScope::ORDER : PaymentScope::ACCOUNT,
-                'gateway' => 'razorpay',
-                'method' => PaymentMethod::ONLINE,
-                'status' => PaymentStatus::PAID,
-                'amount' => AccountLedgerService::fromPaise($amountPaise),
-                'currency' => 'INR',
-                'gateway_order_id' => $gatewayOrderId,
-                'gateway_payment_id' => $gatewayPaymentId,
-                'gateway_signature' => $gatewaySignature,
-                'transaction_reference' => $gatewayPaymentId,
-                'idempotency_key' => "rzp_pay:{$gatewayPaymentId}",
-                'payload' => $payload,
-                'notes' => $notes,
-                'paid_at' => now(),
-            ]);
+            if ($payment && $payment->status === PaymentStatus::PAID) {
+                return $payment;
+            }
 
-            $payment->update([
-                'status' => PaymentStatus::PAID,
-                'paid_at' => $payment->paid_at ?? now(),
-                'receipt_number' => $payment->receipt_number ?: $this->generateReceiptNumber($payment),
-            ]);
+            if ($payment) {
+                $payment->update([
+                    'order_id' => $orderId ?? $payment->order_id,
+                    'payment_scope' => $scope,
+                    'gateway_payment_id' => $gatewayPaymentId,
+                    'gateway_signature' => $gatewaySignature ?? $payment->gateway_signature,
+                    'status' => PaymentStatus::PAID,
+                    'amount' => PayLaterService::toRupees($amountPaise),
+                    'payload' => $payload ?? $payment->payload,
+                    'notes' => $notes ?? $payment->notes,
+                    'paid_at' => $payment->paid_at ?: now(),
+                    'receipt_number' => $payment->receipt_number ?: $this->generateReceiptNumber($payment),
+                ]);
+            } else {
+                $payment = Payment::create([
+                    'order_id' => $orderId,
+                    'user_id' => $userId,
+                    'payment_scope' => $scope,
+                    'gateway' => 'razorpay',
+                    'method' => PaymentMethod::ONLINE,
+                    'status' => PaymentStatus::PAID,
+                    'amount' => PayLaterService::toRupees($amountPaise),
+                    'currency' => 'INR',
+                    'gateway_order_id' => $gatewayOrderId,
+                    'gateway_payment_id' => $gatewayPaymentId,
+                    'gateway_signature' => $gatewaySignature,
+                    'idempotency_key' => "rzp:{$gatewayPaymentId}",
+                    'payload' => $payload,
+                    'notes' => $notes,
+                    'paid_at' => now(),
+                ]);
+                $payment->update(['receipt_number' => $this->generateReceiptNumber($payment)]);
+            }
 
-            $this->ledger->postPaymentCredit($payment->fresh('order'), $user->id);
-            $this->allocations->allocatePayment($payment->fresh(), $user->id);
-            $this->syncDeliveredPaidOrdersForUser($user);
+            if ($scope === PaymentScope::PAY_LATER) {
+                $this->payLater->postRepayment($payment->fresh());
+            } elseif ($orderId) {
+                $order = Order::where('id', $orderId)->lockForUpdate()->first();
+                if ($order) {
+                    $order->update([
+                        'paid_amount' => $order->total_amount,
+                        'payment_status' => PaymentStatus::PAID,
+                    ]);
+                    if ($order->status === OrderStatus::DELIVERED) {
+                        $this->lifetimeShopping->syncForUser($user);
+                    }
+                }
+            }
 
             return $payment->fresh();
         });
@@ -237,21 +253,21 @@ class PaymentService
         return DB::transaction(function () use ($payment, $actorId, $reason) {
             /** @var Payment $locked */
             $locked = Payment::where('id', $payment->id)->lockForUpdate()->firstOrFail();
-            if ($locked->status === PaymentStatus::FAILED) {
-                return $locked;
+
+            if ($locked->status !== PaymentStatus::PAID) {
+                throw new \RuntimeException('Only paid payments can be reversed.');
             }
 
-            $this->allocations->reverseAllocationsForPayment($locked, $actorId);
-            $this->ledger->postPaymentReversal($locked, $actorId, $reason);
+            User::where('id', $locked->user_id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->payment_scope === PaymentScope::PAY_LATER) {
+                $this->payLater->reverseRepayment($locked, $actorId, $reason);
+            }
 
             $locked->update([
                 'status' => PaymentStatus::FAILED,
-                'notes' => trim(($locked->notes ? $locked->notes . "\n" : '') . 'Reversed: ' . ($reason ?: 'Manual reversal')),
+                'notes' => trim(($locked->notes ? $locked->notes . ' | ' : '') . 'Reversed: ' . ($reason ?: 'Admin reversal')),
             ]);
-
-            if ($locked->user) {
-                $this->syncDeliveredPaidOrdersForUser($locked->user);
-            }
 
             AuditLog::create([
                 'user_id' => $actorId,
@@ -264,10 +280,5 @@ class PaymentService
 
             return $locked->fresh();
         });
-    }
-
-    public function syncDeliveredPaidOrdersForUser(User $user): void
-    {
-        $this->lifetimeShopping->syncForUser($user);
     }
 }

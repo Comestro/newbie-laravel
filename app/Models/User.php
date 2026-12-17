@@ -27,7 +27,7 @@ class User extends Authenticatable
         'categories' => ['label' => 'Categories', 'description' => 'Manage product categories & hierarchy', 'route' => '/admin/categories'],
         'products' => ['label' => 'Products', 'description' => 'Manage products, variants, prices & stock', 'route' => '/admin/products'],
         'orders' => ['label' => 'Orders', 'description' => 'View, edit, update status & generate invoices', 'route' => '/admin/orders'],
-        'accounts' => ['label' => 'Accounts & Finance', 'description' => 'Manage customer/retailer ledgers, payments, receipts & refunds', 'route' => '/admin/finance'],
+        'pay_later' => ['label' => 'Pay Later', 'description' => 'Manage customer/retailer Pay Later limits, dues & repayments', 'route' => '/admin/pay-later'],
         'customers' => ['label' => 'Customers', 'description' => 'View customer profiles & toggle account status', 'route' => '/admin/customers'],
         'retailers' => ['label' => 'Retailers & KYC', 'description' => 'Add retailers & approve or reject KYC applications', 'route' => '/admin/review-retailer'],
         'coupons' => ['label' => 'Coupons', 'description' => 'Create & manage discount promo codes', 'route' => '/admin/coupons'],
@@ -46,6 +46,8 @@ class User extends Authenticatable
         'role',
         'staff_permissions',
         'is_active',
+        'pay_later_enabled',
+        'credit_limit',
         'is_member',
         'loyalty_points',
         'current_loyalty_level_id',
@@ -87,6 +89,8 @@ class User extends Authenticatable
             'role' => UserRole::class,
             'staff_permissions' => 'array',
             'is_active' => 'boolean',
+            'pay_later_enabled' => 'boolean',
+            'credit_limit' => 'decimal:2',
             'is_member' => 'boolean',
             'loyalty_points' => 'integer',
             'lifetime_eligible_spending' => 'decimal:2',
@@ -263,9 +267,9 @@ class User extends Authenticatable
         return $this->hasMany(UserLoyaltyMilestone::class);
     }
 
-    public function accountTransactions(): HasMany
+    public function payLaterTransactions(): HasMany
     {
-        return $this->hasMany(AccountTransaction::class);
+        return $this->hasMany(PayLaterTransaction::class);
     }
 
     public function payments(): HasMany

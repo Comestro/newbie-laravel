@@ -5,5 +5,5 @@ namespace App\Enums;
 enum PaymentScope: string
 {
     case ORDER = 'ORDER';
-    case ACCOUNT = 'ACCOUNT';
+    case PAY_LATER = 'PAY_LATER';
 }

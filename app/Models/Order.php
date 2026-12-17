@@ -68,14 +68,9 @@ class Order extends Model
         return $this->hasOne(Invoice::class);
     }
 
-    public function allocations(): HasMany
+    public function payLaterTransactions(): HasMany
     {
-        return $this->hasMany(PaymentAllocation::class);
-    }
-
-    public function accountTransactions(): HasMany
-    {
-        return $this->hasMany(AccountTransaction::class);
+        return $this->hasMany(PayLaterTransaction::class);
     }
 
     public function refunds(): HasMany

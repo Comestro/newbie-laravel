@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Enums\PaymentStatus;
 use App\Enums\RefundStatus;
 use App\Models\AuditLog;
-use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Refund;
 use App\Models\User;
@@ -15,18 +14,14 @@ use Illuminate\Support\Str;
 class RefundService
 {
     public function __construct(
-        private AccountLedgerService $ledger,
-        private PaymentAllocationService $allocations,
+        private PayLaterService $payLater,
         private RazorpayService $razorpay,
-        private LifetimeShoppingService $lifetimeShopping,
     ) {
     }
 
     public function getUserMaxRefundablePaise(int $userId): int
     {
-        $summary = $this->ledger->getSummary($userId);
-        // Only positive advance balance (money actually received above net confirmed purchases & prior refunds) can be refunded as cash/online
-        return max(0, AccountLedgerService::toPaise($summary['available_advance']));
+        return max(0, $this->payLater->getBalanceInPaise($userId));
     }
 
     public function createAndProcessRefund(
@@ -40,12 +35,12 @@ class RefundService
         ?string $idempotencyKey = null,
         bool $completeImmediately = true,
     ): Refund {
-        $amountPaise = AccountLedgerService::toPaise($amount);
+        $amountPaise = PayLaterService::toPaise($amount);
         if ($amountPaise <= 0) {
             throw new \InvalidArgumentException('Refund amount must be greater than zero.');
         }
 
-        $key = $idempotencyKey ?: ('refund:' . $userId . ':' . ($paymentId ?? 'acct') . ':' . ($orderId ?? 'none') . ':' . Str::uuid());
+        $key = $idempotencyKey ?: ('refund:' . $userId . ':' . ($paymentId ?? 'paylater') . ':' . ($orderId ?? 'none') . ':' . Str::uuid());
 
         return DB::transaction(function () use (
             $userId,
@@ -58,65 +53,67 @@ class RefundService
             $key,
             $completeImmediately
         ) {
-            $user = User::where('id', $userId)->lockForUpdate()->firstOrFail();
+            /** @var User $lockedUser */
+            $lockedUser = User::where('id', $userId)->lockForUpdate()->firstOrFail();
 
-            $existing = Refund::where('idempotency_key', $key)->first();
-            if ($existing) {
+            if ($existing = Refund::where('idempotency_key', $key)->first()) {
                 return $existing;
             }
 
-            $payment = null;
-            if ($paymentId !== null) {
-                $payment = Payment::where('id', $paymentId)->where('user_id', $user->id)->lockForUpdate()->firstOrFail();
-                if ($payment->status !== PaymentStatus::PAID) {
-                    throw new \RuntimeException('Only confirmed paid payments can be refunded.');
-                }
-
-                $alreadyRefundedOnPayment = $this->allocations->getPaymentRefundedPaise($payment->id);
-                $paymentRemainingPaise = max(0, AccountLedgerService::toPaise($payment->amount) - $alreadyRefundedOnPayment);
-                if ($amountPaise > $paymentRemainingPaise) {
-                    throw new \RuntimeException('Refund amount exceeds remaining refundable amount on this payment.');
-                }
-            }
-
-            $order = null;
-            if ($orderId !== null) {
-                $order = Order::where('id', $orderId)->where('user_id', $user->id)->lockForUpdate()->firstOrFail();
-            }
-
-            $maxRefundablePaise = $this->getUserMaxRefundablePaise($user->id);
+            $maxRefundablePaise = $this->getUserMaxRefundablePaise($userId);
             if ($amountPaise > $maxRefundablePaise) {
                 throw new \RuntimeException(
-                    'Refund amount exceeds available advance balance (₹' . AccountLedgerService::fromPaise($maxRefundablePaise) . '). Cancel/adjust the order first if reversing a purchase.'
+                    'Refund exceeds available excess credit balance (₹' . number_format(PayLaterService::toRupees($maxRefundablePaise), 2) . ').'
                 );
             }
 
-            $gatewayRefundId = null;
-            $status = $completeImmediately ? RefundStatus::COMPLETED : RefundStatus::PENDING;
+            $payment = null;
+            if ($paymentId) {
+                $payment = Payment::where('id', $paymentId)->lockForUpdate()->firstOrFail();
+                if ((int) $payment->user_id !== $userId) {
+                    throw new \RuntimeException('Payment does not belong to this user.');
+                }
+                if ($payment->status !== PaymentStatus::PAID) {
+                    throw new \RuntimeException('Only paid payments can be refunded.');
+                }
 
+                $alreadyRefunded = PayLaterService::toPaise(
+                    Refund::where('payment_id', $payment->id)
+                        ->where('status', RefundStatus::COMPLETED->value)
+                        ->sum('amount')
+                );
+                $paymentRemaining = max(0, PayLaterService::toPaise($payment->amount) - $alreadyRefunded);
+                if ($amountPaise > $paymentRemaining) {
+                    throw new \RuntimeException('Refund exceeds remaining refundable amount on the selected payment.');
+                }
+            }
+
+            $gatewayRefundId = null;
             if ($completeImmediately && strtoupper($refundMethod) === 'RAZORPAY') {
                 if (!$payment || !$payment->gateway_payment_id) {
                     throw new \RuntimeException('A Razorpay payment ID is required for gateway refunds.');
                 }
-                $rzpResponse = $this->razorpay->createRefund(
+                $gwResponse = $this->razorpay->createRefund(
                     $payment->gateway_payment_id,
-                    (float) AccountLedgerService::fromPaise($amountPaise),
-                    ['reason' => $reason, 'user_id' => $user->id]
+                    PayLaterService::toRupees($amountPaise),
+                    ['reason' => $reason, 'user_id' => $userId]
                 );
-                $gatewayRefundId = $rzpResponse['id'] ?? null;
+                $gatewayRefundId = $gwResponse['id'] ?? null;
             }
 
+            $status = $completeImmediately ? RefundStatus::COMPLETED : RefundStatus::PENDING;
+
             $refund = Refund::create([
-                'user_id' => $user->id,
-                'order_id' => $order?->id,
-                'payment_id' => $payment?->id,
-                'refund_number' => 'TMP-' . Str::uuid(),
-                'amount' => AccountLedgerService::fromPaise($amountPaise),
+                'user_id' => $userId,
+                'order_id' => $orderId,
+                'payment_id' => $paymentId,
+                'refund_number' => 'TMP-RFD-' . Str::uuid(),
+                'amount' => PayLaterService::toRupees($amountPaise),
                 'refund_method' => strtoupper($refundMethod),
                 'status' => $status,
                 'gateway_refund_id' => $gatewayRefundId,
                 'idempotency_key' => $key,
-                'reason' => trim($reason),
+                'reason' => $reason,
                 'processed_by' => $processedBy,
                 'refunded_at' => $status === RefundStatus::COMPLETED ? now() : null,
             ]);
@@ -126,8 +123,23 @@ class RefundService
             ]);
 
             if ($status === RefundStatus::COMPLETED) {
-                $this->finalizeCompletedRefund($refund, $payment, $order, $processedBy);
+                $this->payLater->postRefundDebit($refund, $processedBy);
             }
+
+            AuditLog::create([
+                'user_id' => $processedBy,
+                'action' => 'pay_later_refund_' . strtolower($status->value),
+                'entity' => 'Refund',
+                'entity_id' => $refund->id,
+                'new_values' => [
+                    'target_user_id' => $userId,
+                    'amount' => (float) $refund->amount,
+                    'method' => $refund->refund_method,
+                    'status' => $status->value,
+                    'reason' => $reason,
+                ],
+                'ip_address' => request()?->ip(),
+            ]);
 
             return $refund->fresh();
         });
@@ -138,6 +150,7 @@ class RefundService
         return DB::transaction(function () use ($refund, $actorId) {
             /** @var Refund $locked */
             $locked = Refund::where('id', $refund->id)->lockForUpdate()->firstOrFail();
+
             if ($locked->status === RefundStatus::COMPLETED) {
                 return $locked;
             }
@@ -145,66 +158,23 @@ class RefundService
                 throw new \RuntimeException('Only pending refunds can be completed.');
             }
 
-            $maxRefundablePaise = $this->getUserMaxRefundablePaise($locked->user_id);
-            $amountPaise = AccountLedgerService::toPaise($locked->amount);
-            if ($amountPaise > $maxRefundablePaise) {
-                throw new \RuntimeException('Refund amount exceeds available advance balance.');
+            User::where('id', $locked->user_id)->lockForUpdate()->firstOrFail();
+
+            $amountPaise = PayLaterService::toPaise($locked->amount);
+            $maxRefundable = $this->getUserMaxRefundablePaise($locked->user_id);
+            if ($amountPaise > $maxRefundable) {
+                throw new \RuntimeException('Refund exceeds current available excess credit balance.');
             }
 
             $locked->update([
                 'status' => RefundStatus::COMPLETED,
-                'refunded_at' => now(),
                 'processed_by' => $actorId,
+                'refunded_at' => now(),
             ]);
 
-            $payment = $locked->payment_id ? Payment::lockForUpdate()->find($locked->payment_id) : null;
-            $order = $locked->order_id ? Order::lockForUpdate()->find($locked->order_id) : null;
-
-            $this->finalizeCompletedRefund($locked, $payment, $order, $actorId);
+            $this->payLater->postRefundDebit($locked->fresh(), $actorId);
 
             return $locked->fresh();
         });
-    }
-
-    private function finalizeCompletedRefund(Refund $refund, ?Payment $payment, ?Order $order, int $actorId): void
-    {
-        $this->ledger->postRefundDebit($refund, $actorId);
-
-        if ($payment) {
-            $refundedOnPayment = $this->allocations->getPaymentRefundedPaise($payment->id);
-            $paymentTotalPaise = AccountLedgerService::toPaise($payment->amount);
-            if ($refundedOnPayment >= $paymentTotalPaise) {
-                $this->allocations->reverseAllocationsForPayment($payment, $actorId);
-                $payment->update(['status' => PaymentStatus::REFUNDED]);
-            }
-        }
-
-        if ($order) {
-            $newRefundedPaise = AccountLedgerService::toPaise($order->refunded_amount ?? 0)
-                + AccountLedgerService::toPaise($refund->amount);
-            $order->update([
-                'refunded_amount' => AccountLedgerService::fromPaise(
-                    min(AccountLedgerService::toPaise($order->total_amount), $newRefundedPaise)
-                ),
-            ]);
-            $this->allocations->syncOrderSettlement($order);
-        }
-
-        if ($refund->user) {
-            $this->lifetimeShopping->syncForUser($refund->user, $order);
-        }
-
-        AuditLog::create([
-            'user_id' => $actorId,
-            'action' => 'refund_completed',
-            'entity' => 'Refund',
-            'entity_id' => $refund->id,
-            'new_values' => [
-                'refund_number' => $refund->refund_number,
-                'amount' => (float) $refund->amount,
-                'method' => $refund->refund_method,
-            ],
-            'ip_address' => request()?->ip(),
-        ]);
     }
 }

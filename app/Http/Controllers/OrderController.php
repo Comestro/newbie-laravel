@@ -17,6 +17,7 @@ use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\NewOrderReceivedNotification;
+use App\Services\PayLaterService;
 use App\Services\PaymentService;
 use App\Services\RazorpayService;
 use Illuminate\Http\JsonResponse;
@@ -31,6 +32,7 @@ class OrderController extends Controller
     public function __construct(
         private RazorpayService $razorpay,
         private PaymentService $paymentService,
+        private PayLaterService $payLater,
     ) {
     }
     public function applyCoupon(Request $request): JsonResponse
@@ -134,7 +136,7 @@ class OrderController extends Controller
 
         $request->validate([
             'address_id' => 'required|exists:addresses,id',
-            'payment_method' => 'nullable|in:COD,ONLINE',
+            'payment_method' => 'nullable|in:COD,ONLINE,PAY_LATER',
             'points_to_use' => 'nullable|integer|min:0',
             'coupon_code' => 'nullable|string|max:50',
             'razorpay_order_id' => 'nullable|string',
@@ -163,7 +165,9 @@ class OrderController extends Controller
                     true
                 );
 
-                $isOnline = $paymentMethod === PaymentMethod::ONLINE->value && $pricing['payable_total'] > 0;
+                $chosenMethod = PaymentMethod::tryFrom((string) $paymentMethod) ?? PaymentMethod::COD;
+                $isOnline = $chosenMethod === PaymentMethod::ONLINE && $pricing['payable_total'] > 0;
+                $isPayLater = $chosenMethod === PaymentMethod::PAY_LATER;
 
                 if ($isOnline) {
                     if (!$this->razorpay->verifySignature(
@@ -204,8 +208,10 @@ class OrderController extends Controller
                     'order_number' => 'TMP-' . Str::uuid(),
                     'address' => $address->toArray(),
                     'status' => OrderStatus::PENDING,
-                    'payment_status' => PaymentStatus::PENDING,
-                    'payment_method' => $isOnline ? PaymentMethod::ONLINE : PaymentMethod::COD,
+                    'payment_status' => $pricing['payable_total'] <= 0 ? PaymentStatus::PAID : PaymentStatus::PENDING,
+                    'payment_method' => $isOnline
+                        ? PaymentMethod::ONLINE
+                        : ($isPayLater ? PaymentMethod::PAY_LATER : PaymentMethod::COD),
                 ]);
 
                 $orderNumber = 'ORD' . str_pad((string) $order->id, 8, '0', STR_PAD_LEFT);
@@ -219,8 +225,10 @@ class OrderController extends Controller
                         gatewayPaymentId: (string) $request->input('razorpay_payment_id'),
                         gatewaySignature: (string) $request->input('razorpay_signature'),
                         orderId: $order->id,
-                        notes: "Online payment received for pending Order #{$orderNumber}",
+                        notes: "Online payment received for Order #{$orderNumber}",
                     );
+                } elseif ($isPayLater) {
+                    $this->payLater->placePayLaterOrder($order, $lockedUser->id);
                 }
 
                 if ($pricing['coupon']) {

@@ -116,7 +116,7 @@ class RetailerController extends Controller
                 'status' => $user->retailerProfile?->status ?? 'PENDING',
             ],
             'deliveryConfig' => Setting::getDeliveryConfig(),
-            'accountSummary' => app(\App\Services\AccountLedgerService::class)->getSummary($user->id),
+            'payLaterSummary' => app(\App\Services\PayLaterService::class)->getSummary($user),
             'canPlaceOrder' => $user->canPlaceOrder(),
             'needsMembership' => $user->needsMembershipToOrder(),
         ]);
@@ -263,7 +263,7 @@ class RetailerController extends Controller
             'items' => 'required|array|min:1',
             'items.*.variant_id' => 'required|integer|exists:product_variants,id',
             'items.*.quantity' => 'required|integer|min:1',
-            'payment_method' => 'nullable|in:COD,ONLINE',
+            'payment_method' => 'nullable|in:COD,ONLINE,PAY_LATER',
             'coupon_code' => 'nullable|string|max:50',
             'points_to_use' => 'nullable|integer|min:0',
             'razorpay_order_id' => 'nullable|string',
@@ -286,7 +286,9 @@ class RetailerController extends Controller
                     (int) ($validated['points_to_use'] ?? 0)
                 );
 
-                $isOnline = $paymentMethod === PaymentMethod::ONLINE->value && $summary['payable_total'] > 0;
+                $chosenMethod = PaymentMethod::tryFrom((string) $paymentMethod) ?? PaymentMethod::COD;
+                $isOnline = $chosenMethod === PaymentMethod::ONLINE && $summary['payable_total'] > 0;
+                $isPayLater = $chosenMethod === PaymentMethod::PAY_LATER;
 
                 if ($isOnline) {
                     if (!$this->razorpay->verifySignature(
@@ -335,8 +337,10 @@ class RetailerController extends Controller
                     'order_number' => 'TMP-' . Str::uuid(),
                     'address' => $addressSnapshot,
                     'status' => OrderStatus::PENDING,
-                    'payment_status' => PaymentStatus::PENDING,
-                    'payment_method' => $isOnline ? PaymentMethod::ONLINE : PaymentMethod::COD,
+                    'payment_status' => $summary['payable_total'] <= 0 ? PaymentStatus::PAID : PaymentStatus::PENDING,
+                    'payment_method' => $isOnline
+                        ? PaymentMethod::ONLINE
+                        : ($isPayLater ? PaymentMethod::PAY_LATER : PaymentMethod::COD),
                     'notes' => !empty($validated['notes']) ? trim($validated['notes']) : null,
                 ]);
 
@@ -351,8 +355,10 @@ class RetailerController extends Controller
                         gatewayPaymentId: (string) $request->input('razorpay_payment_id'),
                         gatewaySignature: (string) $request->input('razorpay_signature'),
                         orderId: $order->id,
-                        notes: "Online payment received for pending Quick Order #{$orderNumber}",
+                        notes: "Online payment received for Quick Order #{$orderNumber}",
                     );
+                } elseif ($isPayLater) {
+                    app(\App\Services\PayLaterService::class)->placePayLaterOrder($order, $lockedUser->id);
                 }
 
                 if ($summary['coupon']) {

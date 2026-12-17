@@ -40,14 +40,9 @@ class Payment extends Model
         return $this->belongsTo(User::class, 'recorded_by');
     }
 
-    public function allocations(): HasMany
+    public function payLaterTransactions(): HasMany
     {
-        return $this->hasMany(PaymentAllocation::class);
-    }
-
-    public function accountTransactions(): HasMany
-    {
-        return $this->hasMany(AccountTransaction::class);
+        return $this->hasMany(PayLaterTransaction::class);
     }
 
     public function refunds(): HasMany

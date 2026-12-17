@@ -6,9 +6,11 @@ import { ShoppingBag, Heart, MapPin, ShieldCheck, User, Wallet } from 'lucide-re
 export default function Accounts({ auth }) {
     const user = auth?.user || {};
 
+    const canPayLater = Boolean(user.can_access_pay_later);
+
     const items = [
         { label: 'My Orders', href: '/my-orders', icon: ShoppingBag, desc: 'Track, view, and re-order previous items' },
-        { label: 'My Khata', href: '/my-khata', icon: Wallet, desc: 'View ledger balance, advance, dues & make payments' },
+        ...(canPayLater ? [{ label: 'Pay Later', href: '/pay-later', icon: Wallet, desc: 'View credit limit, outstanding dues & make repayments' }] : []),
         { label: 'My Wishlist', href: '/wishlist', icon: Heart, desc: 'Saved favorite items for later' },
         { label: 'Saved Addresses', href: '/my-addresses', icon: MapPin, desc: 'Manage your delivery and home locations' },
         { label: 'Profile Settings', href: '/profile', icon: User, desc: 'Update contact info, name, and password' },

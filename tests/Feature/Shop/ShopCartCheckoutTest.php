@@ -413,7 +413,7 @@ class ShopCartCheckoutTest extends TestCase
             'user_id' => $user->id,
             'payment_method' => 'ONLINE',
             'status' => 'PENDING',
-            'payment_status' => 'PENDING',
+            'payment_status' => 'PAID',
         ]);
 
         $order = Order::where('user_id', $user->id)->latest('id')->first();

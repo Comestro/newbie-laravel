@@ -1,15 +1,14 @@
 <?php
 
-use App\Http\Controllers\AccountLedgerController;
 use App\Http\Controllers\Admin\AdminBannerController;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminCouponController;
 use App\Http\Controllers\Admin\AdminCustomerController;
 use App\Http\Controllers\Admin\AdminCustomerLoyaltyController;
 use App\Http\Controllers\Admin\AdminDashboardController;
-use App\Http\Controllers\Admin\AdminFinanceController;
 use App\Http\Controllers\Admin\AdminOfferController;
 use App\Http\Controllers\Admin\AdminOrderController;
+use App\Http\Controllers\Admin\AdminPayLaterController;
 use App\Http\Controllers\Admin\AdminProductController;
 use App\Http\Controllers\Admin\AdminRetailerReviewController;
 use App\Http\Controllers\Admin\AdminSettingsController;
@@ -22,6 +21,7 @@ use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\LoyaltyController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PayLaterController;
 use App\Http\Controllers\RazorpayWebhookController;
 use App\Http\Controllers\RetailerController;
 use App\Http\Controllers\ShopController;
@@ -124,11 +124,10 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/apply-to-retailer', [CustomerPortalController::class, 'submitRetailer'])->name('applytoretailer.submit');
     Route::get('/accounts', [CustomerPortalController::class, 'accounts'])->name('accounts');
 
-    Route::get('/my-khata', [AccountLedgerController::class, 'index'])->name('khata.index');
-    Route::post('/my-khata/razorpay-order', [AccountLedgerController::class, 'createRazorpayOrder'])->name('khata.razorpay-order');
-    Route::post('/my-khata/razorpay-verify', [AccountLedgerController::class, 'verifyRazorpayPayment'])->name('khata.razorpay-verify');
-    Route::get('/my-khata/receipts/{payment}', [AccountLedgerController::class, 'receipt'])->name('khata.receipt');
-    Route::get('/my-khata/statement', [AccountLedgerController::class, 'statement'])->name('khata.statement');
+    Route::get('/pay-later', [PayLaterController::class, 'index'])->name('pay-later.index');
+    Route::post('/pay-later/razorpay-order', [PayLaterController::class, 'createRazorpayOrder'])->name('pay-later.razorpay-order');
+    Route::post('/pay-later/razorpay-verify', [PayLaterController::class, 'verifyRazorpayPayment'])->name('pay-later.razorpay-verify');
+    Route::get('/pay-later/receipts/{payment}', [PayLaterController::class, 'receipt'])->name('pay-later.receipt');
 
     Route::get('/loyalty', [LoyaltyController::class, 'index'])->name('loyalty.index');
     Route::post('/loyalty/membership/razorpay-order', [LoyaltyController::class, 'createMembershipOrder'])->name('loyalty.membership.order');
@@ -211,24 +210,19 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])
             Route::delete('/customer-loyalty/milestones/{milestone}', [AdminCustomerLoyaltyController::class, 'destroyMilestone'])->name('customer-loyalty.milestones.destroy');
         });
 
-        Route::middleware(EnsureUserIsAdmin::class . ':accounts')->group(function () {
-            Route::get('/finance', [AdminFinanceController::class, 'overview'])->name('finance.overview');
-            Route::get('/finance/accounts', [AdminFinanceController::class, 'accounts'])->name('finance.accounts');
-            Route::get('/finance/dues', fn (\Illuminate\Http\Request $r) => app(AdminFinanceController::class)->accounts($r, 'due'))->name('finance.dues');
-            Route::get('/finance/advances', fn (\Illuminate\Http\Request $r) => app(AdminFinanceController::class)->accounts($r, 'advance'))->name('finance.advances');
-            Route::get('/finance/accounts/{user}', [AdminFinanceController::class, 'showAccount'])->name('finance.accounts.show');
-            Route::get('/finance/accounts/{user}/statement', [AdminFinanceController::class, 'statement'])->name('finance.accounts.statement');
-            Route::post('/finance/accounts/{user}/adjust', [AdminFinanceController::class, 'adjustAccount'])->name('finance.accounts.adjust');
-            Route::get('/finance/receive-payment', [AdminFinanceController::class, 'recordPaymentForm'])->name('finance.payments.create');
-            Route::post('/finance/payments', [AdminFinanceController::class, 'storePayment'])->name('finance.payments.store');
-            Route::post('/finance/payments/{payment}/confirm', [AdminFinanceController::class, 'confirmPayment'])->name('finance.payments.confirm');
-            Route::post('/finance/payments/{payment}/reverse', [AdminFinanceController::class, 'reversePayment'])->name('finance.payments.reverse');
-            Route::get('/finance/transactions', [AdminFinanceController::class, 'transactions'])->name('finance.transactions');
-            Route::get('/finance/receipts', [AdminFinanceController::class, 'receipts'])->name('finance.receipts');
-            Route::get('/finance/receipts/{payment}', [AdminFinanceController::class, 'showReceipt'])->name('finance.receipts.show');
-            Route::get('/finance/refunds', [AdminFinanceController::class, 'refunds'])->name('finance.refunds');
-            Route::post('/finance/refunds', [AdminFinanceController::class, 'storeRefund'])->name('finance.refunds.store');
-            Route::post('/finance/refunds/{refund}/complete', [AdminFinanceController::class, 'completeRefund'])->name('finance.refunds.complete');
+        Route::middleware(EnsureUserIsAdmin::class . ':pay_later')->group(function () {
+            Route::get('/pay-later', [AdminPayLaterController::class, 'index'])->name('pay-later.index');
+            Route::get('/pay-later/users/{user}', [AdminPayLaterController::class, 'show'])->name('pay-later.show');
+            Route::post('/pay-later/users/{user}/settings', [AdminPayLaterController::class, 'updateSettings'])->name('pay-later.settings');
+            Route::get('/pay-later/receive-payment', [AdminPayLaterController::class, 'receivePaymentForm'])->name('pay-later.payments.create');
+            Route::post('/pay-later/payments', [AdminPayLaterController::class, 'storeRepayment'])->name('pay-later.payments.store');
+            Route::post('/pay-later/payments/{payment}/confirm', [AdminPayLaterController::class, 'confirmPayment'])->name('pay-later.payments.confirm');
+            Route::post('/pay-later/payments/{payment}/reverse', [AdminPayLaterController::class, 'reversePayment'])->name('pay-later.payments.reverse');
+            Route::get('/pay-later/receipts', [AdminPayLaterController::class, 'receipts'])->name('pay-later.receipts');
+            Route::get('/pay-later/receipts/{payment}', [AdminPayLaterController::class, 'showReceipt'])->name('pay-later.receipts.show');
+            Route::get('/pay-later/refunds', [AdminPayLaterController::class, 'refunds'])->name('pay-later.refunds');
+            Route::post('/pay-later/refunds', [AdminPayLaterController::class, 'storeRefund'])->name('pay-later.refunds.store');
+            Route::post('/pay-later/refunds/{refund}/complete', [AdminPayLaterController::class, 'completeRefund'])->name('pay-later.refunds.complete');
         });
 
         Route::middleware(EnsureUserIsAdmin::class . ':coupons')->group(function () {
