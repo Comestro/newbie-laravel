@@ -49,7 +49,7 @@ class ForgotPasswordOtpTest extends TestCase
         // Step 3: Invalid OTP fails
         $this->post('/forgot-password/verify-otp', [
             'email' => 'customer@example.com',
-            'otp' => '000000' === $capturedOtp ? '111111' : '000000',
+            'otp' => $capturedOtp === '000000' ? '111111' : '000000',
         ])->assertSessionHasErrors('otp');
 
         // Step 4: Valid OTP succeeds
@@ -88,11 +88,15 @@ class ForgotPasswordOtpTest extends TestCase
         ])->assertSessionHasErrors('email');
     }
 
-    public function test_send_otp_requires_existing_email(): void
+    public function test_send_otp_does_not_enumerate_non_existing_emails(): void
     {
+        Mail::fake();
+
         $this->post('/forgot-password/send-otp', [
             'email' => 'missing@example.com',
-        ])->assertSessionHasErrors('email');
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        Mail::assertNothingQueued();
     }
 
     public function test_expired_otp_is_rejected_and_deleted(): void
@@ -111,6 +115,7 @@ class ForgotPasswordOtpTest extends TestCase
         $capturedOtp = null;
         Mail::assertQueued(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use (&$capturedOtp) {
             $capturedOtp = $mail->otp;
+
             return true;
         });
 
@@ -173,4 +178,3 @@ class ForgotPasswordOtpTest extends TestCase
         ])->assertStatus(429);
     }
 }
-

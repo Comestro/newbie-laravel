@@ -81,6 +81,7 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:password-otp-verify')
         ->name('password.otp.verify');
     Route::post('/forgot-password/reset', [ForgotPasswordOtpController::class, 'resetPassword'])
+        ->middleware('throttle:password-otp-verify')
         ->name('password.otp.reset');
 
     Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
@@ -122,6 +123,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/wishlist', [CustomerPortalController::class, 'wishlist'])->name('wishlist');
     Route::get('/apply-to-retailer', [CustomerPortalController::class, 'applyRetailer'])->name('applytoretailer');
     Route::post('/apply-to-retailer', [CustomerPortalController::class, 'submitRetailer'])->name('applytoretailer.submit');
+    Route::get('/kyc-documents/{profile}/{side}', [CustomerPortalController::class, 'kycDocument'])
+        ->whereIn('side', ['front', 'back'])
+        ->name('kyc.document');
     Route::get('/accounts', [CustomerPortalController::class, 'accounts'])->name('accounts');
 
     Route::get('/pay-later', [PayLaterController::class, 'index'])->name('pay-later.index');

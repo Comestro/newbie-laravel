@@ -489,23 +489,40 @@ export default function QuickOrder({
                                     <CreditCard className="w-3.5 h-3.5" />
                                     <span>Pay Online</span>
                                 </button>
-                                {payLaterSummary?.pay_later_enabled && (
-                                    <button
-                                        type="button"
-                                        disabled={grandTotal > Number(payLaterSummary.available_credit || 0)}
-                                        onClick={() => setData('payment_method', 'PAY_LATER')}
-                                        className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border text-xs font-semibold transition ${
-                                            grandTotal > Number(payLaterSummary.available_credit || 0)
-                                                ? 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed'
-                                                : data.payment_method === 'PAY_LATER'
-                                                ? 'border-purple-600 bg-purple-50 text-purple-700 shadow-xs'
-                                                : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-                                        }`}
-                                    >
-                                        <Wallet className="w-3.5 h-3.5" />
-                                        <span>Pay Later</span>
-                                    </button>
-                                )}
+                                {payLaterSummary?.pay_later_enabled && (() => {
+                                    const availCredit = Number(payLaterSummary.available_credit || 0);
+                                    const hasDue = Number(payLaterSummary.outstanding_due || 0) > 0;
+                                    const insufficient = grandTotal > availCredit;
+                                    const hoverMsg = insufficient
+                                        ? hasDue
+                                            ? `Order total (${formatInr(grandTotal)}) exceeds your available Pay Later credit (${formatInr(availCredit)}). Clear dues or choose another payment method.`
+                                            : `Order total (${formatInr(grandTotal)}) exceeds your Pay Later limit (${formatInr(availCredit)}).`
+                                        : '';
+                                    return (
+                                        <div className="relative group">
+                                            <button
+                                                type="button"
+                                                disabled={insufficient}
+                                                onClick={() => setData('payment_method', 'PAY_LATER')}
+                                                className={`w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border text-xs font-semibold transition ${
+                                                    insufficient
+                                                        ? 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed'
+                                                        : data.payment_method === 'PAY_LATER'
+                                                        ? 'border-purple-600 bg-purple-50 text-purple-700 shadow-xs'
+                                                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                                                }`}
+                                            >
+                                                <Wallet className="w-3.5 h-3.5" />
+                                                <span>Pay Later</span>
+                                            </button>
+                                            {insufficient && (
+                                                <div className="pointer-events-none hidden group-hover:block absolute bottom-full right-0 mb-2 w-60 rounded-xl bg-slate-900 px-3 py-2 text-[11px] font-medium text-white shadow-lg z-30">
+                                                    {hoverMsg}
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                })()}
                             </div>
                         </div>
 

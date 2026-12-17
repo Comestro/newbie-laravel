@@ -11,6 +11,7 @@ use App\Models\RetailerProfile;
 use App\Models\User;
 use App\Notifications\KycStatusNotification;
 use App\Services\ImageKitService;
+use App\Services\PayLaterService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,8 +24,23 @@ use Inertia\Response;
 
 class AdminRetailerReviewController extends Controller
 {
-    private function formatApplicant(RetailerProfile $profile): array
+    private function formatApplicant(RetailerProfile $profile, bool $maskAadhaar = false): array
     {
+        $aadhaar = $profile->aadhaar_card;
+        if ($maskAadhaar && is_string($aadhaar) && strlen($aadhaar) >= 4) {
+            $aadhaar = 'XXXX-XXXX-'.substr($aadhaar, -4);
+        }
+
+        $front = $profile->aadhaar_card_front;
+        if (is_string($front) && str_starts_with($front, 'private://')) {
+            $front = route('kyc.document', ['profile' => $profile->id, 'side' => 'front']);
+        }
+
+        $back = $profile->aadhaar_card_back;
+        if (is_string($back) && str_starts_with($back, 'private://')) {
+            $back = route('kyc.document', ['profile' => $profile->id, 'side' => 'back']);
+        }
+
         return [
             'id' => $profile->user->id,
             'profile_id' => $profile->id,
@@ -35,9 +51,9 @@ class AdminRetailerReviewController extends Controller
             'shop_address' => $profile->shop_address,
             'gst_number' => $profile->gst_number,
             'shop_image' => $profile->shop_image,
-            'aadhaar_card' => $profile->aadhaar_card,
-            'aadhaar_front' => $profile->aadhaar_card_front,
-            'aadhaar_back' => $profile->aadhaar_card_back,
+            'aadhaar_card' => $aadhaar,
+            'aadhaar_front' => $front,
+            'aadhaar_back' => $back,
             'apply_status' => $profile->status,
             'status' => $profile->status,
             'rejection_reason' => $profile->rejection_reason,
@@ -71,7 +87,7 @@ class AdminRetailerReviewController extends Controller
             })
             ->latest()
             ->get()
-            ->map(fn ($profile) => $this->formatApplicant($profile));
+            ->map(fn ($profile) => $this->formatApplicant($profile, maskAadhaar: true));
 
         return Inertia::render('Admin/ReviewRetailer', [
             'requests' => $requests,
@@ -103,7 +119,7 @@ class AdminRetailerReviewController extends Controller
             'applicant' => $this->formatApplicant($profile),
             'orders' => $orders,
             'loyaltyTransactions' => $loyaltyTransactions,
-            'payLaterSummary' => app(\App\Services\PayLaterService::class)->getSummary($user),
+            'payLaterSummary' => app(PayLaterService::class)->getSummary($user),
         ]);
     }
 
@@ -179,17 +195,17 @@ class AdminRetailerReviewController extends Controller
         $verifyImmediately = (bool) ($validated['verify_immediately'] ?? false);
 
         $line1 = Str::title(trim($validated['line1']));
-        $line2 = !empty($validated['line2']) ? Str::title(trim($validated['line2'])) : null;
+        $line2 = ! empty($validated['line2']) ? Str::title(trim($validated['line2'])) : null;
         $city = Str::title(trim($validated['city']));
         $state = Str::title(trim($validated['state']));
         $pincode = trim($validated['pincode']);
-        $shopAddress = $line1 . ($line2 ? ", {$line2}" : '') . ", {$city}, {$state} - {$pincode}";
+        $shopAddress = $line1.($line2 ? ", {$line2}" : '').", {$city}, {$state} - {$pincode}";
 
         [$user, $profile] = DB::transaction(function () use ($validated, $verifyImmediately, $shopAddress, $line1, $line2, $city, $state, $pincode) {
             $user = User::create([
                 'name' => Str::title(trim($validated['name'])),
                 'email' => trim($validated['email']),
-                'phone' => !empty($validated['phone']) ? trim($validated['phone']) : null,
+                'phone' => ! empty($validated['phone']) ? trim($validated['phone']) : null,
                 'password' => $validated['password'],
                 'role' => UserRole::RETAILER,
                 'is_active' => true,
@@ -200,8 +216,8 @@ class AdminRetailerReviewController extends Controller
                 'user_id' => $user->id,
                 'shop_name' => Str::title(trim($validated['shop_name'])),
                 'shop_address' => $shopAddress,
-                'gst_number' => !empty($validated['gst_number']) ? strtoupper(trim($validated['gst_number'])) : null,
-                'aadhaar_card' => !empty($validated['aadhaar_card']) ? trim($validated['aadhaar_card']) : null,
+                'gst_number' => ! empty($validated['gst_number']) ? strtoupper(trim($validated['gst_number'])) : null,
+                'aadhaar_card' => ! empty($validated['aadhaar_card']) ? trim($validated['aadhaar_card']) : null,
                 'status' => $verifyImmediately ? 'VERIFIED' : 'PENDING',
                 'approved_at' => $verifyImmediately ? now() : null,
                 'approved_by' => $verifyImmediately ? auth()->id() : null,
@@ -229,7 +245,7 @@ class AdminRetailerReviewController extends Controller
         try {
             Mail::to($user->email)->queue(new WelcomeMail($user));
         } catch (\Throwable $e) {
-            Log::warning('Failed to queue welcome email for admin-created retailer: ' . $e->getMessage());
+            Log::warning('Failed to queue welcome email for admin-created retailer: '.$e->getMessage());
         }
 
         return redirect()->route('admin.reviewretailer')->with('success', "Retailer {$user->name} created successfully.");
@@ -287,8 +303,8 @@ class AdminRetailerReviewController extends Controller
                 $profile->update([
                     'shop_name' => Str::title(trim($validated['shop_name'])),
                     'shop_address' => trim($validated['shop_address']),
-                    'gst_number' => !empty($validated['gst_number']) ? strtoupper(trim($validated['gst_number'])) : null,
-                    'aadhaar_card' => !empty($validated['aadhaar_card']) ? trim($validated['aadhaar_card']) : null,
+                    'gst_number' => ! empty($validated['gst_number']) ? strtoupper(trim($validated['gst_number'])) : null,
+                    'aadhaar_card' => ! empty($validated['aadhaar_card']) ? trim($validated['aadhaar_card']) : null,
                 ]);
             });
         }
@@ -310,13 +326,13 @@ class AdminRetailerReviewController extends Controller
         foreach ($map as $input => [$column, $folder]) {
             if ($request->hasFile($input)) {
                 $uploaded = $imageKitService->upload($request->file($input), $folder);
-                if (!empty($uploaded['url'])) {
+                if (! empty($uploaded['url'])) {
                     $updates[$column] = $uploaded['url'];
                 }
             }
         }
 
-        if (!empty($updates)) {
+        if (! empty($updates)) {
             $profile->update($updates);
         }
     }
@@ -353,5 +369,3 @@ class AdminRetailerReviewController extends Controller
         }
     }
 }
-
-

@@ -13,7 +13,9 @@ use Illuminate\Support\Str;
 class ImageKitService
 {
     protected ?string $publicKey;
+
     protected ?string $privateKey;
+
     protected ?string $urlEndpoint;
 
     public function __construct()
@@ -25,15 +27,13 @@ class ImageKitService
 
     public function isConfigured(): bool
     {
-        return !empty($this->privateKey);
+        return ! empty($this->privateKey);
     }
 
     /**
      * Upload an image to ImageKit (or fallback to local public disk storage if not configured).
      *
      * @param  UploadedFile|string  $file
-     * @param  string|null  $fileName
-     * @param  string  $folder
      * @return array{url: string, file_id: ?string, thumbnail_url: ?string, file_path: ?string}
      */
     public function upload($file, ?string $fileName = null, string $folder = '/products'): array
@@ -66,6 +66,7 @@ class ImageKitService
 
                     if ($response->successful()) {
                         $data = $response->json();
+
                         return [
                             'url' => $data['url'] ?? '',
                             'file_id' => $data['fileId'] ?? null,
@@ -74,16 +75,21 @@ class ImageKitService
                         ];
                     }
 
-                    Log::error('ImageKit upload error: ' . $response->body());
+                    Log::error('ImageKit upload error: '.$response->body());
                 } catch (\Throwable $e) {
-                    Log::error('ImageKit exception: ' . $e->getMessage());
+                    Log::error('ImageKit exception: '.$e->getMessage());
                 }
             }
 
-            // Fallback to local storage (for local offline dev or when keys not yet provided)
+            // Fallback to local storage (private disk for KYC documents, public disk for catalog/banners)
             $storageFile = $file instanceof UploadedFile ? $file : new File($file);
-            $path = Storage::disk('public')->putFile('products', $storageFile);
-            $url = '/storage/' . $path;
+            if (str_contains($folder, 'aadhaar') || str_starts_with($folder, '/kyc')) {
+                $path = Storage::disk('local')->putFile('kyc-private', $storageFile);
+                $url = 'private://'.$path;
+            } else {
+                $path = Storage::disk('public')->putFile('products', $storageFile);
+                $url = '/storage/'.$path;
+            }
 
             return [
                 'url' => $url,
@@ -134,7 +140,14 @@ class ImageKitService
 
                 return $response->successful();
             } catch (\Throwable $e) {
-                Log::error('ImageKit delete exception: ' . $e->getMessage());
+                Log::error('ImageKit delete exception: '.$e->getMessage());
+            }
+        }
+
+        if ($filePath && str_starts_with($filePath, 'private://')) {
+            $localPath = substr($filePath, strlen('private://'));
+            if (Storage::disk('local')->exists($localPath)) {
+                return Storage::disk('local')->delete($localPath);
             }
         }
 
@@ -145,4 +158,3 @@ class ImageKitService
         return false;
     }
 }
-

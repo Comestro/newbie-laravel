@@ -4,26 +4,31 @@ namespace App\Http\Controllers;
 
 use App\Models\Address;
 use App\Models\Banner;
+use App\Models\Cart;
 use App\Models\Category;
+use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\RetailerProfile;
 use App\Models\Setting;
 use App\Services\LocalSeoService;
+use App\Services\PayLaterService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ShopController extends Controller
 {
-    public function __construct(private LocalSeoService $seo)
+    public function __construct(private LocalSeoService $seo) {}
+
+    public function index(Request $request): Response|JsonResponse|RedirectResponse
     {
-    }
-    public function index(Request $request): Response|\Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
-    {
-        if (!app()->runningUnitTests() && $request->routeIs('home') && now('Asia/Kolkata')->lt('2026-12-18 13:40:00')) {
+        if (! app()->runningUnitTests() && $request->routeIs('home') && now('Asia/Kolkata')->lt('2026-12-18 13:40:00')) {
             return redirect()->route('coming-soon');
         }
         $selectedCategory = $request->query('category');
@@ -54,7 +59,7 @@ class ShopController extends Controller
 
         $products = $query->paginate(12)->withQueryString();
 
-        if (!$request->header('X-Inertia') && ($request->wantsJson() || $request->boolean('load_more'))) {
+        if (! $request->header('X-Inertia') && ($request->wantsJson() || $request->boolean('load_more'))) {
             return response()->json($products);
         }
 
@@ -74,7 +79,7 @@ class ShopController extends Controller
             ->map(function (RetailerProfile $profile) {
                 $rawPhone = preg_replace('/\D/', '', (string) ($profile->user?->phone ?? ''));
                 $maskedPhone = $rawPhone !== ''
-                    ? substr($rawPhone, 0, 5) . str_repeat('*', max(0, strlen($rawPhone) - 5))
+                    ? substr($rawPhone, 0, 5).str_repeat('*', max(0, strlen($rawPhone) - 5))
                     : null;
 
                 return [
@@ -109,7 +114,7 @@ class ShopController extends Controller
         ]);
     }
 
-    public function liveSearch(Request $request): \Illuminate\Http\JsonResponse
+    public function liveSearch(Request $request): JsonResponse
     {
         $q = trim((string) $request->query('q', ''));
         if ($q === '') {
@@ -158,12 +163,12 @@ class ShopController extends Controller
             })
             ->when($search, function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
-                    $sub->where('unit_size', 'like', '%' . $search . '%')
-                        ->orWhere('sku', 'like', '%' . $search . '%')
+                    $sub->where('unit_size', 'like', '%'.$search.'%')
+                        ->orWhere('sku', 'like', '%'.$search.'%')
                         ->orWhereHas('product', function ($pq) use ($search) {
-                            $pq->where('name', 'like', '%' . $search . '%')
-                                ->orWhere('brand', 'like', '%' . $search . '%')
-                                ->orWhere('description', 'like', '%' . $search . '%');
+                            $pq->where('name', 'like', '%'.$search.'%')
+                                ->orWhere('brand', 'like', '%'.$search.'%')
+                                ->orWhere('description', 'like', '%'.$search.'%');
                         });
                 });
             });
@@ -178,20 +183,20 @@ class ShopController extends Controller
             'variants' => function ($q) {
                 $q->where('status', 'active')
                     ->orderBy('retail_price')
-                    ->with(['images' => fn($iq) => $iq->orderBy('sort_order', 'asc')]);
+                    ->with(['images' => fn ($iq) => $iq->orderBy('sort_order', 'asc')]);
             },
-            'images' => fn($iq) => $iq->orderBy('sort_order', 'asc'),
+            'images' => fn ($iq) => $iq->orderBy('sort_order', 'asc'),
         ]);
 
         abort_if($product->variants->isEmpty(), 404);
-        abort_if($product->category && !$product->category->is_active, 404);
+        abort_if($product->category && ! $product->category->is_active, 404);
 
         $relatedProducts = Product::query()
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
             ->where('status', 'active')
-            ->whereHas('variants', fn($q) => $q->where('status', 'active'))
-            ->with(['category', 'variants' => fn($q) => $q->where('status', 'active')->orderBy('retail_price')])
+            ->whereHas('variants', fn ($q) => $q->where('status', 'active'))
+            ->with(['category', 'variants' => fn ($q) => $q->where('status', 'active')->orderBy('retail_price')])
             ->take(4)
             ->get();
 
@@ -210,8 +215,8 @@ class ShopController extends Controller
 
     public function checkout(Request $request)
     {
-        $cart = \App\Models\Cart::getFormattedCart(auth()->user());
-        $itemsTotal = collect($cart)->sum(fn($i) => $i['price'] * $i['quantity']);
+        $cart = Cart::getFormattedCart(auth()->user());
+        $itemsTotal = collect($cart)->sum(fn ($i) => $i['price'] * $i['quantity']);
 
         if ($itemsTotal === 0) {
             return redirect()->route('home');
@@ -221,13 +226,13 @@ class ShopController extends Controller
             ->orderByDesc('is_default')
             ->get();
 
-        $bestOffer = \App\Models\Offer::bestApplicableOffer($cart, auth()->user());
+        $bestOffer = Offer::bestApplicableOffer($cart, auth()->user());
 
         return Inertia::render('Shop/Checkout', [
             'addresses' => $addresses,
-            'deliveryCharge' => \App\Models\Setting::calculateDeliveryFee((float) $itemsTotal),
-            'deliveryConfig' => \App\Models\Setting::getDeliveryConfig(),
-            'payLaterSummary' => app(\App\Services\PayLaterService::class)->getSummary(auth()->user()),
+            'deliveryCharge' => Setting::calculateDeliveryFee((float) $itemsTotal),
+            'deliveryConfig' => Setting::getDeliveryConfig(),
+            'payLaterSummary' => app(PayLaterService::class)->getSummary(auth()->user()),
             'appliedOffer' => $bestOffer ? [
                 'id' => $bestOffer['offer']->id,
                 'title' => $bestOffer['offer']->title,
@@ -240,12 +245,16 @@ class ShopController extends Controller
 
     public function orderSuccess(string $orderNumber): Response
     {
+        $order = Order::where('order_number', $orderNumber)
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
+
         return Inertia::render('Shop/OrderSuccess', [
-            'orderNumber' => $orderNumber,
+            'orderNumber' => $order->order_number,
         ]);
     }
 
-    public function dairyLanding(string $slug): Response|\Illuminate\Http\RedirectResponse
+    public function dairyLanding(string $slug): Response|RedirectResponse
     {
         if (str_ends_with($slug, '-in-purnia')) {
             $canonicalSlug = Str::replaceLast('-in-purnia', '-in-purnea', $slug);
@@ -255,7 +264,7 @@ class ShopController extends Controller
         }
 
         $page = $this->seo->getLandingPage($slug);
-        abort_if(!$page, 404);
+        abort_if(! $page, 404);
 
         $products = $this->activeVariantSearchQuery(null, $page['category_slug'])
             ->with(['product.category'])
@@ -313,7 +322,7 @@ class ShopController extends Controller
 
         $categories = Category::where('is_active', true)->orderBy('id')->get(['slug', 'updated_at']);
         foreach ($categories as $category) {
-            if (!$category->slug || $this->seo->categoryLandingUrl($category->slug) !== null) {
+            if (! $category->slug || $this->seo->categoryLandingUrl($category->slug) !== null) {
                 continue;
             }
             $urls[] = [
@@ -331,7 +340,7 @@ class ShopController extends Controller
             ->get(['slug', 'updated_at']);
 
         foreach ($products as $product) {
-            if (!$product->slug) {
+            if (! $product->slug) {
                 continue;
             }
             $urls[] = [
@@ -378,4 +387,3 @@ class ShopController extends Controller
         ]);
     }
 }
-

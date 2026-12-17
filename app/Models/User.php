@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\UserRole;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,7 +19,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
     public const ADMIN_MODULES = [
@@ -113,7 +114,7 @@ class User extends Authenticatable
         return Str::of($this->name)
             ->explode(' ')
             ->take(2)
-            ->map(fn($word) => Str::substr($word, 0, 1))
+            ->map(fn ($word) => Str::substr($word, 0, 1))
             ->implode('');
     }
 
@@ -159,12 +160,22 @@ class User extends Authenticatable
 
     public function getAadhaarCardFrontAttribute(): ?string
     {
-        return $this->retailerProfile?->aadhaar_card_front;
+        $val = $this->retailerProfile?->aadhaar_card_front;
+        if (is_string($val) && str_starts_with($val, 'private://') && $this->retailerProfile) {
+            return route('kyc.document', ['profile' => $this->retailerProfile->id, 'side' => 'front']);
+        }
+
+        return $val;
     }
 
     public function getAadhaarCardBackAttribute(): ?string
     {
-        return $this->retailerProfile?->aadhaar_card_back;
+        $val = $this->retailerProfile?->aadhaar_card_back;
+        if (is_string($val) && str_starts_with($val, 'private://') && $this->retailerProfile) {
+            return route('kyc.document', ['profile' => $this->retailerProfile->id, 'side' => 'back']);
+        }
+
+        return $val;
     }
 
     public function getKycRejectReasonAttribute(): ?string
@@ -203,7 +214,7 @@ class User extends Authenticatable
             return true;
         }
 
-        if (!$this->isStaff()) {
+        if (! $this->isStaff()) {
             return false;
         }
 
@@ -234,15 +245,16 @@ class User extends Authenticatable
     public function isKycApproved(): bool
     {
         $status = strtoupper((string) ($this->retailerProfile?->status ?? ''));
+
         return $status === 'VERIFIED' || $status === 'APPROVED';
     }
 
-    public function wishlists(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function wishlists(): HasMany
     {
         return $this->hasMany(Wishlist::class);
     }
 
-    public function cart(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function cart(): HasOne
     {
         return $this->hasOne(Cart::class);
     }
@@ -284,7 +296,7 @@ class User extends Authenticatable
 
     public function hasActiveMembership(): bool
     {
-        if (!$this->is_member) {
+        if (! $this->is_member) {
             return false;
         }
 
@@ -302,15 +314,15 @@ class User extends Authenticatable
         }
 
         $config = Setting::getLoyaltyConfig();
-        if (!$config['require_membership_for_order']) {
+        if (! $config['require_membership_for_order']) {
             return false;
         }
 
-        if (($config['membership_required_for'] ?? 'both') === 'retailer' && !$this->isRetailer()) {
+        if (($config['membership_required_for'] ?? 'both') === 'retailer' && ! $this->isRetailer()) {
             return false;
         }
 
-        return !$this->hasActiveMembership();
+        return ! $this->hasActiveMembership();
     }
 
     public function canPlaceOrder(): bool

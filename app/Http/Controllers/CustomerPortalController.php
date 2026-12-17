@@ -6,11 +6,9 @@ use App\Enums\UserRole;
 use App\Mail\KycSubmittedAdminMail;
 use App\Models\Address;
 use App\Models\Order;
-use App\Models\Product;
 use App\Models\RetailerProfile;
 use App\Models\Setting;
 use App\Models\User;
-use App\Models\Wishlist;
 use App\Notifications\NewUserRegisteredNotification;
 use App\Services\ImageKitService;
 use Illuminate\Http\JsonResponse;
@@ -25,7 +23,8 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
-use Inertia\Response; 
+use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CustomerPortalController extends Controller
 {
@@ -101,14 +100,14 @@ class CustomerPortalController extends Controller
         $addressData = [
             'label' => Str::title(trim($validated['label'])),
             'line1' => Str::title(trim($validated['line1'])),
-            'line2' => !empty($validated['line2']) ? Str::title(trim($validated['line2'])) : null,
+            'line2' => ! empty($validated['line2']) ? Str::title(trim($validated['line2'])) : null,
             'city' => Str::title(trim($validated['city'])),
             'state' => Str::title(trim($validated['state'])),
             'pincode' => $validated['pincode'],
             'phone' => $validated['phone'],
         ];
 
-        if (!empty($validated['id'])) {
+        if (! empty($validated['id'])) {
             $address = Address::where('id', $validated['id'])
                 ->where('user_id', $userId)
                 ->firstOrFail();
@@ -137,12 +136,13 @@ class CustomerPortalController extends Controller
         }
 
         $address->delete();
+
         return back()->with('success', 'Address deleted successfully.');
     }
 
     public function lookupPincode(string $pincode): JsonResponse
     {
-        if (!preg_match('/^\d{6}$/', $pincode)) {
+        if (! preg_match('/^\d{6}$/', $pincode)) {
             return response()->json(['found' => false]);
         }
 
@@ -165,7 +165,7 @@ class CustomerPortalController extends Controller
             if ($response->successful()) {
                 $payload = $response->json();
                 $first = is_array($payload) ? ($payload[0] ?? null) : null;
-                if (($first['Status'] ?? '') === 'Success' && !empty($first['PostOffice'][0])) {
+                if (($first['Status'] ?? '') === 'Success' && ! empty($first['PostOffice'][0])) {
                     $po = $first['PostOffice'][0];
                     $result = [
                         'found' => true,
@@ -220,18 +220,24 @@ class CustomerPortalController extends Controller
                 'regex:/^[\pL\s\.\'\-]+$/u',
             ],
             'phone' => ['nullable', 'string', 'regex:/^[6-9]\d{9}$/'],
-            'password' => 'nullable|string|min:6|max:100',
+            'password' => 'nullable|string|min:8|max:100',
             'avatar' => 'nullable|image|max:2048',
         ]);
 
         $user->name = trim($validated['name']);
-        $user->phone = !empty($validated['phone']) ? trim($validated['phone']) : null;
+        $user->phone = ! empty($validated['phone']) ? trim($validated['phone']) : null;
 
-        if (!empty($validated['password'])) {
+        $passwordChanged = false;
+        if (! empty($validated['password'])) {
             $user->password = Hash::make($validated['password']);
+            $passwordChanged = true;
         }
 
         $user->save();
+
+        if ($passwordChanged) {
+            $request->session()->regenerate();
+        }
 
         if ($request->hasFile('avatar')) {
             $imageKitService->queueUpload($request->file('avatar'), User::class, $user->id, 'profile_pic', '/avatars');
@@ -277,11 +283,16 @@ class CustomerPortalController extends Controller
         string $folder,
         ?string $existing
     ): void {
-        if (!$request->hasFile($field)) {
+        if (! $request->hasFile($field)) {
             return;
         }
 
-        if ($existing && !str_starts_with($existing, 'http') && !str_starts_with($existing, '/') && Storage::disk('public')->exists($existing)) {
+        if ($existing && str_starts_with($existing, 'private://')) {
+            $localPath = substr($existing, strlen('private://'));
+            if (Storage::disk('local')->exists($localPath)) {
+                Storage::disk('local')->delete($localPath);
+            }
+        } elseif ($existing && ! str_starts_with($existing, 'http') && ! str_starts_with($existing, '/') && Storage::disk('public')->exists($existing)) {
             Storage::disk('public')->delete($existing);
         }
 
@@ -306,27 +317,27 @@ class CustomerPortalController extends Controller
             'state' => 'required|string|max:100',
             'pincode' => 'required|string|size:6',
             'gst_number' => 'nullable|string|max:20',
-            'shop_image' => ($existingProfile?->shop_image ? 'nullable' : 'required') . '|image|max:4096',
+            'shop_image' => ($existingProfile?->shop_image ? 'nullable' : 'required').'|image|max:4096',
             'avatar' => 'nullable|image|max:2048',
-            'aadhaar_card' => 'required|string|size:12',
-            'aadhaar_front' => ($existingProfile?->aadhaar_card_front ? 'nullable' : 'required') . '|image|max:4096',
-            'aadhaar_back' => ($existingProfile?->aadhaar_card_back ? 'nullable' : 'required') . '|image|max:4096',
+            'aadhaar_card' => ['required', 'string', 'regex:/^\d{12}$/'],
+            'aadhaar_front' => ($existingProfile?->aadhaar_card_front ? 'nullable' : 'required').'|image|max:4096',
+            'aadhaar_back' => ($existingProfile?->aadhaar_card_back ? 'nullable' : 'required').'|image|max:4096',
             'sync_delivery_address' => 'nullable|boolean',
         ]);
 
         $shopName = Str::title(trim($validated['shop_name']));
         $line1 = Str::title(trim($validated['line1']));
-        $line2 = !empty($validated['line2']) ? Str::title(trim($validated['line2'])) : null;
+        $line2 = ! empty($validated['line2']) ? Str::title(trim($validated['line2'])) : null;
         $city = Str::title(trim($validated['city']));
         $state = Str::title(trim($validated['state']));
         $pincode = trim($validated['pincode']);
 
-        $shopAddress = $line1 . ($line2 ? ", {$line2}" : '') . ", {$city}, {$state} - {$pincode}";
+        $shopAddress = $line1.($line2 ? ", {$line2}" : '').", {$city}, {$state} - {$pincode}";
 
         $profileData = [
             'shop_name' => $shopName,
             'shop_address' => $shopAddress,
-            'gst_number' => !empty($validated['gst_number']) ? strtoupper(trim($validated['gst_number'])) : null,
+            'gst_number' => ! empty($validated['gst_number']) ? strtoupper(trim($validated['gst_number'])) : null,
             'shop_image' => $existingProfile?->shop_image,
             'aadhaar_card' => $validated['aadhaar_card'],
             'aadhaar_card_front' => $existingProfile?->aadhaar_card_front,
@@ -391,10 +402,10 @@ class CustomerPortalController extends Controller
             'state' => $state,
             'pincode' => $pincode,
             'phone' => $phone,
-            'is_default' => !$hasOtherDefault,
+            'is_default' => ! $hasOtherDefault,
         ];
 
-        if (!$existingShopAddress) {
+        if (! $existingShopAddress) {
             Address::create($addressData);
         } else {
             $existingShopAddress->update($addressData);
@@ -403,9 +414,32 @@ class CustomerPortalController extends Controller
         return back()->with('success', 'Your retailer verification details have been submitted successfully.');
     }
 
+    public function kycDocument(RetailerProfile $profile, string $side): StreamedResponse
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $isOwner = (int) $profile->user_id === (int) $user->id;
+        $isAuthorizedReviewer = $user->canAccessAdmin() && $user->hasAdminPermission('retailers');
+
+        if (! $isOwner && ! $isAuthorizedReviewer) {
+            abort(403, 'Unauthorized access to KYC document.');
+        }
+
+        $rawValue = $side === 'front' ? $profile->aadhaar_card_front : $profile->aadhaar_card_back;
+        if (! $rawValue || ! str_starts_with($rawValue, 'private://')) {
+            abort(404);
+        }
+
+        $localPath = substr($rawValue, strlen('private://'));
+        if (! Storage::disk('local')->exists($localPath)) {
+            abort(404);
+        }
+
+        return Storage::disk('local')->response($localPath);
+    }
+
     public function accounts(): Response
     {
         return Inertia::render('Customer/Accounts');
     }
 }
-
