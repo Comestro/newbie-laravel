@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PaymentPurpose;
 use App\Enums\UserRole;
 use App\Models\LoyaltyTransaction;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\LifetimeShoppingService;
+use App\Services\PayLaterService;
+use App\Services\PaymentService;
 use App\Services\RazorpayService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -19,9 +22,11 @@ use Inertia\Response;
 
 class LoyaltyController extends Controller
 {
-    public function __construct(private RazorpayService $razorpay)
-    {
-    }
+    public function __construct(
+        private RazorpayService $razorpay,
+        private PaymentService $paymentService,
+    ) {}
+
     public function index(LifetimeShoppingService $shoppingService): Response
     {
         $user = Auth::user();
@@ -48,35 +53,39 @@ class LoyaltyController extends Controller
 
         if ($fee <= 0) {
             $this->activateMembershipForUser($user->id, $config, null, null);
+
             return response()->json(['activated' => true]);
         }
 
-        return $this->createRazorpayOrderResponse($fee, 'mem_' . Str::random(10));
+        return $this->createRazorpayOrderResponse($fee, 'mem_'.Str::random(10), PaymentPurpose::MEMBERSHIP_PURCHASE);
     }
 
     public function verifyMembership(Request $request): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'razorpay_order_id' => 'required|string',
             'razorpay_payment_id' => 'required|string',
             'razorpay_signature' => 'required|string',
         ]);
 
-        if (!$this->verifySignature(
-            $request->input('razorpay_order_id'),
-            $request->input('razorpay_payment_id'),
-            $request->input('razorpay_signature')
-        )) {
-            return back()->with('error', 'Membership payment verification failed.');
+        try {
+            $payment = $this->paymentService->verifyAndCaptureRazorpayPayment(
+                gatewayOrderId: $validated['razorpay_order_id'],
+                gatewayPaymentId: $validated['razorpay_payment_id'],
+                gatewaySignature: $validated['razorpay_signature'],
+                expectedUserId: (int) Auth::id(),
+                expectedPurpose: PaymentPurpose::MEMBERSHIP_PURCHASE,
+                verifySignature: true,
+                notes: 'Membership activation payment',
+            );
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
         }
 
-        $config = Setting::getLoyaltyConfig();
-        $points = $this->activateMembershipForUser(
-            Auth::id(),
-            $config,
-            $request->input('razorpay_order_id'),
-            $request->input('razorpay_payment_id')
-        );
+        $tx = LoyaltyTransaction::where('gateway_payment_id', $payment->gateway_payment_id)
+            ->where('type', 'MEMBERSHIP')
+            ->first();
+        $points = (int) ($tx?->points ?? 0);
 
         return back()->with('success', "Membership activated! {$points} loyalty points added.");
     }
@@ -87,49 +96,35 @@ class LoyaltyController extends Controller
             'amount' => 'required|numeric|min:1|max:50000',
         ]);
 
-        return $this->createRazorpayOrderResponse((float) $validated['amount'], 'topup_' . Str::random(10));
+        return $this->createRazorpayOrderResponse((float) $validated['amount'], 'topup_'.Str::random(10), PaymentPurpose::LOYALTY_TOPUP);
     }
 
     public function verifyTopup(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'amount' => 'required|numeric|min:1|max:50000',
             'razorpay_order_id' => 'required|string',
             'razorpay_payment_id' => 'required|string',
             'razorpay_signature' => 'required|string',
         ]);
 
-        if (!$this->verifySignature(
-            $validated['razorpay_order_id'],
-            $validated['razorpay_payment_id'],
-            $validated['razorpay_signature']
-        )) {
-            return back()->with('error', 'Top-up payment verification failed.');
+        try {
+            $payment = $this->paymentService->verifyAndCaptureRazorpayPayment(
+                gatewayOrderId: $validated['razorpay_order_id'],
+                gatewayPaymentId: $validated['razorpay_payment_id'],
+                gatewaySignature: $validated['razorpay_signature'],
+                expectedUserId: (int) Auth::id(),
+                expectedPurpose: PaymentPurpose::LOYALTY_TOPUP,
+                verifySignature: true,
+                notes: 'Loyalty points top-up payment',
+            );
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
         }
 
-        $config = Setting::getLoyaltyConfig();
-        $amount = (float) $validated['amount'];
-        $points = (int) round($amount * $config['points_per_rupee']);
-
-        DB::transaction(function () use ($amount, $points, $validated) {
-            $user = User::where('id', Auth::id())->lockForUpdate()->firstOrFail();
-
-            if (LoyaltyTransaction::where('gateway_payment_id', $validated['razorpay_payment_id'])->exists()) {
-                return;
-            }
-
-            $user->increment('loyalty_points', $points);
-
-            LoyaltyTransaction::create([
-                'user_id' => $user->id,
-                'type' => 'TOPUP',
-                'points' => $points,
-                'amount' => $amount,
-                'description' => "Direct wallet top-up of ₹{$amount}",
-                'gateway_order_id' => $validated['razorpay_order_id'],
-                'gateway_payment_id' => $validated['razorpay_payment_id'],
-            ]);
-        });
+        $tx = LoyaltyTransaction::where('gateway_payment_id', $payment->gateway_payment_id)
+            ->where('type', 'TOPUP')
+            ->first();
+        $points = (int) ($tx?->points ?? 0);
 
         return back()->with('success', "{$points} loyalty points added to your wallet!");
     }
@@ -170,18 +165,30 @@ class LoyaltyController extends Controller
         });
     }
 
-    private function createRazorpayOrderResponse(float $amountInRupees, string $receipt): JsonResponse
+    private function createRazorpayOrderResponse(float $amountInRupees, string $receipt, PaymentPurpose $purpose): JsonResponse
     {
+        /** @var User $user */
+        $user = Auth::user();
+
         try {
-            return response()->json($this->razorpay->createOrder($amountInRupees, $receipt));
+            $rzpOrder = $this->razorpay->createOrder($amountInRupees, $receipt, [
+                'purpose' => $purpose->value,
+                'user_id' => $user->id,
+            ]);
+
+            $this->paymentService->createRazorpayIntent(
+                userId: $user->id,
+                purpose: $purpose,
+                expectedAmountPaise: PayLaterService::toPaise($amountInRupees),
+                gatewayOrderId: $rzpOrder['order_id'],
+                currency: $rzpOrder['currency'] ?? 'INR',
+                metadata: ['user_id' => $user->id],
+                notes: "Razorpay {$purpose->value} initiated",
+            );
+
+            return response()->json($rzpOrder);
         } catch (\RuntimeException $e) {
             return response()->json(['message' => $e->getMessage()], 502);
         }
     }
-
-    private function verifySignature(string $orderId, string $paymentId, string $signature): bool
-    {
-        return $this->razorpay->verifySignature($orderId, $paymentId, $signature);
-    }
 }
-

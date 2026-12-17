@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Enums\RefundStatus;
 use App\Models\Refund;
-use App\Models\User;
 use App\Services\PaymentService;
 use App\Services\RazorpayService;
 use Illuminate\Http\JsonResponse;
@@ -15,20 +14,19 @@ class RazorpayWebhookController extends Controller
     public function __construct(
         private RazorpayService $razorpay,
         private PaymentService $paymentService,
-    ) {
-    }
+    ) {}
 
     public function handle(Request $request): JsonResponse
     {
         $rawBody = $request->getContent();
         $signature = (string) $request->header('X-Razorpay-Signature', '');
 
-        if (!$this->razorpay->verifyWebhookSignature($rawBody, $signature)) {
+        if (! $this->razorpay->verifyWebhookSignature($rawBody, $signature)) {
             return response()->json(['message' => 'Invalid webhook signature.'], 401);
         }
 
         $payload = json_decode($rawBody, true);
-        if (!is_array($payload)) {
+        if (! is_array($payload)) {
             return response()->json(['message' => 'Invalid JSON payload.'], 400);
         }
 
@@ -37,26 +35,20 @@ class RazorpayWebhookController extends Controller
         if (in_array($event, ['payment.captured', 'order.paid'], true)) {
             $paymentEntity = $payload['payload']['payment']['entity'] ?? null;
             if (is_array($paymentEntity) && ($paymentEntity['status'] ?? '') === 'captured') {
-                $notes = $paymentEntity['notes'] ?? [];
-                $purpose = (string) ($notes['purpose'] ?? 'pay_later_repayment');
-                $userId = isset($notes['user_id']) ? (int) $notes['user_id'] : null;
+                $gatewayOrderId = (string) ($paymentEntity['order_id'] ?? '');
+                $gatewayPaymentId = (string) ($paymentEntity['id'] ?? '');
 
-                // Keep loyalty/membership separate from merchandise/Pay Later payments
-                if ($userId && in_array($purpose, ['pay_later_repayment', 'order_checkout', 'quick_order'], true)) {
-                    $user = User::find($userId);
-                    if ($user) {
-                        $amount = round(((int) ($paymentEntity['amount'] ?? 0)) / 100, 2);
-                        if ($amount > 0) {
-                            $this->paymentService->confirmRazorpayPayment(
-                                userId: $user->id,
-                                amount: $amount,
-                                gatewayOrderId: (string) ($paymentEntity['order_id'] ?? ''),
-                                gatewayPaymentId: (string) ($paymentEntity['id'] ?? ''),
-                                orderId: isset($notes['order_id']) ? (int) $notes['order_id'] : null,
-                                payload: $paymentEntity,
-                                notes: "Captured via Razorpay webhook ({$event})",
-                            );
-                        }
+                if ($gatewayOrderId !== '' && $gatewayPaymentId !== '') {
+                    try {
+                        $this->paymentService->verifyAndCaptureRazorpayPayment(
+                            gatewayOrderId: $gatewayOrderId,
+                            gatewayPaymentId: $gatewayPaymentId,
+                            gatewayPayload: $paymentEntity,
+                            verifySignature: false,
+                            notes: "Captured via Razorpay webhook ({$event})",
+                        );
+                    } catch (\RuntimeException) {
+                        // Ignore unknown/invalid webhook intents while returning 200 so Razorpay does not infinitely retry malformed events
                     }
                 }
             }

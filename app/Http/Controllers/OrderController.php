@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentPurpose;
 use App\Enums\PaymentStatus;
 use App\Models\Address;
 use App\Models\Cart;
@@ -12,7 +13,6 @@ use App\Models\LoyaltyTransaction;
 use App\Models\Offer;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\Payment;
 use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Models\User;
@@ -33,8 +33,8 @@ class OrderController extends Controller
         private RazorpayService $razorpay,
         private PaymentService $paymentService,
         private PayLaterService $payLater,
-    ) {
-    }
+    ) {}
+
     public function applyCoupon(Request $request): JsonResponse
     {
         $request->validate([
@@ -49,11 +49,11 @@ class OrderController extends Controller
         $code = strtoupper(trim($request->input('code')));
         $coupon = Coupon::where('code', $code)->first();
 
-        if (!$coupon) {
+        if (! $coupon) {
             return response()->json(['message' => 'Invalid coupon code.'], 422);
         }
 
-        $itemsTotal = (float) collect($cart)->sum(fn($i) => $i['price'] * $i['quantity']);
+        $itemsTotal = (float) collect($cart)->sum(fn ($i) => $i['price'] * $i['quantity']);
         if ($error = $coupon->isValidForAmount($itemsTotal, Auth::user())) {
             return response()->json(['message' => $error], 422);
         }
@@ -73,7 +73,7 @@ class OrderController extends Controller
         if ($user?->needsMembershipToOrder()) {
             return response()->json(['message' => 'Membership plan is required before placing orders.'], 403);
         }
-        if ($user && !$user->canPlaceOrder()) {
+        if ($user && ! $user->canPlaceOrder()) {
             return response()->json(['message' => 'Retailer KYC approval is required before you can place orders.'], 403);
         }
 
@@ -93,7 +93,7 @@ class OrderController extends Controller
         $variants = ProductVariant::whereIn('id', collect($cart)->pluck('id'))->get()->keyBy('id');
         foreach ($cart as $item) {
             $variant = $variants->get($item['id']);
-            if (!$variant) {
+            if (! $variant) {
                 return response()->json(['message' => "{$item['name']} is unavailable."], 422);
             }
         }
@@ -114,11 +114,27 @@ class OrderController extends Controller
         }
 
         try {
-            return response()->json($this->razorpay->createOrder(
+            $rzpOrder = $this->razorpay->createOrder(
                 (float) $pricing['payable_total'],
-                'rcpt_' . Str::random(12),
-                ['purpose' => 'order_checkout', 'user_id' => $user->id]
-            ));
+                'rcpt_'.Str::random(12),
+                ['purpose' => PaymentPurpose::ORDER_CHECKOUT->value, 'user_id' => $user->id]
+            );
+
+            $this->paymentService->createRazorpayIntent(
+                userId: $user->id,
+                purpose: PaymentPurpose::ORDER_CHECKOUT,
+                expectedAmountPaise: PayLaterService::toPaise($pricing['payable_total']),
+                gatewayOrderId: $rzpOrder['order_id'],
+                currency: $rzpOrder['currency'] ?? 'INR',
+                metadata: [
+                    'address_id' => (int) $request->input('address_id'),
+                    'points_to_use' => (int) $pricing['points_used'],
+                    'coupon_code' => $pricing['coupon']?->code,
+                ],
+                notes: 'Online checkout payment initiated',
+            );
+
+            return response()->json($rzpOrder);
         } catch (\RuntimeException $e) {
             return response()->json(['message' => $e->getMessage()], 502);
         }
@@ -130,7 +146,7 @@ class OrderController extends Controller
         if ($user?->needsMembershipToOrder()) {
             return redirect()->route('checkout')->with('error', 'Membership plan is required before you can place orders.');
         }
-        if ($user && !$user->canPlaceOrder()) {
+        if ($user && ! $user->canPlaceOrder()) {
             return redirect()->route('checkout')->with('error', 'Retailer KYC approval is required before you can place orders.');
         }
 
@@ -153,9 +169,22 @@ class OrderController extends Controller
             ->findOrFail($request->input('address_id'));
 
         $paymentMethod = $request->input('payment_method', PaymentMethod::COD->value);
+        $chosenMethod = PaymentMethod::tryFrom((string) $paymentMethod) ?? PaymentMethod::COD;
+        $capturedPayment = null;
 
         try {
-            $order = DB::transaction(function () use ($cart, $address, $paymentMethod, $request) {
+            if ($chosenMethod === PaymentMethod::ONLINE && $request->filled('razorpay_payment_id')) {
+                $capturedPayment = $this->paymentService->verifyAndCaptureRazorpayPayment(
+                    gatewayOrderId: (string) $request->input('razorpay_order_id'),
+                    gatewayPaymentId: (string) $request->input('razorpay_payment_id'),
+                    gatewaySignature: (string) $request->input('razorpay_signature'),
+                    expectedUserId: (int) $user->id,
+                    expectedPurpose: PaymentPurpose::ORDER_CHECKOUT,
+                    verifySignature: true,
+                );
+            }
+
+            $order = DB::transaction(function () use ($cart, $address, $chosenMethod, $capturedPayment, $request) {
                 $lockedUser = User::where('id', Auth::id())->lockForUpdate()->firstOrFail();
                 $pricing = $this->calculateOrderPricing(
                     $cart,
@@ -165,17 +194,17 @@ class OrderController extends Controller
                     true
                 );
 
-                $chosenMethod = PaymentMethod::tryFrom((string) $paymentMethod) ?? PaymentMethod::COD;
                 $isOnline = $chosenMethod === PaymentMethod::ONLINE && $pricing['payable_total'] > 0;
                 $isPayLater = $chosenMethod === PaymentMethod::PAY_LATER;
 
                 if ($isOnline) {
-                    if (!$this->razorpay->verifySignature(
-                        (string) $request->input('razorpay_order_id'),
-                        (string) $request->input('razorpay_payment_id'),
-                        (string) $request->input('razorpay_signature')
-                    )) {
+                    if (! $capturedPayment) {
                         throw new \RuntimeException('Payment verification failed. Please try again.');
+                    }
+
+                    $expectedPaise = $capturedPayment->expected_amount_paise ?? PayLaterService::toPaise($capturedPayment->amount);
+                    if (PayLaterService::toPaise($pricing['payable_total']) !== $expectedPaise) {
+                        throw new \RuntimeException('Order total changed after payment initiation. Captured payment flagged for reconciliation.');
                     }
                 }
 
@@ -186,7 +215,7 @@ class OrderController extends Controller
 
                 foreach ($cart as $item) {
                     $variant = $variants->get($item['id']);
-                    if (!$variant) {
+                    if (! $variant) {
                         throw new \RuntimeException("{$item['name']} is unavailable.");
                     }
                 }
@@ -205,7 +234,7 @@ class OrderController extends Controller
                     'offer_discount' => $pricing['offer_discount'],
                     'points_used' => $pricing['points_used'],
                     'delivery_fee' => $pricing['delivery_fee'],
-                    'order_number' => 'TMP-' . Str::uuid(),
+                    'order_number' => 'TMP-'.Str::uuid(),
                     'address' => $address->toArray(),
                     'status' => OrderStatus::PENDING,
                     'payment_status' => $pricing['payable_total'] <= 0 ? PaymentStatus::PAID : PaymentStatus::PENDING,
@@ -214,17 +243,18 @@ class OrderController extends Controller
                         : ($isPayLater ? PaymentMethod::PAY_LATER : PaymentMethod::COD),
                 ]);
 
-                $orderNumber = 'ORD' . str_pad((string) $order->id, 8, '0', STR_PAD_LEFT);
+                $orderNumber = 'ORD'.str_pad((string) $order->id, 8, '0', STR_PAD_LEFT);
                 $order->update(['order_number' => $orderNumber]);
 
                 if ($isOnline) {
-                    $this->paymentService->confirmRazorpayPayment(
-                        userId: $lockedUser->id,
-                        amount: (float) $pricing['payable_total'],
-                        gatewayOrderId: (string) $request->input('razorpay_order_id'),
-                        gatewayPaymentId: (string) $request->input('razorpay_payment_id'),
-                        gatewaySignature: (string) $request->input('razorpay_signature'),
+                    $this->paymentService->verifyAndCaptureRazorpayPayment(
+                        gatewayOrderId: (string) $capturedPayment->gateway_order_id,
+                        gatewayPaymentId: (string) $capturedPayment->gateway_payment_id,
+                        expectedUserId: $lockedUser->id,
+                        expectedPurpose: PaymentPurpose::ORDER_CHECKOUT,
                         orderId: $order->id,
+                        gatewayPayload: $capturedPayment->payload,
+                        verifySignature: false,
                         notes: "Online payment received for Order #{$orderNumber}",
                     );
                 } elseif ($isPayLater) {
@@ -262,6 +292,13 @@ class OrderController extends Controller
                 return $order;
             });
         } catch (\RuntimeException $e) {
+            if ($capturedPayment && $capturedPayment->order_id === null) {
+                $capturedPayment->update([
+                    'reconciliation_status' => 'NEEDS_ORDER_RECOVERY',
+                    'notes' => 'Captured payment requires order recovery/refund: '.$e->getMessage(),
+                ]);
+            }
+
             return redirect()->route('checkout')->with('error', $e->getMessage());
         }
 
@@ -274,7 +311,7 @@ class OrderController extends Controller
 
     private function calculateOrderPricing(array $cart, User $user, int $requestedPoints, ?string $couponCode = null, bool $lockCoupon = false): array
     {
-        $itemsTotal = (float) collect($cart)->sum(fn($i) => $i['price'] * $i['quantity']);
+        $itemsTotal = (float) collect($cart)->sum(fn ($i) => $i['price'] * $i['quantity']);
         $deliveryFee = Setting::calculateDeliveryFee($itemsTotal);
 
         $coupon = null;
@@ -287,7 +324,7 @@ class OrderController extends Controller
             }
             $coupon = $query->first();
 
-            if (!$coupon) {
+            if (! $coupon) {
                 throw new \RuntimeException('Invalid coupon code.');
             }
             if ($error = $coupon->isValidForAmount($itemsTotal, Auth::user())) {

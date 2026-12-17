@@ -18,6 +18,7 @@ use App\Services\PayLaterService;
 use App\Services\PaymentService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class PayLaterTest extends TestCase
@@ -300,10 +301,26 @@ class PayLaterTest extends TestCase
         ]);
         $this->assertEquals(-3000.0, $this->payLater->getBalance($user->id));
 
-        // Valid Razorpay repayment + duplicate webhook
+        // Valid Razorpay repayment + duplicate webhook (with server-side intent & authoritative fetch)
+        Http::fake([
+            'https://api.razorpay.com/v1/orders' => Http::response([
+                'id' => 'ord_pl_1',
+                'amount' => 300000,
+                'currency' => 'INR',
+            ], 200),
+            'https://api.razorpay.com/v1/payments/pay_pl_1' => Http::response([
+                'id' => 'pay_pl_1',
+                'order_id' => 'ord_pl_1',
+                'amount' => 300000,
+                'currency' => 'INR',
+                'status' => 'captured',
+            ], 200),
+        ]);
+
+        $this->actingAs($user)->postJson('/pay-later/razorpay-order', ['amount' => 3000])->assertOk();
+
         $sig = hash_hmac('sha256', 'ord_pl_1|pay_pl_1', 'rzp_test_secret');
         $this->actingAs($user)->post('/pay-later/razorpay-verify', [
-            'amount' => 3000,
             'razorpay_order_id' => 'ord_pl_1',
             'razorpay_payment_id' => 'pay_pl_1',
             'razorpay_signature' => $sig,

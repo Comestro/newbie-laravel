@@ -39,7 +39,7 @@ class RazorpayService
             'currency' => 'INR',
             'receipt' => $receipt,
         ];
-        if (!empty($notes)) {
+        if (! empty($notes)) {
             $payload['notes'] = $notes;
         }
 
@@ -67,7 +67,8 @@ class RazorpayService
             return false;
         }
 
-        $expected = hash_hmac('sha256', $orderId . '|' . $paymentId, $secret);
+        $expected = hash_hmac('sha256', $orderId.'|'.$paymentId, $secret);
+
         return hash_equals($expected, $signature);
     }
 
@@ -79,7 +80,26 @@ class RazorpayService
         }
 
         $expected = hash_hmac('sha256', $rawBody, $webhookSecret);
+
         return hash_equals($expected, $signature);
+    }
+
+    public function fetchPayment(string $gatewayPaymentId): array
+    {
+        if ($gatewayPaymentId === '') {
+            throw new \RuntimeException('Missing Razorpay payment ID.');
+        }
+
+        $response = Http::withBasicAuth((string) $this->key(), (string) $this->secret())
+            ->get("https://api.razorpay.com/v1/payments/{$gatewayPaymentId}");
+
+        if ($response->failed()) {
+            throw new \RuntimeException(
+                $response->json('error.description') ?? 'Unable to verify payment status with Razorpay.'
+            );
+        }
+
+        return $response->json() ?? [];
     }
 
     public function createRefund(string $gatewayPaymentId, float $amountInRupees, array $notes = []): array

@@ -3,12 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentPurpose;
 use App\Enums\PaymentScope;
-use App\Enums\PaymentStatus;
 use App\Models\Order;
 use App\Models\PayLaterTransaction;
 use App\Models\Payment;
-use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\PayLaterNotification;
 use App\Services\PayLaterService;
@@ -29,8 +28,7 @@ class PayLaterController extends Controller
         private PayLaterService $payLater,
         private PaymentService $paymentService,
         private RazorpayService $razorpay,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -74,7 +72,7 @@ class PayLaterController extends Controller
         $user = Auth::user();
         $summary = $this->payLater->getSummary($user);
 
-        if (!$summary['can_access_page']) {
+        if (! $summary['can_access_page']) {
             return response()->json(['message' => 'Pay Later is not active on your account.'], 403);
         }
 
@@ -83,26 +81,22 @@ class PayLaterController extends Controller
         try {
             $rzpOrder = $this->razorpay->createOrder(
                 $amount,
-                'pl_rcpt_' . Str::random(10),
+                'pl_rcpt_'.Str::random(10),
                 ['purpose' => 'pay_later_repayment', 'user_id' => $user->id]
             );
         } catch (\RuntimeException $e) {
             return response()->json(['message' => $e->getMessage()], 502);
         }
 
-        Payment::create([
-            'order_id' => null,
-            'user_id' => $user->id,
-            'payment_scope' => PaymentScope::PAY_LATER,
-            'gateway' => 'razorpay',
-            'method' => PaymentMethod::ONLINE,
-            'status' => PaymentStatus::PENDING,
-            'amount' => $amount,
-            'currency' => 'INR',
-            'gateway_order_id' => $rzpOrder['order_id'],
-            'idempotency_key' => 'rzp_order:' . $rzpOrder['order_id'],
-            'notes' => 'Online Pay Later repayment initiated',
-        ]);
+        $this->paymentService->createRazorpayIntent(
+            userId: $user->id,
+            purpose: PaymentPurpose::PAY_LATER_REPAYMENT,
+            expectedAmountPaise: PayLaterService::toPaise($amount),
+            gatewayOrderId: $rzpOrder['order_id'],
+            currency: $rzpOrder['currency'] ?? 'INR',
+            metadata: ['user_id' => $user->id],
+            notes: 'Online Pay Later repayment initiated',
+        );
 
         return response()->json($rzpOrder);
     }
@@ -110,7 +104,6 @@ class PayLaterController extends Controller
     public function verifyRazorpayPayment(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'amount' => 'required|numeric|min:1|max:5000000',
             'razorpay_order_id' => 'required|string',
             'razorpay_payment_id' => 'required|string',
             'razorpay_signature' => 'required|string',
@@ -119,41 +112,19 @@ class PayLaterController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        $pendingPayment = Payment::where('gateway', 'razorpay')
-            ->where('gateway_order_id', $validated['razorpay_order_id'])
-            ->where('payment_scope', PaymentScope::PAY_LATER->value)
-            ->first();
-
-        if ($pendingPayment && (int) $pendingPayment->user_id !== (int) $user->id) {
-            abort(403, 'Unauthorized payment verification.');
+        try {
+            $payment = $this->paymentService->verifyAndCaptureRazorpayPayment(
+                gatewayOrderId: $validated['razorpay_order_id'],
+                gatewayPaymentId: $validated['razorpay_payment_id'],
+                gatewaySignature: $validated['razorpay_signature'],
+                expectedUserId: $user->id,
+                expectedPurpose: PaymentPurpose::PAY_LATER_REPAYMENT,
+                verifySignature: true,
+                notes: 'Online Pay Later repayment',
+            );
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
         }
-
-        if (!$this->razorpay->verifySignature(
-            $validated['razorpay_order_id'],
-            $validated['razorpay_payment_id'],
-            $validated['razorpay_signature']
-        )) {
-            if ($pendingPayment && $pendingPayment->status === PaymentStatus::PENDING) {
-                $pendingPayment->update(['status' => PaymentStatus::FAILED]);
-            }
-
-            return back()->with('error', 'Payment signature verification failed.');
-        }
-
-        $expectedAmount = $pendingPayment ? (float) $pendingPayment->amount : (float) $validated['amount'];
-        if ($pendingPayment && PayLaterService::toPaise($expectedAmount) !== PayLaterService::toPaise($validated['amount'])) {
-            return back()->with('error', 'Payment amount mismatch detected.');
-        }
-
-        $payment = $this->paymentService->confirmRazorpayPayment(
-            userId: $user->id,
-            amount: $expectedAmount,
-            gatewayOrderId: $validated['razorpay_order_id'],
-            gatewayPaymentId: $validated['razorpay_payment_id'],
-            gatewaySignature: $validated['razorpay_signature'],
-            orderId: null,
-            notes: 'Online Pay Later repayment',
-        );
 
         $newBalance = $this->payLater->getBalance($user->id);
 
@@ -161,13 +132,13 @@ class PayLaterController extends Controller
             $user->notifySafely(new PayLaterNotification(
                 event: 'repayment_received',
                 title: 'Pay Later Repayment Successful',
-                message: '₹' . number_format((float) $payment->amount, 2) . " received ({$payment->receipt_number}).",
+                message: '₹'.number_format((float) $payment->amount, 2)." received ({$payment->receipt_number}).",
                 amount: (float) $payment->amount,
                 balanceAfter: $newBalance,
                 url: '/pay-later',
             ));
         });
 
-        return back()->with('success', "Repayment of ₹" . number_format((float) $payment->amount, 2) . ' received!');
+        return back()->with('success', 'Repayment of ₹'.number_format((float) $payment->amount, 2).' received!');
     }
 }

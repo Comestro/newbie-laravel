@@ -360,11 +360,20 @@ class ShopCartCheckoutTest extends TestCase
             ],
         ];
 
+        $expectedPaise = \App\Services\PayLaterService::toPaise(100 + \App\Models\Setting::calculateDeliveryFee(100));
+
         Http::fake([
             'https://api.razorpay.com/v1/orders' => Http::response([
                 'id' => 'order_test_123',
-                'amount' => 11500, // (50*2 + 15 delivery) * 100
+                'amount' => $expectedPaise,
                 'currency' => 'INR',
+            ], 200),
+            'https://api.razorpay.com/v1/payments/pay_test_456' => Http::response([
+                'id' => 'pay_test_456',
+                'order_id' => 'order_test_123',
+                'amount' => $expectedPaise,
+                'currency' => 'INR',
+                'status' => 'captured',
             ], 200),
         ]);
 
@@ -376,7 +385,7 @@ class ShopCartCheckoutTest extends TestCase
         $rzpRes->assertOk()
             ->assertJson([
                 'order_id' => 'order_test_123',
-                'amount' => 11500,
+                'amount' => $expectedPaise,
                 'currency' => 'INR',
                 'key' => 'rzp_test_key',
             ]);
@@ -432,7 +441,7 @@ class ShopCartCheckoutTest extends TestCase
     {
         $product = Product::where('status', 'active')->firstOrFail();
 
-        $this->getJson('/search/suggestions?q=' . urlencode($product->name))
+        $this->getJson('/search/suggestions?q='.urlencode($product->name))
             ->assertOk()
             ->assertJsonStructure([
                 'items' => [
@@ -475,4 +484,3 @@ class ShopCartCheckoutTest extends TestCase
         ]);
     }
 }
-

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentPurpose;
 use App\Enums\PaymentScope;
 use App\Enums\PaymentStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,9 +21,13 @@ class Payment extends Model
         'status' => PaymentStatus::class,
         'method' => PaymentMethod::class,
         'payment_scope' => PaymentScope::class,
+        'purpose' => PaymentPurpose::class,
         'amount' => 'decimal:2',
+        'expected_amount_paise' => 'integer',
         'payload' => 'array',
+        'intent_metadata' => 'array',
         'paid_at' => 'datetime',
+        'intent_expires_at' => 'datetime',
     ];
 
     public function order(): BelongsTo
@@ -50,4 +55,3 @@ class Payment extends Model
         return $this->hasMany(Refund::class);
     }
 }
-

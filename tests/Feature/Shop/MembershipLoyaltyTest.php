@@ -122,10 +122,30 @@ class MembershipLoyaltyTest extends TestCase
         [$user] = $this->createNewCustomer();
 
         Http::fake([
-            'https://api.razorpay.com/v1/orders' => Http::response([
-                'id' => 'order_mem_1',
+            'https://api.razorpay.com/v1/orders' => Http::sequence()
+                ->push([
+                    'id' => 'order_mem_1',
+                    'amount' => 4900,
+                    'currency' => 'INR',
+                ], 200)
+                ->push([
+                    'id' => 'order_top_1',
+                    'amount' => 2000,
+                    'currency' => 'INR',
+                ], 200),
+            'https://api.razorpay.com/v1/payments/pay_mem_1' => Http::response([
+                'id' => 'pay_mem_1',
+                'order_id' => 'order_mem_1',
                 'amount' => 4900,
                 'currency' => 'INR',
+                'status' => 'captured',
+            ], 200),
+            'https://api.razorpay.com/v1/payments/pay_top_1' => Http::response([
+                'id' => 'pay_top_1',
+                'order_id' => 'order_top_1',
+                'amount' => 2000,
+                'currency' => 'INR',
+                'status' => 'captured',
             ], 200),
         ]);
 
@@ -152,10 +172,14 @@ class MembershipLoyaltyTest extends TestCase
         $this->assertEquals(5000, $user->loyalty_points);
 
         // 3. Direct top-up of ₹20 -> +2000 points (total 7000)
+        $this->actingAs($user)
+            ->postJson(route('loyalty.topup.order'), ['amount' => 20])
+            ->assertOk()
+            ->assertJson(['order_id' => 'order_top_1', 'amount' => 2000]);
+
         $topupSig = hash_hmac('sha256', 'order_top_1|pay_top_1', 'rzp_test_secret');
         $this->actingAs($user)
             ->post(route('loyalty.topup.verify'), [
-                'amount' => 20,
                 'razorpay_order_id' => 'order_top_1',
                 'razorpay_payment_id' => 'pay_top_1',
                 'razorpay_signature' => $topupSig,
@@ -310,6 +334,13 @@ class MembershipLoyaltyTest extends TestCase
                 'amount' => 4900,
                 'currency' => 'INR',
             ], 200),
+            'https://api.razorpay.com/v1/payments/pay_renew_1' => Http::response([
+                'id' => 'pay_renew_1',
+                'order_id' => 'order_renew_1',
+                'amount' => 4900,
+                'currency' => 'INR',
+                'status' => 'captured',
+            ], 200),
         ]);
 
         // Expired member can initiate renewal order
@@ -372,4 +403,3 @@ class MembershipLoyaltyTest extends TestCase
         $this->assertTrue($retailer->fresh()->needsMembershipToOrder());
     }
 }
-
