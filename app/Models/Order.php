@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -88,12 +89,6 @@ class Order extends Model
      */
     public static function analyticsFor(?int $userId = null): array
     {
-        $orders = static::query()
-            ->select(['id', 'total_amount', 'status', 'created_at'])
-            ->when($userId !== null, fn ($q) => $q->where('user_id', $userId))
-            ->where('created_at', '>=', now()->subMonths(11)->startOfMonth())
-            ->get();
-
         $statusCounts = static::query()
             ->when($userId !== null, fn ($q) => $q->where('user_id', $userId))
             ->selectRaw('status, COUNT(*) as total')
@@ -121,18 +116,42 @@ class Order extends Model
             ->values()
             ->all();
 
+        $dailyBuckets = static::queryPeriodBuckets($userId, now()->subDays(29)->startOfDay(), 'day');
+        $monthlyBuckets = static::queryPeriodBuckets($userId, now()->subMonths(11)->startOfMonth(), 'month');
+
         return [
             'charts' => [
-                '7d' => static::buildPeriodSeries($orders, 7, 'day'),
-                '30d' => static::buildPeriodSeries($orders, 30, 'day'),
-                '12m' => static::buildPeriodSeries($orders, 12, 'month'),
+                '7d' => static::fillPeriodSeries($dailyBuckets, 7, 'day'),
+                '30d' => static::fillPeriodSeries($dailyBuckets, 30, 'day'),
+                '12m' => static::fillPeriodSeries($monthlyBuckets, 12, 'month'),
             ],
             'statusCounts' => $statusCounts,
             'categoryBreakdown' => $categoryBreakdown,
         ];
     }
 
-    private static function buildPeriodSeries(Collection $orders, int $count, string $unit): array
+    private static function queryPeriodBuckets(?int $userId, CarbonInterface $start, string $unit): Collection
+    {
+        $driver = DB::connection()->getDriverName();
+        $isMonth = $unit === 'month';
+
+        $bucketExpr = match ($driver) {
+            'sqlite' => $isMonth ? "strftime('%Y-%m', created_at)" : "strftime('%Y-%m-%d', created_at)",
+            default => $isMonth ? "DATE_FORMAT(created_at, '%Y-%m')" : "DATE_FORMAT(created_at, '%Y-%m-%d')",
+        };
+
+        $cancelled = OrderStatus::CANCELLED->value;
+
+        return static::query()
+            ->when($userId !== null, fn ($q) => $q->where('user_id', $userId))
+            ->where('created_at', '>=', $start)
+            ->selectRaw("{$bucketExpr} as bucket, COUNT(*) as orders_count, COALESCE(SUM(CASE WHEN UPPER(status) != ? THEN total_amount ELSE 0 END), 0) as revenue_sum", [$cancelled])
+            ->groupByRaw($bucketExpr)
+            ->get()
+            ->keyBy('bucket');
+    }
+
+    private static function fillPeriodSeries(Collection $buckets, int $count, string $unit): array
     {
         $isMonth = $unit === 'month';
         $start = $isMonth
@@ -141,23 +160,15 @@ class Order extends Model
         $groupFormat = $isMonth ? 'Y-m' : 'Y-m-d';
         $labelFormat = $isMonth ? 'M Y' : 'd M';
 
-        $grouped = $orders
-            ->filter(fn ($o) => $o->created_at && $o->created_at->gte($start))
-            ->groupBy(fn ($o) => $o->created_at->format($groupFormat));
-
         $series = [];
         for ($i = 0; $i < $count; $i++) {
             $cursor = $isMonth ? $start->copy()->addMonths($i) : $start->copy()->addDays($i);
-            $bucket = $grouped->get($cursor->format($groupFormat), collect());
-            $revenue = $bucket->filter(function (Order $o) {
-                $status = $o->status instanceof \BackedEnum ? $o->status->value : (string) $o->status;
-                return strtoupper($status) !== OrderStatus::CANCELLED->value;
-            })->sum('total_amount');
+            $row = $buckets->get($cursor->format($groupFormat));
 
             $series[] = [
                 'label' => $cursor->format($labelFormat),
-                'orders' => $bucket->count(),
-                'revenue' => round((float) $revenue, 2),
+                'orders' => (int) ($row?->orders_count ?? 0),
+                'revenue' => round((float) ($row?->revenue_sum ?? 0), 2),
             ];
         }
 

@@ -7,13 +7,22 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class Category extends Model
 {
     use HasFactory;
 
+    private const ACTIVE_CACHE_KEY = 'categories:active_ordered';
+
     protected $guarded = ['id'];
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => Cache::forget(self::ACTIVE_CACHE_KEY));
+        static::deleted(fn () => Cache::forget(self::ACTIVE_CACHE_KEY));
+    }
 
     protected $casts = [
         'is_active' => 'boolean',
@@ -59,10 +68,10 @@ class Category extends Model
         $ids = [];
         $queue = [$this->id];
 
-        while (!empty($queue)) {
+        while (! empty($queue)) {
             $currentId = array_shift($queue);
             foreach ($all->get($currentId, collect()) as $child) {
-                if (!in_array($child->id, $ids, true)) {
+                if (! in_array($child->id, $ids, true)) {
                     $ids[] = $child->id;
                     $queue[] = $child->id;
                 }
@@ -124,6 +133,6 @@ class Category extends Model
 
     public static function activeOrdered(): Collection
     {
-        return static::flatTree(onlyActive: true);
+        return Cache::remember(self::ACTIVE_CACHE_KEY, 3600, fn () => static::flatTree(onlyActive: true));
     }
 }

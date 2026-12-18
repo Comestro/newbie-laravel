@@ -7,8 +7,8 @@ use App\Models\Category;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\PayLaterService;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -86,41 +86,33 @@ class HandleInertiaRequests extends Middleware
             'wishlistVariantIds' => fn () => $request->user()
                 ? $request->user()->wishlists()->whereNotNull('product_variant_id')->pluck('product_variant_id')->map(fn ($id) => (int) $id)->values()->toArray()
                 : array_values(array_map('intval', (array) $request->session()->get('wishlist_variants', []))),
-            'categories' => fn () => Schema::hasTable('categories')
-                ? Category::activeOrdered()
-                : [],
-            'loyaltyConfig' => fn () => Schema::hasTable('settings')
-                ? Setting::getLoyaltyConfig()
-                : [
-                    'membership_fee' => 49,
-                    'membership_bonus_points' => 5000,
-                    'points_per_rupee' => 100,
-                    'require_membership_for_order' => true,
-                    'membership_required_for' => 'both',
-                    'earn_points_on_order' => true,
-                    'points_per_100_rupees' => 1,
-                ],
-            'businessConfig' => fn () => Schema::hasTable('settings')
-                ? Setting::getBusinessConfig()
-                : [
-                    'store_name' => 'Newbie Service',
-                    'store_email' => 'newbie.purnea@gmail.com',
-                    'store_phone' => '+91 99733 86688',
-                    'store_address' => 'Sipahi Tola, Madhubani Road, Purnea, Bihar',
-                ],
-            'deliveryConfig' => fn () => Schema::hasTable('settings')
-                ? Setting::getDeliveryConfig()
-                : [
-                    'delivery_charge_enabled' => false,
-                    'delivery_charge_amount' => 40,
-                    'free_delivery_min_order' => 499,
-                ],
+            'categories' => fn () => $this->safeQuery(fn () => Category::activeOrdered(), []),
+            'loyaltyConfig' => fn () => $this->safeQuery(fn () => Setting::getLoyaltyConfig(), [
+                'membership_fee' => 49,
+                'membership_bonus_points' => 5000,
+                'points_per_rupee' => 100,
+                'require_membership_for_order' => true,
+                'membership_required_for' => 'both',
+                'earn_points_on_order' => true,
+                'points_per_100_rupees' => 1,
+            ]),
+            'businessConfig' => fn () => $this->safeQuery(fn () => Setting::getBusinessConfig(), [
+                'store_name' => 'Newbie Service',
+                'store_email' => 'newbie.purnea@gmail.com',
+                'store_phone' => '+91 99733 86688',
+                'store_address' => 'Sipahi Tola, Madhubani Road, Purnea, Bihar',
+            ]),
+            'deliveryConfig' => fn () => $this->safeQuery(fn () => Setting::getDeliveryConfig(), [
+                'delivery_charge_enabled' => false,
+                'delivery_charge_amount' => 40,
+                'free_delivery_min_order' => 499,
+            ]),
             'flash' => [
                 'success' => fn () => $request->session()->get('success') ?? $request->session()->get('status'),
                 'error' => fn () => $request->session()->get('error'),
             ],
-            'notifications' => fn () => $user && Schema::hasTable('notifications')
-                ? [
+            'notifications' => fn () => $user
+                ? $this->safeQuery(fn () => [
                     'unread_count' => $user->unreadNotifications()->count(),
                     'items' => $user->notifications()->latest()->take(15)->get()->map(fn ($n) => [
                         'id' => $n->id,
@@ -128,8 +120,17 @@ class HandleInertiaRequests extends Middleware
                         'read_at' => $n->read_at,
                         'created_at' => $n->created_at?->diffForHumans(),
                     ]),
-                ]
+                ], null)
                 : null,
         ];
+    }
+
+    private function safeQuery(callable $callback, mixed $fallback): mixed
+    {
+        try {
+            return $callback();
+        } catch (QueryException) {
+            return $fallback;
+        }
     }
 }

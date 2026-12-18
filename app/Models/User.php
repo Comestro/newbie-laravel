@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Notifications\Notification as BaseNotification;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -347,10 +348,22 @@ class User extends Authenticatable
             return;
         }
 
-        try {
-            Notification::send($notifiables, $notification);
-        } catch (\Throwable) {
-            // Do not block primary flows if broadcast server is offline
+        $recipients = is_iterable($notifiables) ? $notifiables : [$notifiables];
+
+        foreach ($recipients as $recipient) {
+            if (! $recipient) {
+                continue;
+            }
+
+            try {
+                Notification::send($recipient, $notification);
+            } catch (\Throwable $e) {
+                Log::warning('Notification delivery failed for recipient.', [
+                    'recipient_id' => $recipient->id ?? null,
+                    'notification' => $notification::class,
+                    'error' => $e->getMessage(),
+                ]);
+            }
         }
     }
 

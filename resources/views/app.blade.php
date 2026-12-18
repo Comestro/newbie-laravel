@@ -22,6 +22,10 @@
                 'cart*',
                 'wishlist*',
                 'loyalty*',
+                'pay-later*',
+                'apply-to-retailer*',
+                'kyc-documents*',
+                'artisan*',
                 'profile*',
                 'addresses*',
                 'login',
@@ -37,7 +41,9 @@
             <meta name="keywords" content="{{ implode(', ', $seo['keywords']) }}">
         @endif
         <link rel="canonical" href="{{ $metaCanonical }}">
-        @if($isPrivateRoute)
+        @if(!empty($seo['robots']))
+            <meta name="robots" content="{{ $seo['robots'] }}">
+        @elseif($isPrivateRoute)
             <meta name="robots" content="noindex, nofollow">
         @elseif(request()->filled('search'))
             <meta name="robots" content="noindex, follow">

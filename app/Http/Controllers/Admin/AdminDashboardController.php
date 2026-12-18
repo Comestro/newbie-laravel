@@ -23,28 +23,52 @@ class AdminDashboardController extends Controller
 {
     public function index(): Response
     {
-        $totalOrders = Order::count();
+        $orderAgg = Order::query()
+            ->selectRaw(
+                'COUNT(*) as total_orders,
+                COALESCE(SUM(CASE WHEN status != ? THEN subtotal ELSE 0 END), 0) as gross_sales,
+                COALESCE(SUM(CASE WHEN status != ? THEN discount ELSE 0 END), 0) as total_discounts,
+                COALESCE(SUM(CASE WHEN status != ? THEN total_amount ELSE 0 END), 0) as net_sales,
+                COALESCE(SUM(CASE WHEN status = ? THEN total_amount ELSE 0 END), 0) as cancelled_sales,
+                COALESCE(SUM(CASE WHEN status NOT IN (?, ?) THEN total_amount ELSE 0 END), 0) as confirmed_sales',
+                [
+                    OrderStatus::CANCELLED->value,
+                    OrderStatus::CANCELLED->value,
+                    OrderStatus::CANCELLED->value,
+                    OrderStatus::CANCELLED->value,
+                    OrderStatus::PENDING->value,
+                    OrderStatus::CANCELLED->value,
+                ]
+            )
+            ->first();
+
+        $totalOrders = (int) ($orderAgg?->total_orders ?? 0);
         $totalCustomer = User::where('role', '!=', 'ADMIN')->count();
 
-        $grossSales = (float) Order::where('status', '!=', OrderStatus::CANCELLED->value)->sum('subtotal');
-        $totalDiscounts = (float) Order::where('status', '!=', OrderStatus::CANCELLED->value)->sum('discount');
-        $netSales = (float) Order::where('status', '!=', OrderStatus::CANCELLED->value)->sum('total_amount');
-        $cancelledSales = (float) Order::where('status', OrderStatus::CANCELLED->value)->sum('total_amount');
-        $confirmedSales = (float) Order::whereNotIn('status', [OrderStatus::PENDING->value, OrderStatus::CANCELLED->value])->sum('total_amount');
+        $grossSales = (float) ($orderAgg?->gross_sales ?? 0);
+        $totalDiscounts = (float) ($orderAgg?->total_discounts ?? 0);
+        $netSales = (float) ($orderAgg?->net_sales ?? 0);
+        $cancelledSales = (float) ($orderAgg?->cancelled_sales ?? 0);
+        $confirmedSales = (float) ($orderAgg?->confirmed_sales ?? 0);
 
-        $codCollections = (float) Payment::where('status', PaymentStatus::PAID->value)
-            ->where('payment_scope', PaymentScope::ORDER->value)
-            ->where('method', PaymentMethod::COD->value)
-            ->sum('amount');
+        $paymentAgg = Payment::query()
+            ->where('status', PaymentStatus::PAID->value)
+            ->selectRaw(
+                "COALESCE(SUM(CASE WHEN payment_scope = ? AND method = ? THEN amount ELSE 0 END), 0) as cod_collections,
+                COALESCE(SUM(CASE WHEN payment_scope = ? AND gateway = 'razorpay' THEN amount ELSE 0 END), 0) as razorpay_collections,
+                COALESCE(SUM(CASE WHEN payment_scope = ? THEN amount ELSE 0 END), 0) as pay_later_repayments",
+                [
+                    PaymentScope::ORDER->value,
+                    PaymentMethod::COD->value,
+                    PaymentScope::ORDER->value,
+                    PaymentScope::PAY_LATER->value,
+                ]
+            )
+            ->first();
 
-        $razorpayCollections = (float) Payment::where('status', PaymentStatus::PAID->value)
-            ->where('payment_scope', PaymentScope::ORDER->value)
-            ->where('gateway', 'razorpay')
-            ->sum('amount');
-
-        $payLaterRepayments = (float) Payment::where('status', PaymentStatus::PAID->value)
-            ->where('payment_scope', PaymentScope::PAY_LATER->value)
-            ->sum('amount');
+        $codCollections = (float) ($paymentAgg?->cod_collections ?? 0);
+        $razorpayCollections = (float) ($paymentAgg?->razorpay_collections ?? 0);
+        $payLaterRepayments = (float) ($paymentAgg?->pay_later_repayments ?? 0);
 
         $userBalances = PayLaterTransaction::query()
             ->selectRaw("
