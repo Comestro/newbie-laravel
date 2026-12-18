@@ -7,6 +7,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\UserRole;
 use App\Models\Address;
+use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
@@ -176,6 +177,39 @@ class NegativeStockPolicyTest extends TestCase
                 ->where('deliveryConfig.delivery_charge_enabled', true)
                 ->where('deliveryConfig.delivery_charge_amount', 35)
                 ->where('deliveryConfig.free_delivery_min_order', 300)
+            );
+    }
+
+    public function test_guest_cart_merge_and_retailer_quick_cart_preserve_negative_and_zero_stock_quantities(): void
+    {
+        $this->variant->update(['stock' => -5]);
+
+        // Guest cart merge must not drop or clamp negative-stock items
+        $this->withSession([
+            'cart' => [
+                $this->variant->id => ['quantity' => 7],
+            ],
+        ]);
+        Cart::mergeSessionCartFor($this->customer);
+
+        $this->assertDatabaseHas('cart_items', [
+            'product_variant_id' => $this->variant->id,
+            'quantity' => 7,
+        ]);
+
+        // Retailer quick-order cart sync & page load must not drop or clamp zero/negative-stock items
+        $this->actingAs($this->retailer)
+            ->postJson(route('retailer.quick-order.cart.sync'), [
+                'items' => [['variant_id' => $this->variant->id, 'quantity' => 6]],
+            ])
+            ->assertOk();
+
+        $this->actingAs($this->retailer)
+            ->get(route('retailer.quick-order'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('cartItems', 1)
+                ->where('cartItems.0.quantity', 6)
             );
     }
 }

@@ -92,7 +92,7 @@ class RetailerController extends Controller
             foreach ($user->cart->items as $item) {
                 $variant = $item->variant;
                 $product = $variant?->product;
-                if (! $variant || ! $product || (int) $variant->stock <= 0) {
+                if (! $variant || ! $product) {
                     continue;
                 }
                 $cartItems[] = [
@@ -102,7 +102,7 @@ class RetailerController extends Controller
                     'unit_size' => $variant->unit_size ?: $variant->variant_name,
                     'price' => (float) ($variant->bulk_price ?? $variant->retail_price ?? 0),
                     'stock' => (int) $variant->stock,
-                    'quantity' => min((int) $variant->stock, (int) $item->quantity),
+                    'quantity' => max(1, (int) $item->quantity),
                 ];
             }
         }
@@ -150,10 +150,10 @@ class RetailerController extends Controller
         $keptVariantIds = [];
         foreach ($items as $entry) {
             $variant = $variants->get((int) $entry['variant_id']);
-            if (! $variant || (int) $variant->stock <= 0) {
+            if (! $variant) {
                 continue;
             }
-            $qty = min((int) $variant->stock, max(1, (int) $entry['quantity']));
+            $qty = max(1, (int) $entry['quantity']);
             $cart->items()->updateOrCreate(
                 ['product_variant_id' => $variant->id],
                 [

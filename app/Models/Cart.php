@@ -92,7 +92,7 @@ class Cart extends Model
 
         foreach ($sessionCart as $variantId => $entry) {
             $variant = $variants->get((int) $variantId);
-            if (! $variant || ! $variant->product || (int) $variant->stock <= 0) {
+            if (! $variant || ! $variant->product) {
                 continue;
             }
 
@@ -107,7 +107,7 @@ class Cart extends Model
                 }
             }
 
-            $finalQty = min((int) $variant->stock, $combined);
+            $finalQty = $combined;
 
             if ($finalQty > 0) {
                 $cart->items()->updateOrCreate(
