@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Models\Address;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\ProductVariant;
@@ -20,6 +21,7 @@ class AdminOrderTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $customer;
 
     protected function setUp(): void
@@ -36,7 +38,7 @@ class AdminOrderTest extends TestCase
 
         $order = Order::create([
             'user_id' => $this->customer->id,
-            'order_number' => 'NB' . rand(10000000, 99999999),
+            'order_number' => 'NB'.rand(10000000, 99999999),
             'subtotal' => 200,
             'discount' => 0,
             'delivery_fee' => 15,
@@ -136,7 +138,7 @@ class AdminOrderTest extends TestCase
         $variant = ProductVariant::with('product')->first();
         $initialStock = $variant->stock;
 
-        $address = \App\Models\Address::create([
+        $address = Address::create([
             'user_id' => $this->customer->id,
             'label' => 'Home',
             'line1' => '123 Main St',
@@ -166,7 +168,7 @@ class AdminOrderTest extends TestCase
         $this->assertEquals($initialStock - 4, $variant->fresh()->stock);
 
         $order = Order::latest('id')->first();
-        $this->assertEquals('ORD' . str_pad((string) $order->id, 8, '0', STR_PAD_LEFT), $order->order_number);
+        $this->assertEquals('ORD'.str_pad((string) $order->id, 8, '0', STR_PAD_LEFT), $order->order_number);
         $item = $order->items->first();
 
         // 2. Admin reduces qty from 4 to 2 -> stock restores by 2
@@ -204,7 +206,7 @@ class AdminOrderTest extends TestCase
             ->assertRedirect();
 
         $order->refresh();
-        $expectedInvoiceNumber = 'INV-' . $order->order_number;
+        $expectedInvoiceNumber = 'INV-'.$order->order_number;
         $this->assertDatabaseHas('invoices', [
             'order_id' => $order->id,
             'user_id' => $this->customer->id,
@@ -359,8 +361,10 @@ class AdminOrderTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_admin_create_order_rejects_insufficient_stock(): void
+    public function test_admin_create_order_allows_negative_stock(): void
     {
+        Notification::fake();
+
         $retailer = User::where('email', 'retailer@newbie.com')->firstOrFail();
         $variant = ProductVariant::firstOrFail();
         $variant->update(['stock' => 2]);
@@ -370,7 +374,9 @@ class AdminOrderTest extends TestCase
                 'user_id' => $retailer->id,
                 'items' => [['variant_id' => $variant->id, 'quantity' => 5]],
             ])
-            ->assertSessionHasErrors('items');
+            ->assertRedirect();
+
+        $this->assertSame(-3, $variant->fresh()->stock);
     }
 
     public function test_admin_quick_bill_creates_order_and_invoice_and_redirects_to_invoice(): void
@@ -395,8 +401,7 @@ class AdminOrderTest extends TestCase
 
         $this->assertDatabaseHas('invoices', [
             'order_id' => $order->id,
-            'invoice_number' => 'INV-' . $order->order_number,
+            'invoice_number' => 'INV-'.$order->order_number,
         ]);
     }
 }
-

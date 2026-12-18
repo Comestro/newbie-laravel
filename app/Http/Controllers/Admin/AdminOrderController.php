@@ -152,10 +152,6 @@ class AdminOrderController extends Controller
                     if (! $variant || ! $variant->is_active) {
                         throw new \RuntimeException('One or more selected product variants are unavailable.');
                     }
-                    if ($variant->stock < $entry['quantity']) {
-                        $label = ($variant->product?->name ?? 'Product').($variant->unit_size ? " ({$variant->unit_size})" : '');
-                        throw new \RuntimeException("Insufficient stock for {$label}. Available: {$variant->stock}.");
-                    }
 
                     $unitPrice = $variant->bulk_price !== null ? (float) $variant->bulk_price : (float) $variant->retail_price;
                     $lineTotal = round($unitPrice * $entry['quantity'], 2);
@@ -353,7 +349,7 @@ class AdminOrderController extends Controller
                         $diff = $qty - $item->quantity;
 
                         if ($diff > 0 && $item->variant) {
-                            $item->variant->decrement('stock', min($diff, $item->variant->stock));
+                            $item->variant->decrement('stock', $diff);
                         } elseif ($diff < 0 && $item->variant) {
                             $item->variant->increment('stock', abs($diff));
                         }
@@ -407,7 +403,7 @@ class AdminOrderController extends Controller
                     ->lockForUpdate()
                     ->first();
                 if ($pendingEarn && $lockedOrder->status !== OrderStatus::DELIVERED) {
-                    $loyaltyConfig = \App\Models\Setting::getLoyaltyConfig();
+                    $loyaltyConfig = Setting::getLoyaltyConfig();
                     $ptsPer100 = (int) ($loyaltyConfig['points_per_100_rupees'] ?? 0);
                     $newEarnPoints = ($loyaltyConfig['earn_points_on_order'] ?? false) && $ptsPer100 > 0 && $totalAmount >= 100
                         ? intdiv((int) floor($totalAmount), 100) * $ptsPer100

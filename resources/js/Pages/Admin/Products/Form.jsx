@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import { Plus, Trash2, ArrowLeft, Save, PlusCircle, Edit3, Package, Layers, Upload, Image as ImageIcon, X, Star, ListChecks } from 'lucide-react';
@@ -87,9 +87,12 @@ export default function ProductForm({ product = null, categories = [] }) {
         });
     });
 
+    const variantGalleriesRef = useRef(variantGalleries);
+    variantGalleriesRef.current = variantGalleries;
+
     useEffect(() => {
         return () => {
-            variantGalleries.forEach((g) => {
+            variantGalleriesRef.current.forEach((g) => {
                 g.newFiles?.forEach((item) => {
                     if (item.preview) URL.revokeObjectURL(item.preview);
                 });
@@ -189,9 +192,9 @@ export default function ProductForm({ product = null, categories = [] }) {
     };
 
     const updateVariant = (index, field, value) => {
-        const next = [...data.variants];
-        next[index][field] = value;
-        setData('variants', next);
+        setData('variants', data.variants.map((v, i) => (
+            i === index ? { ...v, [field]: value } : v
+        )));
     };
 
     const handleAddImages = (index, fileList) => {

@@ -29,15 +29,7 @@ export default function MobileBottomNav() {
         };
 
         window.addEventListener('scroll', handleScroll, { passive: true });
-        const isRetailer = Boolean(auth?.user?.is_retailer);
-    const shortcutHref = isRetailer
-        ? '/retailer/quick-order'
-        : (auth?.user ? '/loyalty' : '/login');
-    const isShortcutActive = isRetailer
-        ? isCurrent('/retailer/quick-order')
-        : isCurrent('/loyalty');
-
-    return () => window.removeEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
     const isCurrent = (path) => (path === '/' ? url === '/' : url.startsWith(path));
@@ -56,7 +48,7 @@ export default function MobileBottomNav() {
 
     return (
         <div
-            className={`md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 pb-safe z-50 shadow-xs transition-all duration-300 ease-in-out ${
+            className={`md:hidden print:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 pb-safe z-50 shadow-xs transition-all duration-300 ease-in-out ${
                 isVisible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'
             }`}
         >

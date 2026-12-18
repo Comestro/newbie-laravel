@@ -9,6 +9,8 @@ export default function Dashboard({
     totalOrders = 0,
     totalCustomer = 0,
     totalRevenue = 0,
+    confirmedSales = 0,
+    financialSummary = {},
     unVerifiedRetailer = 0,
     recentOrders = [],
     charts = {},
@@ -16,9 +18,14 @@ export default function Dashboard({
 }) {
     const stats = [
         { label: 'Total Orders', value: totalOrders, icon: ShoppingBag, color: 'text-blue-600 bg-blue-50' },
-        { label: 'Total Users', value: totalCustomer, icon: Users, color: 'text-purple-600 bg-purple-50' },
         {
-            label: 'Total Revenue',
+            label: 'Confirmed Sales',
+            value: `₹${Number(confirmedSales || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`,
+            icon: Users,
+            color: 'text-purple-600 bg-purple-50',
+        },
+        {
+            label: 'Payment Collections',
             value: `₹${Number(totalRevenue || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`,
             icon: DollarSign,
             color: 'text-emerald-600 bg-emerald-50',
@@ -73,6 +80,34 @@ export default function Dashboard({
                             </CardWrapper>
                         );
                     })}
+                </div>
+
+                {/* Collections & Pay Later Summary */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div className="bg-white px-4 py-3 rounded-xl border border-slate-100">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">COD Collections</span>
+                        <p className="text-sm font-bold text-slate-900 mt-0.5 tabular-nums">
+                            ₹{Number(financialSummary.cod_collections || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                        </p>
+                    </div>
+                    <div className="bg-white px-4 py-3 rounded-xl border border-slate-100">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Razorpay Collections</span>
+                        <p className="text-sm font-bold text-slate-900 mt-0.5 tabular-nums">
+                            ₹{Number(financialSummary.razorpay_collections || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                        </p>
+                    </div>
+                    <div className="bg-white px-4 py-3 rounded-xl border border-slate-100">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pay Later Repayments</span>
+                        <p className="text-sm font-bold text-emerald-700 mt-0.5 tabular-nums">
+                            ₹{Number(financialSummary.pay_later_repayments || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                        </p>
+                    </div>
+                    <div className="bg-white px-4 py-3 rounded-xl border border-slate-100">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Outstanding Pay Later Dues</span>
+                        <p className="text-sm font-bold text-rose-600 mt-0.5 tabular-nums">
+                            ₹{Number(financialSummary.outstanding_pay_later_dues || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                        </p>
+                    </div>
                 </div>
 
                 {/* Sales & Revenue Analytics + Order Breakdown */}

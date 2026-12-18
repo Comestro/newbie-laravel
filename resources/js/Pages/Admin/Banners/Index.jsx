@@ -142,7 +142,7 @@ export default function Index({ banners = [] }) {
                 title="Delete Banner"
                 message="Are you sure you want to delete this banner?"
                 confirmText="Delete"
-                confirmVariant="danger"
+                variant="danger"
                 loading={deleteModal.loading}
             />
         </AdminLayout>

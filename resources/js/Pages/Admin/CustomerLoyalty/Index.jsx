@@ -25,9 +25,9 @@ export default function CustomerLoyaltyIndex({ config, levels = [], customers, f
     };
 
     const settingsForm = useForm({
-        shopping_levels_enabled: true,
+        shopping_levels_enabled: Boolean(config?.shopping_levels_enabled ?? true),
         level_up_rewards_enabled: Boolean(config?.level_up_rewards_enabled ?? true),
-        milestone_rewards_enabled: false,
+        milestone_rewards_enabled: Boolean(config?.milestone_rewards_enabled ?? false),
     });
 
     const [showLevelModal, setShowLevelModal] = useState(false);
@@ -289,110 +289,6 @@ export default function CustomerLoyaltyIndex({ config, levels = [], customers, f
                                 </tbody>
                             </table>
                         </div>
-
-                        {showLevelModal && (
-                            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-                                <form onSubmit={submitLevel} className="w-full max-w-md bg-white rounded-2xl border border-slate-100 p-5 shadow-xl space-y-3.5">
-                                    <h3 className="text-sm font-bold text-slate-900">
-                                        {editingLevelId ? 'Edit Shopping Level' : 'Create Shopping Level'}
-                                    </h3>
-                                    <div>
-                                        <label className="block text-xs font-semibold text-slate-700 mb-1">Level Name</label>
-                                        <input
-                                            type="text"
-                                            value={levelForm.data.name}
-                                            onChange={(e) => levelForm.setData('name', e.target.value)}
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
-                                            required
-                                        />
-                                        {levelForm.errors.name && <p className="text-[11px] text-rose-600 mt-1">{levelForm.errors.name}</p>}
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <div>
-                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Min Shopping (₹)</label>
-                                            <input
-                                                type="number"
-                                                min="0"
-                                                step="0.01"
-                                                value={levelForm.data.minimum_lifetime_spending}
-                                                onChange={(e) => levelForm.setData('minimum_lifetime_spending', e.target.value)}
-                                                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
-                                                required
-                                            />
-                                            {levelForm.errors.minimum_lifetime_spending && <p className="text-[11px] text-rose-600 mt-1">{levelForm.errors.minimum_lifetime_spending}</p>}
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Level-Up Points</label>
-                                            <input
-                                                type="number"
-                                                min="0"
-                                                value={levelForm.data.reward_points}
-                                                onChange={(e) => levelForm.setData('reward_points', e.target.value)}
-                                                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
-                                                required
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <div>
-                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Badge Color</label>
-                                            <input
-                                                type="color"
-                                                value={levelForm.data.badge_color}
-                                                onChange={(e) => levelForm.setData('badge_color', e.target.value)}
-                                                className="w-full h-9 rounded-xl border border-slate-200 p-1 cursor-pointer"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Sort Order</label>
-                                            <input
-                                                type="number"
-                                                min="0"
-                                                value={levelForm.data.sort_order}
-                                                onChange={(e) => levelForm.setData('sort_order', e.target.value)}
-                                                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center gap-4 text-xs">
-                                        <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                                            <input
-                                                type="checkbox"
-                                                checked={levelForm.data.is_active}
-                                                onChange={(e) => levelForm.setData('is_active', e.target.checked)}
-                                                className="rounded accent-purple-600"
-                                            />
-                                            <span>Active</span>
-                                        </label>
-                                        <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                                            <input
-                                                type="checkbox"
-                                                checked={levelForm.data.reward_enabled}
-                                                onChange={(e) => levelForm.setData('reward_enabled', e.target.checked)}
-                                                className="rounded accent-purple-600"
-                                            />
-                                            <span>Give Points</span>
-                                        </label>
-                                    </div>
-                                    <div className="flex items-center gap-2 pt-1">
-                                        <button
-                                            type="submit"
-                                            disabled={levelForm.processing}
-                                            className="flex-1 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer"
-                                        >
-                                            {editingLevelId ? 'Update Level' : 'Create Level'}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={closeLevelModal}
-                                            className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer"
-                                        >
-                                            Cancel
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        )}
                     </div>
                 )}
 
@@ -456,110 +352,6 @@ export default function CustomerLoyaltyIndex({ config, levels = [], customers, f
                                 </tbody>
                             </table>
                         </div>
-
-                        {showLevelModal && (
-                            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-                                <form onSubmit={submitLevel} className="w-full max-w-md bg-white rounded-2xl border border-slate-100 p-5 shadow-xl space-y-3.5">
-                                    <h3 className="text-sm font-bold text-slate-900">
-                                        {editingLevelId ? 'Edit Shopping Level' : 'Create Shopping Level'}
-                                    </h3>
-                                    <div>
-                                        <label className="block text-xs font-semibold text-slate-700 mb-1">Level Name</label>
-                                        <input
-                                            type="text"
-                                            value={levelForm.data.name}
-                                            onChange={(e) => levelForm.setData('name', e.target.value)}
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
-                                            required
-                                        />
-                                        {levelForm.errors.name && <p className="text-[11px] text-rose-600 mt-1">{levelForm.errors.name}</p>}
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <div>
-                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Min Shopping (₹)</label>
-                                            <input
-                                                type="number"
-                                                min="0"
-                                                step="0.01"
-                                                value={levelForm.data.minimum_lifetime_spending}
-                                                onChange={(e) => levelForm.setData('minimum_lifetime_spending', e.target.value)}
-                                                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
-                                                required
-                                            />
-                                            {levelForm.errors.minimum_lifetime_spending && <p className="text-[11px] text-rose-600 mt-1">{levelForm.errors.minimum_lifetime_spending}</p>}
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Level-Up Points</label>
-                                            <input
-                                                type="number"
-                                                min="0"
-                                                value={levelForm.data.reward_points}
-                                                onChange={(e) => levelForm.setData('reward_points', e.target.value)}
-                                                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
-                                                required
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <div>
-                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Badge Color</label>
-                                            <input
-                                                type="color"
-                                                value={levelForm.data.badge_color}
-                                                onChange={(e) => levelForm.setData('badge_color', e.target.value)}
-                                                className="w-full h-9 rounded-xl border border-slate-200 p-1 cursor-pointer"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Sort Order</label>
-                                            <input
-                                                type="number"
-                                                min="0"
-                                                value={levelForm.data.sort_order}
-                                                onChange={(e) => levelForm.setData('sort_order', e.target.value)}
-                                                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center gap-4 text-xs">
-                                        <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                                            <input
-                                                type="checkbox"
-                                                checked={levelForm.data.is_active}
-                                                onChange={(e) => levelForm.setData('is_active', e.target.checked)}
-                                                className="rounded accent-purple-600"
-                                            />
-                                            <span>Active</span>
-                                        </label>
-                                        <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                                            <input
-                                                type="checkbox"
-                                                checked={levelForm.data.reward_enabled}
-                                                onChange={(e) => levelForm.setData('reward_enabled', e.target.checked)}
-                                                className="rounded accent-purple-600"
-                                            />
-                                            <span>Give Points</span>
-                                        </label>
-                                    </div>
-                                    <div className="flex items-center gap-2 pt-1">
-                                        <button
-                                            type="submit"
-                                            disabled={levelForm.processing}
-                                            className="flex-1 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer"
-                                        >
-                                            {editingLevelId ? 'Update Level' : 'Create Level'}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={closeLevelModal}
-                                            className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer"
-                                        >
-                                            Cancel
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        )}
                     </div>
                 )}
             </div>

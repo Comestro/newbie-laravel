@@ -4,10 +4,9 @@ import { AlertTriangle, Coins, Wallet, X } from 'lucide-react';
 import { formatInr } from '../../utils/currency';
 
 export default function CancelOrderModal({ order, preview, onClose }) {
-    if (!preview) return null;
-
-    const destinations = preview.available_destinations || [];
+    const destinations = preview?.available_destinations || [];
     const hasDestinationChoice =
+        Boolean(preview) &&
         preview.payment_method !== 'PAY_LATER' &&
         Number(preview.refundable_amount) > 0 &&
         destinations.length > 0;
@@ -19,6 +18,8 @@ export default function CancelOrderModal({ order, preview, onClose }) {
     );
     const [reason, setReason] = useState('');
     const [submitting, setSubmitting] = useState(false);
+
+    if (!preview) return null;
 
     const handleSubmit = (e) => {
         e.preventDefault();

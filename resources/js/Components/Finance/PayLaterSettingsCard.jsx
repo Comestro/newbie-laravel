@@ -4,12 +4,12 @@ import { Wallet } from 'lucide-react';
 import { formatInr } from '../../utils/currency';
 
 export default function PayLaterSettingsCard({ userId, payLaterSummary = null }) {
-    if (!payLaterSummary || !userId) return null;
-
     const form = useForm({
-        pay_later_enabled: Boolean(payLaterSummary.pay_later_enabled),
-        credit_limit: String(payLaterSummary.credit_limit ?? 0),
+        pay_later_enabled: Boolean(payLaterSummary?.pay_later_enabled),
+        credit_limit: String(payLaterSummary?.credit_limit ?? 0),
     });
+
+    if (!payLaterSummary || !userId) return null;
 
     const handleSubmit = (e) => {
         e.preventDefault();

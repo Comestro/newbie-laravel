@@ -258,6 +258,8 @@ export function CartProvider({ children }) {
 
 export function useCart() {
     const context = useContext(CartContext);
-    const directState = useCartState();
-    return context || directState;
+    if (!context) {
+        throw new Error('useCart must be used within a CartProvider');
+    }
+    return context;
 }

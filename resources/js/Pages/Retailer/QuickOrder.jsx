@@ -245,7 +245,10 @@ export default function QuickOrder({
                         coupon_code: appliedCoupon?.code || '',
                         points_to_use: activePointsUsed,
                     }));
-                    post('/retailer/quick-order');
+                    post('/retailer/quick-order', {
+                        onSuccess: () => clearDraft(DRAFT_KEY),
+                        onFinish: () => setPayingOnline(false),
+                    });
                     return;
                 }
 

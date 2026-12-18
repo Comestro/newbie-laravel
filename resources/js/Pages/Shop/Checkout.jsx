@@ -253,7 +253,7 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                     : 'As a retailer, you must submit and receive KYC approval before placing orders.'}
                             </p>
                             <Link
-                                href="/apply-to-retailer"
+                                href={isRetailer ? '/retailer/kyc' : '/apply-to-retailer'}
                                 className="inline-flex items-center gap-1 mt-2 text-xs font-bold text-purple-700 hover:text-purple-800 underline"
                             >
                                 {auth?.user?.apply_status ? 'Check / Resubmit KYC Status' : 'Complete KYC Verification'} &rarr;

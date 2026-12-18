@@ -1,9 +1,12 @@
 import React from 'react';
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import { Printer, X } from 'lucide-react';
 
 export default function Show({ invoice }) {
+    const { businessConfig = {} } = usePage().props;
     const data = invoice?.snapshot || {};
+    const business = data.business || businessConfig || {};
+    const storeName = business.store_name || 'Newbie Service';
     const customer = data.customer || {};
     const addr = data.address || {};
     const items = data.items || [];
@@ -56,10 +59,21 @@ export default function Show({ invoice }) {
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-6 mb-6 border-b-2 border-slate-100">
                     <div>
-                        <div className="text-2xl font-black tracking-tight text-purple-600">NEWBIE SERVICE</div>
+                        <div className="text-2xl font-black tracking-tight text-purple-600">{storeName.toUpperCase()}</div>
                         <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                            Premium Grocery &amp; Wholesale Delivery<br />
-                            support@newbieservice.com
+                            {business.store_address && (
+                                <>
+                                    {business.store_address}
+                                    <br />
+                                </>
+                            )}
+                            {[business.store_phone, business.store_email].filter(Boolean).join(' • ')}
+                            {business.gstin && (
+                                <>
+                                    <br />
+                                    GSTIN: {business.gstin}
+                                </>
+                            )}
                         </p>
                     </div>
                     <div className="sm:text-right">

@@ -128,7 +128,7 @@ export default function ProductShow({
                                                 : 'border-slate-100 bg-white hover:border-slate-200'
                                         }`}
                                     >
-                                        <img src={optimizeImageUrl(img.thumbnail_url || img.url, 120)} width="64" height="64" loading="lazy" className="w-full h-full object-contain rounded-lg" alt={`${product.name} thumbnail ${idx + 1}`} />
+                                        <img src={optimizeImageUrl(img.thumbnail_url || img.url, { width: 120 })} width="64" height="64" loading="lazy" className="w-full h-full object-contain rounded-lg" alt={`${product.name} thumbnail ${idx + 1}`} />
                                     </button>
                                 ))}
                             </div>
@@ -139,7 +139,7 @@ export default function ProductShow({
                             {currentImage ? (
                                 <img
                                     key={currentImage}
-                                    src={optimizeImageUrl(currentImage, 600)}
+                                    src={optimizeImageUrl(currentImage, { width: 600 })}
                                     alt={product.name}
                                     width="500"
                                     height="500"
@@ -280,7 +280,6 @@ export default function ProductShow({
                                                 <DirectQtyInput
                                                     quantity={cartItem.quantity}
                                                     min={minQty}
-                                                    max={selectedVariant?.stock}
                                                     onCommit={(delta) => updateQuantity(selectedVariantId, delta)}
                                                     className="w-14 bg-purple-700/60 text-white text-center text-sm font-bold py-3 border-x border-purple-500/40 focus:outline-none focus:bg-purple-800/70 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                                 />

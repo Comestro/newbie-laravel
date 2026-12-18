@@ -66,12 +66,14 @@ export default function PayLater({ summary = {}, orders = [], payments = [], tra
 
     const content = (
         <div className="max-w-5xl mx-auto space-y-6">
-            <div>
-                <h1 className="text-xl font-bold text-slate-900">Pay Later</h1>
-                <p className="text-xs text-slate-500 mt-0.5">
-                    Manage your Pay Later credit limit, outstanding dues, and repayments
-                </p>
-            </div>
+            {!isRetailer && (
+                <div>
+                    <h1 className="text-xl font-bold text-slate-900">Pay Later</h1>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                        Manage your Pay Later credit limit, outstanding dues, and repayments
+                    </p>
+                </div>
+            )}
 
             {!summary.can_access_page ? (
                 <div className="bg-white rounded-2xl border border-slate-200/80 p-8 text-center space-y-2 shadow-xs">

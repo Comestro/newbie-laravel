@@ -25,12 +25,12 @@ class Cart extends Model
      */
     public static function getFormattedCart(?User $user): array
     {
-        if (!$user) {
+        if (! $user) {
             return session('cart', []);
         }
 
         $cart = $user->cart()->with(['items.variant.product'])->first();
-        if (!$cart || $cart->items->isEmpty()) {
+        if (! $cart || $cart->items->isEmpty()) {
             return session('cart', []);
         }
 
@@ -40,7 +40,7 @@ class Cart extends Model
         foreach ($cart->items as $item) {
             $variant = $item->variant;
             $product = $variant?->product;
-            if (!$variant || !$product) {
+            if (! $variant || ! $product) {
                 continue;
             }
 
@@ -51,8 +51,9 @@ class Cart extends Model
             $formatted[$variant->id] = [
                 'id' => $variant->id,
                 'product_id' => $product->id,
-                'name' => $product->name . ' - ' . $variant->variant_name,
+                'name' => $product->name.' - '.$variant->variant_name,
                 'price' => $price,
+                'mrp' => $variant->mrp !== null ? (float) $variant->mrp : null,
                 'unit_size' => $variant->unit_size,
                 'image_url' => $variant->image_url,
                 'quantity' => (int) $item->quantity,
@@ -91,7 +92,7 @@ class Cart extends Model
 
         foreach ($sessionCart as $variantId => $entry) {
             $variant = $variants->get((int) $variantId);
-            if (!$variant || !$variant->product || (int) $variant->stock <= 0) {
+            if (! $variant || ! $variant->product || (int) $variant->stock <= 0) {
                 continue;
             }
 

@@ -235,7 +235,7 @@ export default function AddressManager({ addresses = [], isRetailer = false }) {
                 title="Delete Address"
                 message={`Are you sure you want to delete "${deleteModal.label}"? This action cannot be undone.`}
                 confirmText="Delete"
-                confirmVariant="danger"
+                variant="danger"
                 loading={deleteModal.loading}
             />
         </div>

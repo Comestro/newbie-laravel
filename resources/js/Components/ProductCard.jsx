@@ -10,22 +10,22 @@ export default function ProductCard({ product, variant = null, className = '', c
     const isStandaloneVariant = Boolean(variant && variant.id);
     const variants = isStandaloneVariant ? [variant] : (product?.variants || []);
 
-    if (!product || !product.id || !variants.length) return null;
-
     const { auth } = usePage().props;
     const { isWishlisted: checkWishlisted, toggleWishlist: toggleWishlistItem } = useWishlist();
+    const { items = [], addToCart, isAddingVariant, updateQuantity } = useCart();
+    const firstVariant = variants.find((v) => v.is_default) || variants[0] || {};
+
+    const [selectedVariantId, setSelectedVariantId] = useState(firstVariant.id);
+    const [imageError, setImageError] = useState(false);
+
+    if (!product || !product.id || !variants.length) return null;
+
     const isRetailer = Boolean(auth?.user?.is_retailer);
     const getVariantPrice = (v) => (
         isRetailer && v?.bulk_price !== undefined && v?.bulk_price !== null
             ? Number(v.bulk_price)
             : Number(v?.retail_price || 0)
     );
-
-    const { items = [], addToCart, isAddingVariant, updateQuantity } = useCart();
-    const firstVariant = variants.find((v) => v.is_default) || variants[0] || {};
-
-    const [selectedVariantId, setSelectedVariantId] = useState(firstVariant.id);
-    const [imageError, setImageError] = useState(false);
 
     const selectedVariant = isStandaloneVariant
         ? variant
@@ -180,7 +180,6 @@ export default function ProductCard({ product, variant = null, className = '', c
                             <DirectQtyInput
                                 quantity={cartItem.quantity}
                                 min={isRetailer && selectedVariant?.min_bulk_qty > 1 ? selectedVariant.min_bulk_qty : 1}
-                                max={selectedVariant?.stock}
                                 onCommit={(delta) => updateQuantity(activeVariantId, delta)}
                                 className="w-8 h-full bg-purple-700/50 text-white text-center text-xs font-bold border-x border-purple-500/40 focus:outline-none focus:bg-purple-800/70 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                             />

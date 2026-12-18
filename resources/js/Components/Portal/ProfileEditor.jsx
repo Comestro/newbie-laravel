@@ -64,7 +64,7 @@ export default function ProfileEditor({ user: propUser }) {
         .map((part) => part[0]?.toUpperCase())
         .join('');
 
-    const kycStatus = (user?.kyc_status || 'UNSUBMITTED').toUpperCase();
+    const kycStatus = (user?.apply_status || user?.kyc_status || 'UNSUBMITTED').toUpperCase();
     const kycBadge = {
         VERIFIED: { label: 'KYC Verified', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
         APPROVED: { label: 'KYC Verified', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },

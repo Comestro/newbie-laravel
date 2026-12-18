@@ -4,7 +4,7 @@ import { useCart } from '../Context/CartContext';
 import DirectQtyInput from './DirectQtyInput';
 
 export default function CartDrawer() {
-    const { auth } = usePage().props;
+    const { auth, deliveryConfig = {} } = usePage().props;
     const isRetailer = Boolean(auth?.user?.is_retailer || auth?.user?.role === 'retailer');
     const {
         isCartOpen,
@@ -14,7 +14,12 @@ export default function CartDrawer() {
         updateQuantity,
     } = useCart();
 
-    const deliveryCharge = subtotal > 199 || subtotal === 0 ? 0 : 25;
+    const deliveryCharge = (() => {
+        if (subtotal <= 0 || !deliveryConfig?.delivery_charge_enabled) return 0;
+        const minFree = Number(deliveryConfig?.free_delivery_min_order ?? 499);
+        if (minFree > 0 && subtotal >= minFree) return 0;
+        return Number(deliveryConfig?.delivery_charge_amount ?? 40);
+    })();
     const grandTotal = subtotal + deliveryCharge;
 
     if (!isCartOpen) return null;
@@ -102,9 +107,11 @@ export default function CartDrawer() {
                                                                     </div>
 
                                                                     <div className="text-right">
-                                                                        <div className="text-[10px] text-slate-400 line-through">
-                                                                            ₹{Math.round(item.price * 1.2)}
-                                                                        </div>
+                                                                        {item.mrp && Number(item.mrp) > Number(item.price) && (
+                                                                            <div className="text-[10px] text-slate-400 line-through">
+                                                                                ₹{Number(item.mrp)}
+                                                                            </div>
+                                                                        )}
                                                                         <div className="font-bold text-slate-900 text-xs">
                                                                             ₹{item.price}
                                                                         </div>
@@ -132,7 +139,6 @@ export default function CartDrawer() {
                                                                         <DirectQtyInput
                                                                             quantity={item.quantity}
                                                                             min={isRetailer && item.min_bulk_qty > 1 ? item.min_bulk_qty : 1}
-                                                                            max={item.stock}
                                                                             onCommit={(delta) => updateQuantity(item.id, delta)}
                                                                         />
                                                                         <button
@@ -196,7 +202,7 @@ export default function CartDrawer() {
                                             <div className="mb-2.5 p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] leading-tight flex items-center justify-between">
                                                 <span>⚠️ Retailer KYC pending — order placement is locked until approved.</span>
                                                 <Link
-                                                    href="/apply-to-retailer"
+                                                    href="/retailer/kyc"
                                                     onClick={closeCart}
                                                     className="font-bold underline text-purple-700 ml-1.5 shrink-0"
                                                 >
