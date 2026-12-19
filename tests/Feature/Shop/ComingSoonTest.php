@@ -22,11 +22,10 @@ class ComingSoonTest extends TestCase
 
     public function test_public_preview_route_renders_store_homepage(): void
     {
-        $response = $this->get('/public');
-
-        $response->assertStatus(200);
-        $response->assertInertia(fn (Assert $page) => $page
-            ->component('Shop/Home')
-        );
+        $this->get('/preview')
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Shop/Home')
+            );
     }
 }

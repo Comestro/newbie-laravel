@@ -27,10 +27,9 @@ use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsRetailer;
 use Illuminate\Support\Facades\Route;
 
-// Public Shop Routes
 Route::get('/', [ShopController::class, 'index'])->name('home');
 
-Route::get('/public', [ShopController::class, 'index'])->name('home.preview');
+Route::get('/preview', [ShopController::class, 'index'])->name('home.preview');
 Route::get('/coming-soon', [ShopController::class, 'comingSoon'])->name('coming-soon');
 
 Route::get('/privacy-policy', [ShopController::class, 'privacyPolicy'])->name('privacy-policy');
