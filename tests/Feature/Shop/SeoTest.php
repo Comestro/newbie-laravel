@@ -146,7 +146,7 @@ class SeoTest extends TestCase
         $variant = $product->variants()->where('status', 'active')->firstOrFail();
 
         $product->update(['name' => 'Updated Fresh Buffalo Milk']);
-        $variant->update(['retail_price' => 95, 'stock' => 0]);
+        $product->variants()->update(['retail_price' => 95, 'stock' => 0]);
 
         $this->get(route('product.show', ['product' => $product->slug]))
             ->assertOk()

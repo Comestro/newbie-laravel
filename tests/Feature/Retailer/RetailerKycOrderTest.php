@@ -81,7 +81,9 @@ class RetailerKycOrderTest extends TestCase
 
         $customer = User::where('email', 'user@newbie.com')->first();
 
-        $variant = ProductVariant::whereNotNull('bulk_price')->first();
+        $variant = ProductVariant::whereNotNull('bulk_price')
+            ->whereColumn('retail_price', '!=', 'bulk_price')
+            ->first();
         $this->assertNotNull($variant);
         $this->assertNotEquals($variant->retail_price, $variant->bulk_price);
 

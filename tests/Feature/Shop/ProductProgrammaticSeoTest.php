@@ -64,12 +64,12 @@ class ProductProgrammaticSeoTest extends TestCase
     {
         $seo = app(LocalSeoService::class);
 
-        $milk = Product::where('slug', 'medha-shakti-special')->firstOrFail();
+        $milk = Product::where('slug', 'medha-standard-milk-shakti-special')->firstOrFail();
         $milkSeo = $seo->productSeo($milk);
         $milkKeywords = strtolower(implode(' | ', $milkSeo['keywords']));
-        $this->assertSame('Medha Shakti Special Milk in Purnea', $milkSeo['h1']);
-        $this->assertStringContainsString('medha shakti special milk in purnea', $milkKeywords);
-        $this->assertStringContainsString('medha shakti special milk in purnia', $milkKeywords);
+        $this->assertSame('Medha Standard Milk (Shakti Special) in Purnea', $milkSeo['h1']);
+        $this->assertStringContainsString('medha standard milk (shakti special) in purnea', $milkKeywords);
+        $this->assertStringContainsString('medha standard milk (shakti special) in purnia', $milkKeywords);
         $this->assertStringNotContainsString('paneer', $milkKeywords);
         $this->assertStringNotContainsString('water', $milkKeywords);
 

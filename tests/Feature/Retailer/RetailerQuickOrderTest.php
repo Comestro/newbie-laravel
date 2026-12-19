@@ -82,7 +82,8 @@ class RetailerQuickOrderTest extends TestCase
         $response->assertRedirect(route('retailer.orders'));
 
         $order = Order::latest('id')->firstOrFail();
-        $expectedTotal = round($expectedPrice * 4, 2);
+        $expectedSubtotal = round($expectedPrice * 4, 2);
+        $expectedTotal = round($expectedSubtotal + \App\Models\Setting::calculateDeliveryFee($expectedSubtotal), 2);
 
         $this->assertSame($this->retailer->id, $order->user_id);
         $this->assertEquals($expectedTotal, (float) $order->total_amount);
@@ -170,7 +171,9 @@ class RetailerQuickOrderTest extends TestCase
         $order = Order::latest('id')->firstOrFail();
         $this->assertSame('BULK50', $order->coupon_code);
         $this->assertEquals(50, (float) $order->coupon_discount);
-        $this->assertEquals(max(0, round($subtotal - 50, 2)), (float) $order->total_amount);
+        $discountedSubtotal = max(0, round($subtotal - 50, 2));
+        $expectedTotal = round($discountedSubtotal + \App\Models\Setting::calculateDeliveryFee($discountedSubtotal), 2);
+        $this->assertEquals($expectedTotal, (float) $order->total_amount);
         $this->assertSame(1, $coupon->fresh()->used_count);
     }
 

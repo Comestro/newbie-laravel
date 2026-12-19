@@ -160,7 +160,7 @@ class ProductSeeder extends Seeder
                 'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-dahi-cup.jpg',
                 'variants' => [
                     ['sku' => 'MDH-DAC-200', 'variant_name' => '200g', 'unit_size' => '200g', 'mrp' => 22.00, 'retail_price' => 20.00, 'bulk_price' => 20.00, 'min_bulk_qty' => 1, 'is_default' => true],
-                    ['sku' => 'MDH-DAC-80', 'variant_name' => '80g', 'unit_size' => '80g', 'mrp' => 10.00, 'retail_price' => 9.00, 'bulk_price' => 9.00, 'min_bulk_qty' => 1],
+                    ['sku' => 'MDH-DAC-80', 'variant_name' => '80g', 'unit_size' => '80g', 'mrp' => 10.00, 'retail_price' => 9.00, 'bulk_price' => 9.00, 'min_bulk_qty' => 1, 'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-plain-dahi-cup-80g_1fY2MGHySi.png'],
                 ],
             ],
             [
