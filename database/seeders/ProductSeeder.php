@@ -228,12 +228,12 @@ class ProductSeeder extends Seeder
             ],
             [
                 'category' => 'lassi-and-beverages',
-                'name' => 'Medha EnerG Flavour Milk',
+                'name' => 'Medha Flavoured Milk',
                 'brand' => 'Medha Dairy',
                 'description' => 'Chilled flavoured milk available in Kesar Pista, Mango, Chocolate, and Elaichi.',
-                'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-flavour-milk.jpg',
+                'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-flavoured-milk_Bu6uA3BcP.jpg',
                 'variants' => [
-                    ['sku' => 'MDH-FLV-200', 'variant_name' => '200ml (24 pcs / box)', 'unit_size' => '200ml x 24pcs', 'mrp' => 600.00, 'retail_price' => 520.00, 'bulk_price' => 485.00, 'min_bulk_qty' => 1, 'is_default' => true],
+                    ['sku' => 'MDH-FLV-180', 'variant_name' => '180ml', 'unit_size' => '180ml', 'mrp' => 25.00, 'retail_price' => 21.50, 'bulk_price' => 21.50, 'min_bulk_qty' => 1, 'is_default' => true],
                 ],
             ],
             [
@@ -288,6 +288,119 @@ class ProductSeeder extends Seeder
                             'https://ik.imagekit.io/man96/products/seeded/medha-paneer-mfg_O4PArd0LP.jpg',
                         ],
                     ],
+                ],
+            ],
+            [
+                'category' => 'dairy',
+                'name' => 'Medha Baidyanath Dham Suddha Peda',
+                'brand' => 'Medha Dairy',
+                'description' => 'Traditional Baidyanath Dham pure milk peda prepared from rich khoya and sugar.',
+                'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-baidyanath-dham-pure-peda_rrW-pY4Fi.png',
+                'variants' => [
+                    ['sku' => 'MDH-PED-200', 'variant_name' => '200g', 'unit_size' => '200g', 'mrp' => 105.00, 'retail_price' => 93.00, 'bulk_price' => 93.00, 'min_bulk_qty' => 1, 'is_default' => true],
+                ],
+            ],
+            [
+                'category' => 'dairy',
+                'name' => 'Medha Gulab Jamun PP Cup',
+                'brand' => 'Medha Dairy',
+                'description' => 'Soft and delicious Gulab Jamun made from pure desi ghee in a convenient PP cup.',
+                'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-gulab-jamun-pp-cup_fANEaUQHn.png',
+                'variants' => [
+                    ['sku' => 'MDH-GLJ-250', 'variant_name' => '250gm', 'unit_size' => '250gm', 'mrp' => 80.00, 'retail_price' => 71.50, 'bulk_price' => 71.50, 'min_bulk_qty' => 1, 'is_default' => true],
+                ],
+            ],
+            [
+                'category' => 'dairy',
+                'name' => 'Medha Ghee Jar',
+                'brand' => 'Medha Dairy',
+                'description' => "Ghee is an essential part of an Indian kitchen. Medha's pure Desi Ghee has that rich aroma and taste which can be used to transform your preparation into an exotic treat.",
+                'details' => [
+                    ['key' => 'Ingredients', 'value' => 'Milk Solids'],
+                    ['key' => 'Availability In Packages', 'value' => '250ml & 500ml jar'],
+                    ['key' => 'Benefits & Usage', 'value' => 'Ghee is a rich source of vitamins and antioxidants that stimulate bone metabolism and body growth. It also contains essential fatty acids (Linoleic Acid and Arachidonic Acid) which cannot be synthesized by our body.'],
+                    ['key' => 'Nutrition Information (per 100 ml approx.)', 'value' => "Total Energy: 814 kcal\nTotal Milk Fat: 90.5 g\nSaturated Fat: 58 g\nCholesterol: 190 mg\nCarbohydrate: 0 g\nProtein: 0 g\nEnergy from Fat: 814 kcal"],
+                ],
+                'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-ghee-jar_o54Z25bXY.png',
+                'variants' => [
+                    ['sku' => 'MDH-GHE-500', 'variant_name' => '500ml', 'unit_size' => '500ml', 'mrp' => 360.00, 'retail_price' => 340.00, 'bulk_price' => 340.00, 'min_bulk_qty' => 1, 'is_default' => true],
+                    ['sku' => 'MDH-GHE-250', 'variant_name' => '250ml', 'unit_size' => '250ml', 'mrp' => 200.00, 'retail_price' => 188.50, 'bulk_price' => 188.50, 'min_bulk_qty' => 1, 'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-ghee-jar-250ml_xZObJAnye.png'],
+                ],
+            ],
+            [
+                'category' => 'dairy',
+                'name' => 'Medha Ghee Pouch',
+                'brand' => 'Medha Dairy',
+                'description' => "Ghee is an essential part of an Indian kitchen. Medha's pure Desi Ghee has that rich aroma and taste which can be used to transform your preparation into an exotic treat.",
+                'details' => [
+                    ['key' => 'Ingredients', 'value' => 'Milk Solids'],
+                    ['key' => 'Availability In Packages', 'value' => '500ml pouch'],
+                    ['key' => 'Benefits & Usage', 'value' => 'Ghee is a rich source of vitamins and antioxidants that stimulate bone metabolism and body growth. It also contains essential fatty acids (Linoleic Acid and Arachidonic Acid) which cannot be synthesized by our body.'],
+                    ['key' => 'Nutrition Information (per 100 ml approx.)', 'value' => "Total Energy: 814 kcal\nTotal Milk Fat: 90.5 g\nSaturated Fat: 58 g\nCholesterol: 190 mg\nCarbohydrate: 0 g\nProtein: 0 g\nEnergy from Fat: 814 kcal"],
+                ],
+                'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-ghee-pouch_ROrOcCFO_9.png',
+                'variants' => [
+                    ['sku' => 'MDH-GHP-500', 'variant_name' => '500ml', 'unit_size' => '500ml', 'mrp' => 350.00, 'retail_price' => 330.00, 'bulk_price' => 330.00, 'min_bulk_qty' => 1, 'is_default' => true],
+                ],
+            ],
+            [
+                'category' => 'dairy',
+                'name' => 'Medha Ghee Sachet',
+                'brand' => 'Medha Dairy',
+                'description' => "Ghee is an essential part of an Indian kitchen. Medha's pure Desi Ghee in convenient single-use and small-pack sachets.",
+                'details' => [
+                    ['key' => 'Ingredients', 'value' => 'Milk Solids'],
+                    ['key' => 'Availability In Packages', 'value' => '20ml & 40ml sachet'],
+                    ['key' => 'Benefits & Usage', 'value' => 'Ghee is a rich source of vitamins and antioxidants that stimulate bone metabolism and body growth. It also contains essential fatty acids (Linoleic Acid and Arachidonic Acid) which cannot be synthesized by our body.'],
+                    ['key' => 'Nutrition Information (per 100 ml approx.)', 'value' => "Total Energy: 814 kcal\nTotal Milk Fat: 90.5 g\nSaturated Fat: 58 g\nCholesterol: 190 mg\nCarbohydrate: 0 g\nProtein: 0 g\nEnergy from Fat: 814 kcal"],
+                ],
+                'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-ghee-sachet_fcJn0qWNYX.png',
+                'images' => [
+                    'https://ik.imagekit.io/man96/products/seeded/medha-ghee-sachet_fcJn0qWNYX.png',
+                    'https://ik.imagekit.io/man96/products/seeded/medha-ghee-sachet-back_WcmoOJIHY.png',
+                ],
+                'variants' => [
+                    ['sku' => 'MDH-GHS-40', 'variant_name' => '40ml', 'unit_size' => '40ml', 'mrp' => 30.00, 'retail_price' => 28.50, 'bulk_price' => 28.50, 'min_bulk_qty' => 1, 'is_default' => true],
+                    ['sku' => 'MDH-GHS-20', 'variant_name' => '20ml', 'unit_size' => '20ml', 'mrp' => 15.00, 'retail_price' => 14.00, 'bulk_price' => 14.00, 'min_bulk_qty' => 1],
+                ],
+            ],
+            [
+                'category' => 'dairy',
+                'name' => 'Medha Kheer Mix',
+                'brand' => 'Medha Dairy',
+                'description' => 'Instant Medha Kheer Mix prepared with rich milk solids, rice, sugar, and dry fruits — ready in minutes with boiling water.',
+                'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-kheer-mix_ppZepQWL_.jpg',
+                'variants' => [
+                    ['sku' => 'MDH-KHR-120', 'variant_name' => '120g', 'unit_size' => '120g', 'mrp' => 30.00, 'retail_price' => 28.00, 'bulk_price' => 28.00, 'min_bulk_qty' => 1, 'is_default' => true],
+                ],
+            ],
+            [
+                'category' => 'dairy',
+                'name' => 'Medha Rabri',
+                'brand' => 'Medha Dairy',
+                'description' => 'Rich, creamy traditional Indian Medha Rabri dessert with authentic saffron and cardamom flavour.',
+                'details' => [
+                    ['key' => 'Type of Sweet', 'value' => 'Rabri'],
+                    ['key' => 'Availability In Packages', 'value' => '80g'],
+                    ['key' => 'Nutrition Information (per 100 g approx.)', 'value' => "Energy: 275 kcal\nProtein: 6 g\nTotal Carbohydrates: 22.2 g\nAdded Sugar: 11 g\nTotal Fat: 18 g\nSaturated Fat: 10.8 g\nUnsaturated Fat: 7.2 g\nTrans Fat: 0 g\nSodium: 350 mg"],
+                ],
+                'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-rabri-front_1nTtPLozL.png',
+                'images' => [
+                    'https://ik.imagekit.io/man96/products/seeded/medha-rabri-front_1nTtPLozL.png',
+                    'https://ik.imagekit.io/man96/products/seeded/medha-rabri-back_wqLdFbikY.png',
+                ],
+                'variants' => [
+                    ['sku' => 'MDH-RBR-80', 'variant_name' => '80g', 'unit_size' => '80g', 'mrp' => 30.00, 'retail_price' => 27.50, 'bulk_price' => 27.50, 'min_bulk_qty' => 1, 'is_default' => true],
+                ],
+            ],
+            [
+                'category' => 'dairy',
+                'name' => 'Ragi Laddu',
+                'brand' => 'Medha Dairy',
+                'description' => 'Wholesome and nutritious Ragi Laddu crafted with finger millet flour, pure ghee, jaggery, and crunchy dry fruits.',
+                'image' => 'https://ik.imagekit.io/man96/products/seeded/ragi-laddu_L3544CKEK.jpg',
+                'variants' => [
+                    ['sku' => 'MDH-RGL-200', 'variant_name' => '200gm', 'unit_size' => '200gm', 'mrp' => 100.00, 'retail_price' => 85.00, 'bulk_price' => 85.00, 'min_bulk_qty' => 1, 'is_default' => true],
                 ],
             ],
             [

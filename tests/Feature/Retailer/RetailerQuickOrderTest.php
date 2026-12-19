@@ -57,7 +57,7 @@ class RetailerQuickOrderTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Retailer/QuickOrder')
-                ->has('products', 13)
+                ->has('products', \App\Models\Product::where('status', 'active')->count())
                 ->where('canPlaceOrder', true)
             );
     }

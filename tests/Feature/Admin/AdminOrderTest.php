@@ -282,7 +282,7 @@ class AdminOrderTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/Orders/Create')
                 ->has('retailers')
-                ->has('products', 13)
+                ->has('products', \App\Models\Product::where('status', 'active')->count())
             );
     }
 
