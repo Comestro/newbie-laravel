@@ -62,6 +62,13 @@ export default function ProductCard({ product, variant = null, className = '', c
         return '📦';
     };
 
+    const formatPrice = (value) => {
+        const num = Number(value || 0);
+        return Number.isInteger(num)
+            ? num.toLocaleString('en-IN')
+            : num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+
     return (
         <div
             className={`bg-white rounded-xl border border-slate-200/80 overflow-hidden flex flex-col h-full hover:shadow-md hover:border-slate-300 transition-all duration-200 relative group ${className}`}
@@ -158,11 +165,11 @@ export default function ProductCard({ product, variant = null, className = '', c
                 <div className="mt-auto pt-3 flex items-center justify-between gap-2">
                     <div className="min-w-0">
                         <span className="text-sm font-bold text-slate-900 block leading-tight">
-                            ₹{price}
+                            ₹{formatPrice(price)}
                         </span>
                         {hasDiscount && (
                             <span className="text-[11px] text-slate-400 line-through block leading-tight">
-                                ₹{mrp}
+                                ₹{formatPrice(mrp)}
                             </span>
                         )}
                     </div>

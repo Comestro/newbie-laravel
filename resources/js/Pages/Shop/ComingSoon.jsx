@@ -3,7 +3,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { Clock, Mail, MapPin, Phone, ShieldCheck, Sparkles, Truck } from 'lucide-react';
 
 // Set your launch date & time here (YYYY-MM-DDTHH:mm:ss+05:30)
-const LAUNCH_AT = new Date('2026-12-20T06:00:00+05:30').getTime();
+const LAUNCH_AT = new Date('2026-12-22T06:00:00+05:30').getTime();
 
 function getTimeLeft() {
     const diff = Math.max(0, LAUNCH_AT - Date.now());

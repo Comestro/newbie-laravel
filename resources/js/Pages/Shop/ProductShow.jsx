@@ -81,6 +81,13 @@ export default function ProductShow({
     const hasDiscount = Boolean(mrp && mrp > price);
     const discountPercent = hasDiscount ? Math.round(((mrp - price) / mrp) * 100) : 0;
 
+    const formatPrice = (value) => {
+        const num = Number(value || 0);
+        return Number.isInteger(num)
+            ? num.toLocaleString('en-IN')
+            : num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+
     const getCategoryEmoji = (cat) => {
         const c = (cat?.name || cat?.value || cat || '').toUpperCase();
         if (c.includes('MILK') || c.includes('DAIRY')) return '🥛';
@@ -210,7 +217,7 @@ export default function ProductShow({
 
                         <div className="mt-3 flex items-baseline gap-3">
                             <p className="text-2xl font-black text-slate-900">
-                                ₹{price.toLocaleString()}
+                                ₹{formatPrice(price)}
                             </p>
                             {isRetailer && (
                                 <span className="text-purple-700 font-bold text-xs bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
@@ -220,7 +227,7 @@ export default function ProductShow({
                             {hasDiscount && (
                                 <>
                                     <p className="text-sm text-slate-400 line-through">
-                                        ₹{mrp.toLocaleString()}
+                                        ₹{formatPrice(mrp)}
                                     </p>
                                     <span className="text-emerald-700 font-bold text-xs bg-emerald-50 px-2 py-0.5 rounded-md">
                                         {discountPercent}% OFF

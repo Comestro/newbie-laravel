@@ -26,7 +26,7 @@ class ProductSeeder extends Seeder
         $catalog = [
             [
                 'category' => 'milk',
-                'name' => 'Medha Shakti Special',
+                'name' => 'Medha Standard Milk (Shakti Special)',
                 'brand' => 'Medha Dairy',
                 'description' => 'It is similar in quality as Standard milk, but with the fat available in milk broken down to very small size fat globules through the process of homogenization.',
                 'details' => [
@@ -46,11 +46,11 @@ class ProductSeeder extends Seeder
                 'variants' => [
                     [
                         'sku' => 'MDH-SHK-1000',
-                        'variant_name' => '1000ml (12 pcs)',
-                        'unit_size' => '1000ml x 12pcs',
-                        'mrp' => 744.00,
-                        'retail_price' => 720.00,
-                        'bulk_price' => 700.00,
+                        'variant_name' => '1000ml',
+                        'unit_size' => '1000ml',
+                        'mrp' => 66.00,
+                        'retail_price' => 63.40,
+                        'bulk_price' => 63.40,
                         'min_bulk_qty' => 1,
                         'is_default' => true,
                         'images' => [
@@ -60,18 +60,18 @@ class ProductSeeder extends Seeder
                             'https://ik.imagekit.io/man96/products/seeded/medha-shakti-special-mfg_kS4Bt69G8U.png',
                         ],
                     ],
-                    ['sku' => 'MDH-SHK-500', 'variant_name' => '500ml (24 pcs)', 'unit_size' => '500ml x 24pcs', 'mrp' => 768.00, 'retail_price' => 744.00, 'bulk_price' => 724.00, 'min_bulk_qty' => 1],
+                    ['sku' => 'MDH-SHK-500', 'variant_name' => '500ml', 'unit_size' => '500ml', 'mrp' => 34.00, 'retail_price' => 32.70, 'bulk_price' => 32.70, 'min_bulk_qty' => 1],
                 ],
             ],
             [
                 'category' => 'milk',
-                'name' => 'Medha Standard Milk (Gold)',
+                'name' => 'Medha Full Cream Milk (Gold)',
                 'brand' => 'Medha Dairy',
                 'description' => 'Healthy and rich in nature, Medha Gold is the full-cream variant of Medha Milk. It is a source for proper nourishment and development of the body. Apart from its nutritional properties, Medha Gold is creamier and tastier than almost any other kind of milk available in Jharkhand.',
                 'details' => [
                     ['key' => 'Ingredients', 'value' => 'Milk Solids and water'],
                     ['key' => 'Composition', 'value' => "Fat: 6% (min)\nSNF: 9% (min)"],
-                    ['key' => 'Availability In Packages', 'value' => '500ml / 1000ml'],
+                    ['key' => 'Availability In Packages', 'value' => '500ml'],
                     ['key' => 'Benefits & Usage', 'value' => 'A wholesome substitute for other carbohydrates, Medha Gold is suitable for making any kind of milk recipe ranging from Tea till Indian sweets'],
                     ['key' => 'Nutrition Information (per 100 ml approx.)', 'value' => "Total Energy: 62 kcal\nFat: 3.5 g\nAdded Sugar: 0.0 g\nTotal Carbohydrate: 4.5 g\nProtein: 3.1 g\nEnergy from Fat: 31.5 kcal"],
                 ],
@@ -83,8 +83,7 @@ class ProductSeeder extends Seeder
                     'https://ik.imagekit.io/man96/products/seeded/medha-gold-mfg_pcD_oRCNB7.png',
                 ],
                 'variants' => [
-                    ['sku' => 'MDH-STD-1000', 'variant_name' => '1000ml (12 pcs)', 'unit_size' => '1000ml x 12pcs', 'mrp' => 744.00, 'retail_price' => 720.00, 'bulk_price' => 700.00, 'min_bulk_qty' => 1, 'is_default' => true],
-                    ['sku' => 'MDH-STD-500', 'variant_name' => '500ml (24 pcs)', 'unit_size' => '500ml x 24pcs', 'mrp' => 744.00, 'retail_price' => 720.00, 'bulk_price' => 700.00, 'min_bulk_qty' => 1],
+                    ['sku' => 'MDH-STD-500', 'variant_name' => '500ml', 'unit_size' => '500ml', 'mrp' => 36.00, 'retail_price' => 34.70, 'bulk_price' => 34.70, 'min_bulk_qty' => 1, 'is_default' => true],
                 ],
             ],
             [
@@ -107,27 +106,26 @@ class ProductSeeder extends Seeder
                     'https://ik.imagekit.io/man96/products/seeded/medha-taaza-mfg_d_h0BWEfq.png',
                 ],
                 'variants' => [
-                    ['sku' => 'MDH-TON-1000', 'variant_name' => '1000ml (12 pcs)', 'unit_size' => '1000ml x 12pcs', 'mrp' => 672.00, 'retail_price' => 648.00, 'bulk_price' => 628.00, 'min_bulk_qty' => 1, 'is_default' => true],
-                    ['sku' => 'MDH-TON-500', 'variant_name' => '500ml (24 pcs)', 'unit_size' => '500ml x 24pcs', 'mrp' => 672.00, 'retail_price' => 648.00, 'bulk_price' => 628.00, 'min_bulk_qty' => 1],
+                    ['sku' => 'MDH-TON-1000', 'variant_name' => '1000ml', 'unit_size' => '1000ml', 'mrp' => 58.00, 'retail_price' => 55.40, 'bulk_price' => 55.40, 'min_bulk_qty' => 1, 'is_default' => true],
+                    ['sku' => 'MDH-TON-500', 'variant_name' => '500ml', 'unit_size' => '500ml', 'mrp' => 29.00, 'retail_price' => 27.70, 'bulk_price' => 27.70, 'min_bulk_qty' => 1],
                 ],
             ],
             [
                 'category' => 'milk',
-                'name' => 'Medha Double Toned Milk',
+                'name' => 'Medha Standard Milk (Shakti)',
                 'brand' => 'Medha Dairy',
                 'description' => 'It is a relatively higher fat milk, which may be cow milk or mixed with buffalo milk.',
                 'details' => [
                     ['key' => 'Ingredients', 'value' => 'Milk Solids and Water'],
                     ['key' => 'Composition', 'value' => "Fat: 4.5% (min)\nSNF: 8.5% (min)"],
-                    ['key' => 'Availability In Packages', 'value' => '200ml, 500ml, 1000ml'],
+                    ['key' => 'Availability In Packages', 'value' => '500ml, 1000ml'],
                     ['key' => 'Benefits & Usage', 'value' => 'It is ideally suited for growing children, sportsman & hard-working people. It is also ideal for making sweets like chena, Khoya, and using cream out of milk for ghee making at home.'],
                     ['key' => 'Nutrition Information (per 100 ml approx.)', 'value' => "Total Energy: 91 kcal\nFat: 3 g\nAdded Sugar: 8 g\nTotal Carbohydrate: 12 g\nProtein: 3.2 g\nEnergy from Fat: 27 kcal\nAdded Vit. A (min): 77 IU\nAdded Vit. D (min): 55 IU"],
                 ],
                 'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-shakti-double-toned_my1EL6fBT.png',
                 'variants' => [
-                    ['sku' => 'MDH-DTN-1000', 'variant_name' => '1000ml (12 pcs)', 'unit_size' => '1000ml x 12pcs', 'mrp' => 624.00, 'retail_price' => 600.00, 'bulk_price' => 580.00, 'min_bulk_qty' => 1, 'is_default' => true, 'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-double-toned-1000ml_4hBcltBS-.png'],
-                    ['sku' => 'MDH-DTN-500', 'variant_name' => '500ml (24 pcs)', 'unit_size' => '500ml x 24pcs', 'mrp' => 624.00, 'retail_price' => 600.00, 'bulk_price' => 580.00, 'min_bulk_qty' => 1],
-                    ['sku' => 'MDH-DTN-200', 'variant_name' => '200ml (50 pcs)', 'unit_size' => '200ml x 50pcs', 'mrp' => 500.00, 'retail_price' => 450.00, 'bulk_price' => 432.00, 'min_bulk_qty' => 1],
+                    ['sku' => 'MDH-DTN-1000', 'variant_name' => '1000ml', 'unit_size' => '1000ml', 'mrp' => 66.00, 'retail_price' => 63.40, 'bulk_price' => 63.40, 'min_bulk_qty' => 1, 'is_default' => true, 'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-double-toned-1000ml_4hBcltBS-.png'],
+                    ['sku' => 'MDH-DTN-500', 'variant_name' => '500ml', 'unit_size' => '500ml', 'mrp' => 33.00, 'retail_price' => 31.70, 'bulk_price' => 31.70, 'min_bulk_qty' => 1],
                 ],
             ],
             [
@@ -151,7 +149,7 @@ class ProductSeeder extends Seeder
                     'https://ik.imagekit.io/man96/products/seeded/medha-cow-mfg_EBS-R1GHH.png',
                 ],
                 'variants' => [
-                    ['sku' => 'MDH-COW-500', 'variant_name' => '500ml (24 pcs)', 'unit_size' => '500ml x 24pcs', 'mrp' => 696.00, 'retail_price' => 672.00, 'bulk_price' => 652.00, 'min_bulk_qty' => 1, 'is_default' => true],
+                    ['sku' => 'MDH-COW-500', 'variant_name' => '500ml', 'unit_size' => '500ml', 'mrp' => 30.00, 'retail_price' => 28.70, 'bulk_price' => 28.70, 'min_bulk_qty' => 1, 'is_default' => true],
                 ],
             ],
             [
@@ -161,7 +159,8 @@ class ProductSeeder extends Seeder
                 'description' => 'Thick, creamy TaaZaa plain dahi packed in hygienic 200gm cups.',
                 'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-dahi-cup.jpg',
                 'variants' => [
-                    ['sku' => 'MDH-DAC-200', 'variant_name' => '200gm (12 pcs / box)', 'unit_size' => '200g x 12pcs', 'mrp' => 264.00, 'retail_price' => 240.00, 'bulk_price' => 230.00, 'min_bulk_qty' => 1, 'is_default' => true],
+                    ['sku' => 'MDH-DAC-200', 'variant_name' => '200g', 'unit_size' => '200g', 'mrp' => 22.00, 'retail_price' => 20.00, 'bulk_price' => 20.00, 'min_bulk_qty' => 1, 'is_default' => true],
+                    ['sku' => 'MDH-DAC-80', 'variant_name' => '80g', 'unit_size' => '80g', 'mrp' => 10.00, 'retail_price' => 9.00, 'bulk_price' => 9.00, 'min_bulk_qty' => 1],
                 ],
             ],
             [
@@ -177,18 +176,19 @@ class ProductSeeder extends Seeder
                 ],
                 'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-mishti-doi_XUrf0G5yV.png',
                 'variants' => [
-                    ['sku' => 'MDH-MIS-80', 'variant_name' => '80gm (12 pcs / box)', 'unit_size' => '80g x 12pcs', 'mrp' => 120.00, 'retail_price' => 108.00, 'bulk_price' => 103.00, 'min_bulk_qty' => 1, 'is_default' => true],
+                    ['sku' => 'MDH-MIS-80', 'variant_name' => '80g', 'unit_size' => '80g', 'mrp' => 10.00, 'retail_price' => 9.00, 'bulk_price' => 9.00, 'min_bulk_qty' => 1, 'is_default' => true],
                 ],
             ],
             [
                 'category' => 'curd-dahi',
-                'name' => 'Medha TaaZaa Dahi Pouch',
+                'name' => 'Medha Pouch Curd',
                 'brand' => 'Medha Dairy',
                 'description' => 'Fresh probiotic TaaZaa dahi in sealed pouches.',
                 'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-dahi-pouch.jpg',
                 'variants' => [
-                    ['sku' => 'MDH-DAP-1000', 'variant_name' => '1000gm Pouch (12 pcs)', 'unit_size' => '1000g x 12pcs', 'mrp' => 900.00, 'retail_price' => 864.00, 'bulk_price' => 836.00, 'min_bulk_qty' => 1, 'is_default' => true],
-                    ['sku' => 'MDH-DAP-400', 'variant_name' => '400gm Pouch (24 pcs)', 'unit_size' => '400g x 24pcs', 'mrp' => 768.00, 'retail_price' => 768.00, 'bulk_price' => 735.00, 'min_bulk_qty' => 1],
+                    ['sku' => 'MDH-DAP-1000', 'variant_name' => '1kg', 'unit_size' => '1kg', 'mrp' => 75.00, 'retail_price' => 71.00, 'bulk_price' => 71.00, 'min_bulk_qty' => 1, 'is_default' => true],
+                    ['sku' => 'MDH-DAP-400', 'variant_name' => '400g', 'unit_size' => '400g', 'mrp' => 35.00, 'retail_price' => 31.50, 'bulk_price' => 31.50, 'min_bulk_qty' => 1],
+                    ['sku' => 'MDH-DAP-200', 'variant_name' => '200g', 'unit_size' => '200g', 'mrp' => 20.00, 'retail_price' => 18.30, 'bulk_price' => 18.30, 'min_bulk_qty' => 1],
                 ],
             ],
             [
@@ -198,9 +198,9 @@ class ProductSeeder extends Seeder
                 'description' => 'Family and bulk catering buckets of thick Medha TaaZaa Dahi.',
                 'image' => 'https://ik.imagekit.io/man96/products/seeded/medha-dahi-bucket.jpg',
                 'variants' => [
-                    ['sku' => 'MDH-DAB-1KG', 'variant_name' => '1kg Bucket (per unit)', 'unit_size' => '1kg (per unit)', 'mrp' => 110.00, 'retail_price' => 105.00, 'bulk_price' => 97.00, 'min_bulk_qty' => 5, 'is_default' => true],
-                    ['sku' => 'MDH-DAB-5KG', 'variant_name' => '5kg Bucket (per unit)', 'unit_size' => '5kg (per unit)', 'mrp' => 500.00, 'retail_price' => 480.00, 'bulk_price' => 460.00, 'min_bulk_qty' => 2],
-                    ['sku' => 'MDH-DAB-15KG', 'variant_name' => '15kg Bucket (per unit)', 'unit_size' => '15kg (per unit)', 'mrp' => 1380.00, 'retail_price' => 1300.00, 'bulk_price' => 1245.00, 'min_bulk_qty' => 1],
+                    ['sku' => 'MDH-DAB-1KG', 'variant_name' => '1kg Bucket', 'unit_size' => '1kg', 'mrp' => 110.00, 'retail_price' => 100.00, 'bulk_price' => 100.00, 'min_bulk_qty' => 1, 'is_default' => true],
+                    ['sku' => 'MDH-DAB-5KG', 'variant_name' => '5kg Bucket', 'unit_size' => '5kg', 'mrp' => 500.00, 'retail_price' => 470.00, 'bulk_price' => 470.00, 'min_bulk_qty' => 1],
+                    ['sku' => 'MDH-DAB-15KG', 'variant_name' => '15kg Bucket', 'unit_size' => '15kg', 'mrp' => 1380.00, 'retail_price' => 1290.00, 'bulk_price' => 1290.00, 'min_bulk_qty' => 1],
                 ],
             ],
             [
@@ -223,8 +223,7 @@ class ProductSeeder extends Seeder
                     'https://ik.imagekit.io/man96/products/seeded/medha-lassi-mfg_1Q_iPjtWw.jpg',
                 ],
                 'variants' => [
-                    ['sku' => 'MDH-LAS-150', 'variant_name' => '150ml (52 pcs)', 'unit_size' => '150ml x 52pcs', 'mrp' => 520.00, 'retail_price' => 450.00, 'bulk_price' => 430.00, 'min_bulk_qty' => 1, 'is_default' => true],
-                    ['sku' => 'MDH-LAS-UHT', 'variant_name' => 'Lassi UHT (30 pcs / box)', 'unit_size' => 'UHT x 30pcs', 'mrp' => 600.00, 'retail_price' => 530.00, 'bulk_price' => 503.00, 'min_bulk_qty' => 1],
+                    ['sku' => 'MDH-LAS-150', 'variant_name' => '150ml', 'unit_size' => '150ml', 'mrp' => 10.00, 'retail_price' => 9.00, 'bulk_price' => 9.00, 'min_bulk_qty' => 1, 'is_default' => true],
                 ],
             ],
             [
@@ -244,7 +243,7 @@ class ProductSeeder extends Seeder
                 'description' => 'Paneer is one of the most exotic delicacies of the Indian cuisine and is synonymous to the feat food in India.',
                 'details' => [
                     ['key' => 'Ingredients', 'value' => "Milk Solids\nSugar\nCitric Acid"],
-                    ['key' => 'Availability In Packages', 'value' => '1kg & 200gm'],
+                    ['key' => 'Availability In Packages', 'value' => '1kg, 500gm & 200gm'],
                     ['key' => 'Benefits & Usage', 'value' => 'It is a rich source of protein and calcium, strengthens Bones and Teeth. It also contains essential minerals like magnesium and phosphorus.'],
                     ['key' => 'Nutrition Information (per 100 ml approx.)', 'value' => "Total Energy: 289 kcal\nFat: 25 g\nAdded Sugar: 0.0 g\nTotal Carbohydrate: 2 g\nProtein: 14 g\nEnergy from Fat: 225 kcal"],
                 ],
@@ -252,11 +251,11 @@ class ProductSeeder extends Seeder
                 'variants' => [
                     [
                         'sku' => 'MDH-PAN-1KG',
-                        'variant_name' => '1kg (2 pcs / box)',
-                        'unit_size' => '1kg x 2pcs',
-                        'mrp' => 840.00,
-                        'retail_price' => 760.00,
-                        'bulk_price' => 730.00,
+                        'variant_name' => '1kg',
+                        'unit_size' => '1kg',
+                        'mrp' => 420.00,
+                        'retail_price' => 370.00,
+                        'bulk_price' => 370.00,
                         'min_bulk_qty' => 1,
                         'is_default' => true,
                         'images' => [
@@ -266,12 +265,21 @@ class ProductSeeder extends Seeder
                         ],
                     ],
                     [
+                        'sku' => 'MDH-PAN-500G',
+                        'variant_name' => '500gm',
+                        'unit_size' => '500gm',
+                        'mrp' => 215.00,
+                        'retail_price' => 191.00,
+                        'bulk_price' => 191.00,
+                        'min_bulk_qty' => 1,
+                    ],
+                    [
                         'sku' => 'MDH-PAN-200G',
-                        'variant_name' => '200gm (10 pcs / box)',
-                        'unit_size' => '200g x 10pcs',
-                        'mrp' => 900.00,
-                        'retail_price' => 820.00,
-                        'bulk_price' => 770.00,
+                        'variant_name' => '200g',
+                        'unit_size' => '200g',
+                        'mrp' => 90.00,
+                        'retail_price' => 80.00,
+                        'bulk_price' => 80.00,
                         'min_bulk_qty' => 1,
                         'images' => [
                             'https://ik.imagekit.io/man96/products/seeded/medha-paneer-200g-front_YlysXO_-dW.jpg',

@@ -23,7 +23,7 @@ class ShopController extends Controller
     }
     public function index(Request $request): Response|\Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
     {
-        if (!app()->runningUnitTests() && $request->routeIs('home') && now('Asia/Kolkata')->lt('2026-12-20 06:00:00')) {
+        if (!app()->runningUnitTests() && $request->routeIs('home') && now('Asia/Kolkata')->lt('2026-12-22 06:00:00')) {
             return redirect()->route('coming-soon');
         }
         $selectedCategory = $request->query('category');
