@@ -2,11 +2,21 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Cart;
+use App\Models\Category;
+use App\Models\Setting;
+use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
+    public const NEW_YEAR_POPUP_EXPIRES_AT_IST = '2027-01-06 00:00:00';
+
+    public const NEW_YEAR_POPUP_TIMEZONE = 'Asia/Kolkata';
+
     /**
      * The root template that's loaded on the first page visit.
      *
@@ -50,7 +60,7 @@ class HandleInertiaRequests extends Middleware
                     'is_staff' => $user->isStaff(),
                     'can_access_admin' => $user->canAccessAdmin(),
                     'staff_permissions' => $user->isAdmin()
-                        ? array_keys(\App\Models\User::ADMIN_MODULES)
+                        ? array_keys(User::ADMIN_MODULES)
                         : ($user->isStaff() ? ($user->staff_permissions ?? []) : []),
                     'admin_home_url' => $user->canAccessAdmin() ? $user->firstAdminRoute() : null,
                     'is_retailer' => $user->isRetailer(),
@@ -66,23 +76,23 @@ class HandleInertiaRequests extends Middleware
                     'profile_pic' => $user->profile_pic
                         ? (str_starts_with($user->profile_pic, 'http') || str_starts_with($user->profile_pic, '/')
                             ? $user->profile_pic
-                            : asset('storage/' . $user->profile_pic))
+                            : asset('storage/'.$user->profile_pic))
                         : null,
                     'email_verified_at' => $user->email_verified_at,
                 ] : null,
             ],
-            'cart' => fn () => \App\Models\Cart::getFormattedCart($request->user()),
+            'cart' => fn () => Cart::getFormattedCart($request->user()),
             'wishlistProductIds' => fn () => $request->user()
                 ? $request->user()->wishlists()->pluck('product_id')->toArray()
                 : (array) $request->session()->get('wishlist', []),
             'wishlistVariantIds' => fn () => $request->user()
                 ? $request->user()->wishlists()->whereNotNull('product_variant_id')->pluck('product_variant_id')->map(fn ($id) => (int) $id)->values()->toArray()
                 : array_values(array_map('intval', (array) $request->session()->get('wishlist_variants', []))),
-            'categories' => fn () => \Illuminate\Support\Facades\Schema::hasTable('categories')
-                ? \App\Models\Category::activeOrdered()
+            'categories' => fn () => Schema::hasTable('categories')
+                ? Category::activeOrdered()
                 : [],
-            'loyaltyConfig' => fn () => \Illuminate\Support\Facades\Schema::hasTable('settings')
-                ? \App\Models\Setting::getLoyaltyConfig()
+            'loyaltyConfig' => fn () => Schema::hasTable('settings')
+                ? Setting::getLoyaltyConfig()
                 : [
                     'membership_fee' => 49,
                     'membership_bonus_points' => 5000,
@@ -92,8 +102,8 @@ class HandleInertiaRequests extends Middleware
                     'earn_points_on_order' => true,
                     'points_per_100_rupees' => 1,
                 ],
-            'businessConfig' => fn () => \Illuminate\Support\Facades\Schema::hasTable('settings')
-                ? \App\Models\Setting::getBusinessConfig()
+            'businessConfig' => fn () => Schema::hasTable('settings')
+                ? Setting::getBusinessConfig()
                 : [
                     'store_name' => 'Newbie Service',
                     'store_email' => 'newbie.purnea@gmail.com',
@@ -104,7 +114,7 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success') ?? $request->session()->get('status'),
                 'error' => fn () => $request->session()->get('error'),
             ],
-            'notifications' => fn () => $user && \Illuminate\Support\Facades\Schema::hasTable('notifications')
+            'notifications' => fn () => $user && Schema::hasTable('notifications')
                 ? [
                     'unread_count' => $user->unreadNotifications()->count(),
                     'items' => $user->notifications()->latest()->take(15)->get()->map(fn ($n) => [
@@ -115,7 +125,46 @@ class HandleInertiaRequests extends Middleware
                     ]),
                 ]
                 : null,
+            'newYearPopup' => fn () => $this->resolveNewYearPopupConfig($request),
+        ];
+    }
+
+    private function resolveNewYearPopupConfig(Request $request): array
+    {
+        $expiresAt = Carbon::createFromFormat(
+            'Y-m-d H:i:s',
+            self::NEW_YEAR_POPUP_EXPIRES_AT_IST,
+            self::NEW_YEAR_POPUP_TIMEZONE
+        );
+        $now = Carbon::now(self::NEW_YEAR_POPUP_TIMEZONE);
+
+        $isExcludedWorkflow = $request->is(
+            'admin*',
+            'retailer*',
+            'checkout*',
+            'order-success*',
+            'order-view*',
+            'my-orders*',
+            'pay-later*',
+            'loyalty*',
+            'profile*',
+            'my-addresses*',
+            'addresses*',
+            'apply-to-retailer*',
+            'kyc-documents*',
+            'artisan*',
+            'login',
+            'register*',
+            'forgot-password*',
+            'reset-password*',
+            'coming-soon*'
+        );
+
+        return [
+            'active' => ! $isExcludedWorkflow && $now->lt($expiresAt),
+            'expiresAt' => $expiresAt->toIso8601String(),
+            'serverNow' => $now->toIso8601String(),
+            'timezone' => self::NEW_YEAR_POPUP_TIMEZONE,
         ];
     }
 }
-
