@@ -132,7 +132,7 @@ export default function NewYearPopup() {
         >
             <div
                 ref={dialogRef}
-                className={`relative w-[92vw] lg:w-[89vw] max-w-[1440px] max-h-[90dvh] lg:h-[80vh] lg:max-h-[85dvh] overflow-y-auto overflow-x-hidden rounded-[22px] bg-gradient-to-br from-[#2A0E5C] via-[#3B1378] to-[#4C1D95] text-white transition-all duration-250 ease-out motion-reduce:transition-none motion-reduce:scale-100 flex items-center ${
+                className={`relative w-[92vw] lg:w-[89vw] max-w-[1440px] max-h-[90dvh] lg:h-[80vh] lg:max-h-[85dvh] overflow-y-auto scrollbar-none overflow-x-hidden rounded-[22px] bg-gradient-to-br from-[#2A0E5C] via-[#3B1378] to-[#4C1D95] text-white transition-all duration-250 ease-out motion-reduce:transition-none motion-reduce:scale-100 flex items-center ${
                     entered ? 'opacity-100 scale-100' : 'opacity-0 scale-[0.98]'
                 }`}
                 onClick={(e) => e.stopPropagation()}
