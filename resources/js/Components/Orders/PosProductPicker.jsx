@@ -18,6 +18,9 @@ export default function PosProductPicker({
     const firstQtyRef = useRef(null);
 
     useEffect(() => {
+        // Focus product search immediately on mount for rapid counter billing
+        productSearchRef.current?.focus();
+
         const onKeyDown = (e) => {
             if (
                 e.key === '/' &&
@@ -25,11 +28,13 @@ export default function PosProductPicker({
             ) {
                 e.preventDefault();
                 productSearchRef.current?.focus();
+            } else if (e.key === 'Escape' && selectedProduct) {
+                setSelectedProduct(null);
             }
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, []);
+    }, [selectedProduct]);
 
     const categories = useMemo(() => {
         const names = new Set();
@@ -72,9 +77,20 @@ export default function PosProductPicker({
         const variants = product.variants || [];
         if (variants.length === 0) return;
 
+        // Instant 1-click add for single-variant products (no modal friction!)
+        if (variants.length === 1) {
+            const v = variants[0];
+            if (!showStock || Number(v.stock) > 0) {
+                onAddItem(product, v, 1);
+                setProductQuery('');
+                productSearchRef.current?.focus();
+            }
+            return;
+        }
+
         const initialQtys = {};
         variants.forEach((v) => {
-            initialQtys[v.id] = variants.length === 1 && (!showStock || Number(v.stock) > 0) ? 1 : 0;
+            initialQtys[v.id] = 0;
         });
 
         setSelectedProduct(product);
@@ -135,9 +151,9 @@ export default function PosProductPicker({
 
     return (
         <>
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col lg:h-full">
+            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col lg:h-full">
                 {/* Search + Category Bar */}
-                <div className="shrink-0 p-3.5 border-b border-slate-100 space-y-2.5 bg-slate-50/60">
+                <div className="shrink-0 p-3.5 border-b border-slate-200 space-y-2.5 bg-slate-50/60">
                     <div className="relative">
                         <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
@@ -146,8 +162,8 @@ export default function PosProductPicker({
                             value={productQuery}
                             onChange={(e) => setProductQuery(e.target.value)}
                             onKeyDown={handleProductSearchKeyDown}
-                            placeholder="Search product or SKU (press / to focus, Enter to select first match)..."
-                            className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:border-purple-500 focus:ring-purple-500"
+                            placeholder="Search product / SKU (Enter = instant add, / = focus)..."
+                            className="w-full pl-9 pr-8 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:border-brand-700 focus:outline-none"
                         />
                         {productQuery && (
                             <button
@@ -166,10 +182,10 @@ export default function PosProductPicker({
                                 key={cat}
                                 type="button"
                                 onClick={() => setSelectedCategory(cat)}
-                                className={`shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold transition ${
+                                className={`shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
                                     selectedCategory === cat
-                                        ? (isEmerald ? 'bg-emerald-600 text-white shadow-xs' : 'bg-purple-600 text-white shadow-xs')
-                                        : (isEmerald ? 'bg-white border border-slate-200 text-slate-600 hover:border-emerald-300' : 'bg-white border border-slate-200 text-slate-600 hover:border-purple-300')
+                                        ? (isEmerald ? 'bg-emerald-600 text-white' : 'bg-brand-700 text-white')
+                                        : (isEmerald ? 'bg-white border border-slate-200 text-slate-600 hover:border-emerald-300' : 'bg-white border border-slate-200 text-slate-600 hover:border-brand-300')
                                 }`}
                             >
                                 {cat === 'ALL' ? 'All Items' : cat}
@@ -220,9 +236,9 @@ export default function PosProductPicker({
                                                 outOfStock
                                                     ? 'bg-slate-50/70 opacity-55 cursor-not-allowed'
                                                     : isSelected
-                                                    ? 'bg-purple-100/70 cursor-pointer'
+                                                    ? 'bg-brand-100/70 cursor-pointer'
                                                     : qtyInBill > 0
-                                                    ? 'bg-purple-50/40 hover:bg-purple-50 cursor-pointer'
+                                                    ? 'bg-brand-50/60 hover:bg-brand-50 cursor-pointer'
                                                     : 'hover:bg-slate-50 cursor-pointer'
                                             }`}
                                         >
@@ -268,17 +284,19 @@ export default function PosProductPicker({
                                                         outOfStock
                                                             ? 'bg-slate-200 text-slate-400'
                                                             : isSelected
-                                                            ? 'bg-purple-600 text-white'
+                                                            ? 'bg-brand-700 text-white'
                                                             : qtyInBill > 0
-                                                            ? 'bg-purple-100 text-purple-700'
+                                                            ? 'bg-brand-100 text-brand-800'
+                                                            : variants.length === 1
+                                                            ? 'bg-brand-50 text-brand-700 border border-brand-200'
                                                             : 'bg-slate-100 text-slate-700'
                                                     }`}
                                                 >
                                                     {isSelected
                                                         ? 'Selected'
                                                         : qtyInBill > 0
-                                                        ? `In Bill (${qtyInBill})`
-                                                        : 'Select'}
+                                                        ? (variants.length === 1 ? `+1 (${qtyInBill})` : `In Bill (${qtyInBill})`)
+                                                        : (variants.length === 1 ? '+ Add' : 'Variants')}
                                                 </span>
                                             </td>
                                         </tr>
@@ -293,11 +311,11 @@ export default function PosProductPicker({
             {/* Multi-Variant & Quantity Modal */}
             {selectedProduct && (
                 <div
-                    className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+                    className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4"
                     onClick={() => setSelectedProduct(null)}
                 >
                     <div
-                        className="w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden"
+                        className="w-full max-w-lg bg-white rounded-xl border border-slate-200 overflow-hidden"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/70">
@@ -342,7 +360,7 @@ export default function PosProductPicker({
                                             <p className="text-[11px] text-slate-500">
                                                 <span
                                                     className={`font-bold ${
-                                                        isEmerald ? 'text-emerald-700' : 'text-purple-700'
+                                                        isEmerald ? 'text-emerald-700' : 'text-brand-800'
                                                     }`}
                                                 >
                                                     ₹{vPrice.toFixed(2)}
@@ -409,7 +427,7 @@ export default function PosProductPicker({
                                 </p>
                                 <p
                                     className={`text-base font-extrabold tabular-nums ${
-                                        isEmerald ? 'text-emerald-700' : 'text-purple-700'
+                                        isEmerald ? 'text-emerald-700' : 'text-brand-800'
                                     }`}
                                 >
                                     ₹{modalTotal.toFixed(2)}
@@ -428,10 +446,10 @@ export default function PosProductPicker({
                                     type="button"
                                     disabled={selectedEntries.length === 0}
                                     onClick={confirmAdd}
-                                    className={`inline-flex items-center gap-1.5 px-5 py-2 rounded-xl disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold shadow-xs transition ${
+                                    className={`inline-flex items-center gap-1.5 px-5 py-2 rounded-lg disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold transition cursor-pointer ${
                                         isEmerald
                                             ? 'bg-emerald-600 hover:bg-emerald-700'
-                                            : 'bg-purple-600 hover:bg-purple-700'
+                                            : 'bg-brand-700 hover:bg-brand-800'
                                     }`}
                                 >
                                     <Plus className="w-3.5 h-3.5" />

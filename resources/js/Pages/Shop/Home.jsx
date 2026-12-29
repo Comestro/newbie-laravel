@@ -318,20 +318,20 @@ export default function Home({
                                     ? 'shrink-0 w-[86%] sm:w-[62%] md:w-full aspect-[8/3]'
                                     : 'shrink-0 w-[86%] sm:w-[58%] md:w-[32.2%] aspect-[8/3]';
 
-                            const bannerCopyByLink = {
-                                '/?category=milk': {
+                            const aiBannerOverlayByImage = {
+                                '/images/banners/milk-dairy-ai.jpg': {
                                     tag: 'Wholesale',
                                     title: 'Milk & Dairy',
                                     subtitle: 'Crates & bulk packs',
                                     dark: false,
                                 },
-                                '/?category=water': {
+                                '/images/banners/water-ai.jpg': {
                                     tag: 'Bulk Cases',
                                     title: 'Drinking Water',
                                     subtitle: 'Sealed wholesale pallet',
                                     dark: false,
                                 },
-                                '/?category=lassi-and-beverages': {
+                                '/images/banners/beverages-ai.jpg': {
                                     tag: 'Trade Rates',
                                     title: 'Lassi & Drinks',
                                     subtitle: 'Fast-moving retail stock',
@@ -344,7 +344,7 @@ export default function Home({
                                     {visibleBanners.map((banner) => {
                                         const bgImage = resolveImageUrl(banner.banner_image);
                                         const href = normalizeShopLink(banner.cta_link);
-                                        const overlay = bannerCopyByLink[href];
+                                        const overlay = aiBannerOverlayByImage[banner.banner_image] || null;
                                         const isDark = Boolean(overlay?.dark);
                                         return (
                                             <Link

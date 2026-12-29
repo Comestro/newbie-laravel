@@ -41,9 +41,30 @@ export default function Create({
         })
     );
 
+    // Debounce draft persistence so typing & rapid clicks stay instant
     useEffect(() => {
-        saveDraft(DRAFT_KEY, data);
+        const timer = setTimeout(() => {
+            saveDraft(DRAFT_KEY, data);
+        }, 250);
+        return () => clearTimeout(timer);
     }, [data]);
+
+    // Fast keyboard shortcuts: F2 / Alt+C = retailer picker, Ctrl/Cmd+Enter = submit bill
+    useEffect(() => {
+        const onKeyDown = (e) => {
+            if (e.key === 'F2' || (e.altKey && e.key.toLowerCase() === 'c')) {
+                e.preventDefault();
+                setRetailerDropdownOpen((o) => !o);
+            } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                if (data.user_id && data.items.length > 0 && !processing) {
+                    e.preventDefault();
+                    submitBill(true);
+                }
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [data.user_id, data.items.length, processing]);
 
     const selectedRetailer = useMemo(
         () => retailers.find((r) => String(r.id) === String(data.user_id)) || null,
