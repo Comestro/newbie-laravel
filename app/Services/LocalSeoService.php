@@ -204,14 +204,25 @@ class LocalSeoService
                     '@type' => 'City',
                     'name' => 'Purnia',
                 ],
+                [
+                    '@type' => 'State',
+                    'name' => 'Bihar',
+                ],
             ],
             'address' => [
                 '@type' => 'PostalAddress',
                 'streetAddress' => $business['store_address'] ?? '',
                 'addressLocality' => 'Purnea',
                 'addressRegion' => 'Bihar',
+                'postalCode' => '854301',
                 'addressCountry' => 'IN',
             ],
+            'geo' => [
+                '@type' => 'GeoCoordinates',
+                'latitude' => 25.7771,
+                'longitude' => 87.4753,
+            ],
+            'priceRange' => '₹₹',
         ];
 
         if (!empty($business['store_phone'])) {
@@ -272,12 +283,16 @@ class LocalSeoService
             'keywords' => [
                 $activeCategory ? "{$activeCategory->name} in Purnea" : 'Dairy Products in Purnea',
                 $activeCategory ? "{$activeCategory->name} in Purnia" : 'Dairy Products in Purnia',
+                'Dairy Products in Purnea Bihar',
+                'Wholesale Dairy Distributor Purnea Bihar',
+                'B2B Dairy Supplier Purnea',
                 'Fresh Milk in Purnea',
                 'Fresh Milk in Purnia',
                 'Dahi Curd in Purnea',
                 'Paneer in Purnea',
                 'Lassi in Purnea',
-                'Online Dairy Store Purnia',
+                'Packaged Drinking Water Purnea',
+                'Online Dairy Store Purnia Bihar',
             ],
             'canonical' => $canonical,
             'type' => 'website',
@@ -288,6 +303,11 @@ class LocalSeoService
                     '@type' => 'WebSite',
                     'name' => $storeName,
                     'url' => route('home'),
+                    'potentialAction' => [
+                        '@type' => 'SearchAction',
+                        'target' => route('home') . '?search={search_term_string}',
+                        'query-input' => 'required name=search_term_string',
+                    ],
                 ],
                 $this->localBusinessSchema(),
             ],
@@ -331,23 +351,50 @@ class LocalSeoService
             ['name' => $page['label'], 'url' => $url],
         ]);
 
+        $schemas = [
+            $collectionSchema,
+            $breadcrumbs,
+            $this->localBusinessSchema(),
+        ];
+
+        if (!empty($page['faqs']) && is_array($page['faqs'])) {
+            $faqEntities = [];
+            foreach ($page['faqs'] as $faq) {
+                if (!empty($faq['q']) && !empty($faq['a'])) {
+                    $faqEntities[] = [
+                        '@type' => 'Question',
+                        'name' => $faq['q'],
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => $faq['a'],
+                        ],
+                    ];
+                }
+            }
+            if (!empty($faqEntities)) {
+                $schemas[] = [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'FAQPage',
+                    'mainEntity' => $faqEntities,
+                ];
+            }
+        }
+
         return [
             'title' => $page['title'],
             'description' => $page['description'],
             'keywords' => [
                 "{$page['label']} in Purnea",
                 "{$page['label']} in Purnia",
+                "{$page['label']} in Purnea Bihar",
+                "Wholesale {$page['label']} Purnea",
                 "Buy {$page['label']} Online Purnea",
                 "Buy {$page['label']} Online Purnia",
             ],
             'canonical' => $url,
             'type' => 'website',
             'image' => $firstImage,
-            'schemas' => [
-                $collectionSchema,
-                $breadcrumbs,
-                $this->localBusinessSchema(),
-            ],
+            'schemas' => $schemas,
         ];
     }
 }

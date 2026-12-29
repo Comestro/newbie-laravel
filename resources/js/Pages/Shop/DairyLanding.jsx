@@ -52,6 +52,48 @@ export default function DairyLanding({ page, products = [], seoMeta = {} }) {
                         ))}
                     </div>
                 )}
+
+                {/* Local Purnea, Bihar SEO Info & FAQs */}
+                {(page.intro || (Array.isArray(page.highlights) && page.highlights.length > 0)) && (
+                    <section className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-3">
+                        <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                            {page.subtitle || `${page.label} in Purnea, Bihar`}
+                        </h2>
+                        {page.intro && (
+                            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                {page.intro}
+                            </p>
+                        )}
+                        {Array.isArray(page.highlights) && page.highlights.length > 0 && (
+                            <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-[13px] text-slate-600">
+                                {page.highlights.map((item) => (
+                                    <li key={item}>{item}</li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+                )}
+
+                {Array.isArray(page.faqs) && page.faqs.length > 0 && (
+                    <section className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-3">
+                        <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                            Frequently Asked Questions
+                        </h2>
+                        <div className="divide-y divide-slate-100">
+                            {page.faqs.map((faq) => (
+                                <details key={faq.q} className="py-3 first:pt-1 last:pb-1 group">
+                                    <summary className="text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer list-none flex items-center justify-between gap-2">
+                                        <span>{faq.q}</span>
+                                        <span className="text-brand-700 font-bold text-base leading-none shrink-0 group-open:rotate-45 transition-transform">+</span>
+                                    </summary>
+                                    <p className="text-xs sm:text-[13px] text-slate-600 mt-2 leading-relaxed">
+                                        {faq.a}
+                                    </p>
+                                </details>
+                            ))}
+                        </div>
+                    </section>
+                )}
             </div>
         </ShopLayout>
     );

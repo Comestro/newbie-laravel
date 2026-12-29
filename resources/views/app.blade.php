@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="light">
+<html lang="en-IN" class="light">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -47,6 +47,11 @@
         @else
             <meta name="robots" content="index, follow">
         @endif
+
+        <meta name="geo.region" content="IN-BR">
+        <meta name="geo.placename" content="Purnea, Bihar">
+        <meta name="geo.position" content="25.7771;87.4753">
+        <meta name="ICBM" content="25.7771, 87.4753">
 
         <!-- Open Graph / Social Preview -->
         <meta property="og:site_name" content="{{ $siteName }}">
