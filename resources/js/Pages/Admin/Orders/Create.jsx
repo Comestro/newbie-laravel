@@ -167,12 +167,12 @@ export default function Create({
                 </div>
 
                 {/* RIGHT: POS Receipt / Bill Panel (5 cols) */}
-                <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col lg:h-full min-h-0">
+                <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200/80 overflow-hidden flex flex-col lg:h-full min-h-0">
                     {/* Bill Header + Retailer Picker */}
                     <div className="shrink-0 p-3.5 bg-slate-900 text-white space-y-2.5">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                                <Receipt className="w-4 h-4 text-purple-400" />
+                                <Receipt className="w-4 h-4 text-brand-500" />
                                 <span className="text-xs font-bold uppercase tracking-wider">
                                     Current Bill
                                 </span>
@@ -190,7 +190,7 @@ export default function Create({
                                 className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700/90 border border-slate-700 text-left transition"
                             >
                                 <div className="flex items-center gap-2 min-w-0">
-                                    <Store className="w-4 h-4 text-purple-400 shrink-0" />
+                                    <Store className="w-4 h-4 text-brand-500 shrink-0" />
                                     {selectedRetailer ? (
                                         <div className="min-w-0">
                                             <p className="text-xs font-bold text-white truncate">
@@ -207,13 +207,13 @@ export default function Create({
                                         </span>
                                     )}
                                 </div>
-                                <span className="text-[10px] font-semibold text-purple-300 shrink-0">
+                                <span className="text-[10px] font-semibold text-brand-200 shrink-0">
                                     {selectedRetailer ? 'Change' : 'Select'}
                                 </span>
                             </button>
 
                             {retailerDropdownOpen && (
-                                <div className="absolute left-0 right-0 mt-1.5 z-30 bg-white text-slate-900 rounded-xl border border-slate-200 shadow-xl overflow-hidden">
+                                <div className="absolute left-0 right-0 mt-1.5 z-30 bg-white text-slate-900 rounded-xl border border-slate-200 overflow-hidden">
                                     <div className="p-2 border-b border-slate-100 bg-slate-50">
                                         <div className="relative">
                                             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -223,7 +223,7 @@ export default function Create({
                                                 onChange={(e) => setRetailerQuery(e.target.value)}
                                                 placeholder="Search shop, owner, phone..."
                                                 autoFocus
-                                                className="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg border border-slate-200 focus:border-purple-500 focus:ring-purple-500"
+                                                className="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg border border-slate-200 focus:border-brand-500 focus:ring-brand-500"
                                             />
                                         </div>
                                     </div>
@@ -240,8 +240,8 @@ export default function Create({
                                                         key={r.id}
                                                         type="button"
                                                         onClick={() => selectRetailer(r)}
-                                                        className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 hover:bg-purple-50/70 transition ${
-                                                            active ? 'bg-purple-50' : ''
+                                                        className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 hover:bg-brand-50/70 transition ${
+                                                            active ? 'bg-brand-50' : ''
                                                         }`}
                                                     >
                                                         <div className="min-w-0">
@@ -268,7 +268,7 @@ export default function Create({
                                                                 </span>
                                                             )}
                                                             {active && (
-                                                                <Check className="w-3.5 h-3.5 text-purple-600" />
+                                                                <Check className="w-3.5 h-3.5 text-brand-700" />
                                                             )}
                                                         </div>
                                                     </button>
@@ -282,7 +282,7 @@ export default function Create({
 
                         {selectedRetailer && (
                             <div className="flex items-center gap-1.5 text-[11px] text-slate-300">
-                                <MapPin className="w-3 h-3 text-purple-400 shrink-0" />
+                                <MapPin className="w-3 h-3 text-brand-500 shrink-0" />
                                 {selectedRetailer.addresses?.length > 1 ? (
                                     <select
                                         value={data.address_id}
@@ -342,7 +342,7 @@ export default function Create({
                                                     ? removeItem(item.variant_id)
                                                     : updateQty(item.variant_id, item.quantity - 1)
                                             }
-                                            className="px-2 py-1 text-slate-600 hover:text-purple-700"
+                                            className="px-2 py-1 text-slate-600 hover:text-brand-800"
                                         >
                                             <Minus className="w-3 h-3" />
                                         </button>
@@ -361,7 +361,7 @@ export default function Create({
                                             onClick={() =>
                                                 updateQty(item.variant_id, item.quantity + 1)
                                             }
-                                            className="px-2 py-1 text-slate-600 hover:text-purple-700"
+                                            className="px-2 py-1 text-slate-600 hover:text-brand-800"
                                         >
                                             <Plus className="w-3 h-3" />
                                         </button>
@@ -458,7 +458,7 @@ export default function Create({
                             )}
                             <div className="flex justify-between items-center text-sm font-extrabold text-slate-900 pt-1.5 border-t border-dashed border-slate-200">
                                 <span>Grand Total</span>
-                                <span className="text-base text-purple-700 tabular-nums">
+                                <span className="text-base text-brand-800 tabular-nums">
                                     ₹{grandTotal.toFixed(2)}
                                 </span>
                             </div>
@@ -480,7 +480,7 @@ export default function Create({
                             <button
                                 type="submit"
                                 disabled={processing || !data.user_id || data.items.length === 0}
-                                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold shadow-xs transition"
+                                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold transition"
                             >
                                 <Printer className="w-4 h-4" />
                                 <span>

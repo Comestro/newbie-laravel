@@ -18,7 +18,7 @@ export default function UserLoyaltyMembershipCard({ user, transactions = [], com
 
     return (
         <>
-            <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5">
+            <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
                     <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                         <Crown className="w-4 h-4 text-amber-500" />
@@ -38,7 +38,7 @@ export default function UserLoyaltyMembershipCard({ user, transactions = [], com
                         <button
                             type="button"
                             onClick={() => setShowHistoryModal(true)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 text-[11px] font-bold transition cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 text-[11px] font-bold transition cursor-pointer"
                         >
                             <History className="w-3.5 h-3.5" />
                             <span>History</span>
@@ -74,11 +74,11 @@ export default function UserLoyaltyMembershipCard({ user, transactions = [], com
                         </p>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-purple-50/60 border border-purple-100">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-purple-500 flex items-center gap-1">
+                    <div className="p-3.5 rounded-xl bg-brand-50/60 border border-brand-100">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-brand-500 flex items-center gap-1">
                             <Coins className="w-3 h-3" /> Available Points
                         </span>
-                        <p className="text-base font-extrabold text-purple-700 mt-0.5">
+                        <p className="text-base font-extrabold text-brand-800 mt-0.5">
                             {points.toLocaleString()} pts
                         </p>
                     </div>
@@ -88,22 +88,22 @@ export default function UserLoyaltyMembershipCard({ user, transactions = [], com
             {/* Right-Side Slide-Over Modal for Points History */}
             {showHistoryModal && createPortal(
                 <div
-                    className="fixed inset-0 z-50 !mt-0 flex justify-end bg-slate-900/40 backdrop-blur-[1px]"
+                    className="fixed inset-0 z-50 !mt-0 flex justify-end bg-slate-900/40"
                     onClick={() => setShowHistoryModal(false)}
                 >
                     <div
-                        className="w-full max-w-md bg-white h-screen shadow-2xl border-l border-slate-100 flex flex-col"
+                        className="w-full max-w-md bg-white h-screen border-l border-slate-100 flex flex-col"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="px-5 py-4 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between gap-3">
                             <div>
                                 <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                                    <History className="w-4 h-4 text-purple-600" />
+                                    <History className="w-4 h-4 text-brand-700" />
                                     <span>Points &amp; Membership History</span>
                                 </h3>
                                 <p className="text-[11px] text-slate-500 mt-0.5">
                                     Available Balance:{' '}
-                                    <span className="font-bold text-purple-700">{points.toLocaleString()} pts</span>
+                                    <span className="font-bold text-brand-800">{points.toLocaleString()} pts</span>
                                 </p>
                             </div>
                             <button
@@ -128,7 +128,7 @@ export default function UserLoyaltyMembershipCard({ user, transactions = [], com
                                     {transactions.map((tx) => (
                                         <div
                                             key={tx.id}
-                                            className="p-3.5 rounded-xl border border-slate-100 bg-white shadow-2xs flex items-start justify-between gap-3 text-xs"
+                                            className="p-3.5 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-3 text-xs"
                                         >
                                             <div className="min-w-0 space-y-1">
                                                 <div className="flex items-center gap-2">

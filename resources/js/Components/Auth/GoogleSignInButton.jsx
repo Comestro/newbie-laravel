@@ -23,7 +23,7 @@ export default function GoogleSignInButton({ label = 'Continue with Google' }) {
                     setRedirecting(true);
                 }}
                 aria-disabled={redirecting}
-                className={`w-full py-2.5 px-4 bg-white hover:bg-slate-50 text-slate-700 font-semibold rounded-xl text-sm border border-slate-200/90 shadow-xs flex items-center justify-center gap-2.5 transition duration-150 ${
+                className={`w-full py-2.5 px-4 bg-white hover:bg-slate-50 text-slate-700 font-semibold rounded-lg text-sm border border-slate-300 flex items-center justify-center gap-2.5 transition duration-150 ${
                     redirecting ? 'opacity-60 pointer-events-none' : ''
                 }`}
             >

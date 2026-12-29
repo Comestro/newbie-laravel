@@ -45,7 +45,7 @@ export default function Index({ banners = [] }) {
         >
             <Head title="Banners - Admin Console" />
 
-            <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
+            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                         <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
@@ -105,7 +105,7 @@ export default function Index({ banners = [] }) {
                                                 <div className="inline-flex items-center gap-1.5">
                                                     <Link
                                                         href={route('admin.banners.edit', banner.id)}
-                                                        className="p-1.5 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition"
+                                                        className="p-1.5 text-slate-400 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition"
                                                         title="Edit banner"
                                                     >
                                                         <Edit className="w-3.5 h-3.5" />

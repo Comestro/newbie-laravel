@@ -368,9 +368,9 @@ export default function ProductForm({ product = null, categories = [] }) {
 
             <form onSubmit={handleSubmit} className="max-w-4xl space-y-6">
                 {/* General Info Card */}
-                <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-xs space-y-4">
+                <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
                     <div className="flex items-center gap-2 pb-2 border-b border-slate-100 text-slate-800 font-semibold text-sm">
-                        {isEdit ? <Edit3 className="w-4 h-4 text-purple-600" /> : <PlusCircle className="w-4 h-4 text-purple-600" />}
+                        {isEdit ? <Edit3 className="w-4 h-4 text-brand-700" /> : <PlusCircle className="w-4 h-4 text-brand-700" />}
                         <span>Product Information</span>
                     </div>
 
@@ -387,7 +387,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                 className={`w-full text-xs px-3 py-2 rounded-lg border bg-white text-slate-900 outline-none transition ${
                                     errors.name
                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                        : 'border-slate-200/80 focus:border-purple-500 focus:ring-1 focus:ring-purple-500'
+                                        : 'border-slate-200/80 focus:border-brand-500 focus:ring-1 focus:ring-brand-500'
                                 }`}
                             />
                             {errors.name && <p className="text-rose-500 text-[10px] mt-1">{errors.name}</p>}
@@ -405,7 +405,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                 className={`w-full text-xs px-3 py-2 rounded-lg border bg-white text-slate-900 outline-none transition ${
                                     errors.brand
                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                        : 'border-slate-200/80 focus:border-purple-500 focus:ring-1 focus:ring-purple-500'
+                                        : 'border-slate-200/80 focus:border-brand-500 focus:ring-1 focus:ring-brand-500'
                                 }`}
                             />
                             {errors.brand && <p className="text-rose-500 text-[10px] mt-1">{errors.brand}</p>}
@@ -418,7 +418,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                 </label>
                                 <Link
                                     href={route('admin.categories.create')}
-                                    className="text-[11px] font-semibold text-purple-600 hover:text-purple-700"
+                                    className="text-[11px] font-semibold text-brand-700 hover:text-brand-800"
                                 >
                                     + Add New Category
                                 </Link>
@@ -429,7 +429,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                 className={`w-full text-xs px-3 py-2 rounded-lg border bg-white text-slate-900 outline-none transition ${
                                     errors.category_id
                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                        : 'border-slate-200/80 focus:border-purple-500 focus:ring-1 focus:ring-purple-500'
+                                        : 'border-slate-200/80 focus:border-brand-500 focus:ring-1 focus:ring-brand-500'
                                 }`}
                             >
                                 {categories.length === 0 ? (
@@ -458,7 +458,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                             is_active: e.target.checked,
                                         }));
                                     }}
-                                    className="rounded accent-purple-600 h-4 w-4"
+                                    className="rounded accent-brand-700 h-4 w-4"
                                 />
                                 <span>Active Product (Visible on Store)</span>
                             </label>
@@ -477,7 +477,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                             className={`w-full text-xs px-3 py-2 rounded-lg border bg-white text-slate-900 outline-none transition ${
                                 errors.description
                                     ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                    : 'border-slate-200/80 focus:border-purple-500 focus:ring-1 focus:ring-purple-500'
+                                    : 'border-slate-200/80 focus:border-brand-500 focus:ring-1 focus:ring-brand-500'
                             }`}
                         />
                         {errors.description && <p className="text-rose-500 text-[10px] mt-1">{errors.description}</p>}
@@ -485,11 +485,11 @@ export default function ProductForm({ product = null, categories = [] }) {
                 </div>
 
                 {/* Variants Card */}
-                <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-xs space-y-4">
+                <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
                     <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                         <div>
                             <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                                <Layers className="w-4 h-4 text-purple-600" />
+                                <Layers className="w-4 h-4 text-brand-700" />
                                 <span>Product Variants & Pricing</span>
                             </h3>
                             <p className="text-[11px] text-slate-400 mt-0.5">
@@ -499,7 +499,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                         <button
                             type="button"
                             onClick={addVariant}
-                            className="px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 font-semibold text-xs rounded-lg flex items-center gap-1.5 transition cursor-pointer"
+                            className="px-3 py-1.5 bg-brand-50 hover:bg-brand-100 text-brand-800 font-semibold text-xs rounded-lg flex items-center gap-1.5 transition cursor-pointer"
                         >
                             <Plus className="w-3.5 h-3.5" />
                             <span>Add Variant</span>
@@ -522,8 +522,8 @@ export default function ProductForm({ product = null, categories = [] }) {
                                 >
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                                            <Package className="w-3.5 h-3.5 text-purple-500" />
-                                            <span>Variant #{index + 1} {index === 0 && <span className="text-purple-600 font-semibold">(Default)</span>}</span>
+                                            <Package className="w-3.5 h-3.5 text-brand-500" />
+                                            <span>Variant #{index + 1} {index === 0 && <span className="text-brand-700 font-semibold">(Default)</span>}</span>
                                             <span
                                                 className={`ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold capitalize ${
                                                     (v.status || 'active') === 'active'
@@ -540,7 +540,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                     type="checkbox"
                                                     checked={(v.status || 'active') === 'active'}
                                                     onChange={(e) => updateVariant(index, 'status', e.target.checked ? 'active' : 'inactive')}
-                                                    className="rounded accent-purple-600 h-3.5 w-3.5"
+                                                    className="rounded accent-brand-700 h-3.5 w-3.5"
                                                 />
                                                 <span>Active Variant</span>
                                             </label>
@@ -570,7 +570,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                 className={`w-full text-xs px-2.5 py-1.5 rounded-lg border bg-white text-slate-900 outline-none transition ${
                                                     getVariantError(index, 'unit_size')
                                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                                        : 'border-slate-200 focus:border-purple-500'
+                                                        : 'border-slate-200 focus:border-brand-500'
                                                 }`}
                                             />
                                             {getVariantError(index, 'unit_size') && (
@@ -592,7 +592,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                 className={`w-full text-xs px-2.5 py-1.5 rounded-lg border bg-white text-slate-900 outline-none transition ${
                                                     getVariantError(index, 'mrp')
                                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                                        : 'border-slate-200 focus:border-purple-500'
+                                                        : 'border-slate-200 focus:border-brand-500'
                                                 }`}
                                             />
                                             {getVariantError(index, 'mrp') && (
@@ -614,7 +614,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                 className={`w-full text-xs px-2.5 py-1.5 rounded-lg border bg-white text-slate-900 outline-none transition ${
                                                     getVariantError(index, 'retail_price')
                                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                                        : 'border-slate-200 focus:border-purple-500'
+                                                        : 'border-slate-200 focus:border-brand-500'
                                                 }`}
                                             />
                                             {getVariantError(index, 'retail_price') && (
@@ -636,7 +636,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                 className={`w-full text-xs px-2.5 py-1.5 rounded-lg border bg-white text-slate-900 outline-none transition ${
                                                     getVariantError(index, 'bulk_price')
                                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                                        : 'border-slate-200 focus:border-purple-500'
+                                                        : 'border-slate-200 focus:border-brand-500'
                                                 }`}
                                             />
                                             {getVariantError(index, 'bulk_price') && (
@@ -657,7 +657,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                 className={`w-full text-xs px-2.5 py-1.5 rounded-lg border bg-white text-slate-900 outline-none transition ${
                                                     getVariantError(index, 'min_bulk_qty')
                                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                                        : 'border-slate-200 focus:border-purple-500'
+                                                        : 'border-slate-200 focus:border-brand-500'
                                                 }`}
                                             />
                                             {getVariantError(index, 'min_bulk_qty') && (
@@ -678,7 +678,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                 className={`w-full text-xs px-2.5 py-1.5 rounded-lg border bg-white text-slate-900 outline-none transition ${
                                                     getVariantError(index, 'stock')
                                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500'
-                                                        : 'border-slate-200 focus:border-purple-500'
+                                                        : 'border-slate-200 focus:border-brand-500'
                                                 }`}
                                             />
                                             {getVariantError(index, 'stock') && (
@@ -691,7 +691,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                     <div className="pt-2 border-t border-slate-200/60">
                                         <div className="flex items-center justify-between gap-2 mb-2">
                                             <label className="text-[11px] font-semibold text-slate-700 flex items-center gap-1.5">
-                                                <ImageIcon className="w-3.5 h-3.5 text-purple-600" />
+                                                <ImageIcon className="w-3.5 h-3.5 text-brand-700" />
                                                 <span>Variant Images</span>
                                             </label>
                                             <span className="text-[10px] text-slate-400 font-medium">
@@ -708,8 +708,8 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                 return (
                                                     <div
                                                         key={img.id}
-                                                        className={`relative group w-18 h-18 rounded-lg border overflow-hidden bg-slate-100 shadow-2xs shrink-0 transition ${
-                                                            isCover ? 'ring-2 ring-purple-600 ring-offset-1 border-purple-500' : 'border-slate-200 hover:border-slate-300'
+                                                        className={`relative group w-18 h-18 rounded-lg border overflow-hidden bg-slate-100 shrink-0 transition ${
+                                                            isCover ? 'ring-2 ring-brand-700 ring-offset-1 border-brand-500' : 'border-slate-200 hover:border-slate-300'
                                                         }`}
                                                     >
                                                         <img
@@ -718,7 +718,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                             className="w-full h-full object-cover"
                                                         />
                                                         {isCover ? (
-                                                            <span className="absolute bottom-1 left-1 bg-purple-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-xs flex items-center gap-0.5 pointer-events-none select-none">
+                                                            <span className="absolute bottom-1 left-1 bg-brand-700 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 pointer-events-none select-none">
                                                                 <Star className="w-2.5 h-2.5 fill-current" />
                                                                 <span>Cover</span>
                                                             </span>
@@ -726,7 +726,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleSetCover(index, img, true)}
-                                                                className="absolute bottom-1 left-1 bg-white/95 hover:bg-purple-600 text-slate-700 hover:text-white px-1.5 py-0.5 rounded shadow-xs border border-slate-200 hover:border-purple-600 flex items-center gap-1 text-[9px] font-medium transition cursor-pointer group/btn"
+                                                                className="absolute bottom-1 left-1 bg-white/95 hover:bg-brand-700 text-slate-700 hover:text-white px-1.5 py-0.5 rounded border border-slate-200 hover:border-brand-700 flex items-center gap-1 text-[9px] font-medium transition cursor-pointer group/btn"
                                                                 title="Set as cover image"
                                                             >
                                                                 <Star className="w-2.5 h-2.5 text-amber-500 fill-amber-400 group-hover/btn:text-white group-hover/btn:fill-white transition" />
@@ -736,7 +736,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                         <button
                                                             type="button"
                                                             onClick={() => handleRemoveImage(index, img, true)}
-                                                            className="absolute top-1 right-1 bg-rose-600/90 hover:bg-rose-700 text-white p-1 rounded-md opacity-90 sm:opacity-0 group-hover:opacity-100 transition shadow-xs cursor-pointer"
+                                                            className="absolute top-1 right-1 bg-rose-600/90 hover:bg-rose-700 text-white p-1 rounded-md opacity-90 sm:opacity-0 group-hover:opacity-100 transition cursor-pointer"
                                                             title="Delete image"
                                                         >
                                                             <Trash2 className="w-3 h-3" />
@@ -754,8 +754,8 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                 return (
                                                     <div
                                                         key={item.id}
-                                                        className={`relative group w-18 h-18 rounded-lg border overflow-hidden bg-purple-50/50 shadow-2xs shrink-0 transition ${
-                                                            isCover ? 'ring-2 ring-purple-600 ring-offset-1 border-purple-500' : 'border-purple-200 hover:border-purple-300'
+                                                        className={`relative group w-18 h-18 rounded-lg border overflow-hidden bg-brand-50/50 shrink-0 transition ${
+                                                            isCover ? 'ring-2 ring-brand-700 ring-offset-1 border-brand-500' : 'border-brand-200 hover:border-brand-200'
                                                         }`}
                                                     >
                                                         <img
@@ -763,11 +763,11 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                             alt="New upload"
                                                             className="w-full h-full object-cover"
                                                         />
-                                                        <span className="absolute top-1 left-1 bg-emerald-600/90 text-white text-[8px] font-bold px-1 py-0.2 rounded shadow-2xs pointer-events-none">
+                                                        <span className="absolute top-1 left-1 bg-emerald-600/90 text-white text-[8px] font-bold px-1 py-0.2 rounded pointer-events-none">
                                                             New
                                                         </span>
                                                         {isCover ? (
-                                                            <span className="absolute bottom-1 left-1 bg-purple-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-xs flex items-center gap-0.5 pointer-events-none select-none">
+                                                            <span className="absolute bottom-1 left-1 bg-brand-700 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 pointer-events-none select-none">
                                                                 <Star className="w-2.5 h-2.5 fill-current" />
                                                                 <span>Cover</span>
                                                             </span>
@@ -775,7 +775,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleSetCover(index, item, false)}
-                                                                className="absolute bottom-1 left-1 bg-white/95 hover:bg-purple-600 text-slate-700 hover:text-white px-1.5 py-0.5 rounded shadow-xs border border-purple-200 hover:border-purple-600 flex items-center gap-1 text-[9px] font-medium transition cursor-pointer group/btn"
+                                                                className="absolute bottom-1 left-1 bg-white/95 hover:bg-brand-700 text-slate-700 hover:text-white px-1.5 py-0.5 rounded border border-brand-200 hover:border-brand-700 flex items-center gap-1 text-[9px] font-medium transition cursor-pointer group/btn"
                                                                 title="Set as cover image"
                                                             >
                                                                 <Star className="w-2.5 h-2.5 text-amber-500 fill-amber-400 group-hover/btn:text-white group-hover/btn:fill-white transition" />
@@ -785,7 +785,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                                         <button
                                                             type="button"
                                                             onClick={() => handleRemoveImage(index, item, false)}
-                                                            className="absolute top-1 right-1 bg-rose-600/90 hover:bg-rose-700 text-white p-1 rounded-md opacity-90 sm:opacity-0 group-hover:opacity-100 transition shadow-xs cursor-pointer"
+                                                            className="absolute top-1 right-1 bg-rose-600/90 hover:bg-rose-700 text-white p-1 rounded-md opacity-90 sm:opacity-0 group-hover:opacity-100 transition cursor-pointer"
                                                             title="Remove image"
                                                         >
                                                             <X className="w-3 h-3" />
@@ -795,7 +795,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                             })}
 
                                             {/* Add Images Tile */}
-                                            <label className="w-18 h-18 rounded-lg border-2 border-dashed border-slate-300 hover:border-purple-500 bg-white hover:bg-purple-50/40 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-purple-600 cursor-pointer transition shrink-0 group">
+                                            <label className="w-18 h-18 rounded-lg border-2 border-dashed border-slate-300 hover:border-brand-500 bg-white hover:bg-brand-50/40 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-brand-700 cursor-pointer transition shrink-0 group">
                                                 <Upload className="w-4 h-4 group-hover:scale-110 transition" />
                                                 <span className="text-[10px] font-semibold">+ Add</span>
                                                 <input
@@ -824,11 +824,11 @@ export default function ProductForm({ product = null, categories = [] }) {
                 </div>
 
                 {/* Product Details (Dynamic Key-Value Specifications) */}
-                <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-xs space-y-4">
+                <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
                         <div>
                             <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                                <ListChecks className="w-4 h-4 text-purple-600" />
+                                <ListChecks className="w-4 h-4 text-brand-700" />
                                 <span>Product Details &amp; Specifications</span>
                             </h3>
                             <p className="text-[11px] text-slate-400 mt-0.5">
@@ -846,7 +846,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                             <button
                                 type="button"
                                 onClick={addDetailRow}
-                                className="px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 font-semibold text-xs rounded-lg flex items-center gap-1.5 transition cursor-pointer"
+                                className="px-3 py-1.5 bg-brand-50 hover:bg-brand-100 text-brand-800 font-semibold text-xs rounded-lg flex items-center gap-1.5 transition cursor-pointer"
                             >
                                 <Plus className="w-3.5 h-3.5" />
                                 <span>Add Custom Field</span>
@@ -856,14 +856,14 @@ export default function ProductForm({ product = null, categories = [] }) {
 
                     <div className="space-y-2.5">
                         {data.details.map((row, idx) => (
-                            <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start p-2.5 rounded-xl border border-slate-100 bg-slate-50/50">
+                            <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start p-2.5 rounded-xl border border-slate-200 bg-slate-50/50">
                                 <div className="sm:col-span-4">
                                     <input
                                         type="text"
                                         value={row.key}
                                         onChange={(e) => updateDetailRow(idx, 'key', e.target.value)}
                                         placeholder="Field name (e.g. Shelf Life)"
-                                        className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200/80 bg-white text-slate-900 font-semibold focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none"
+                                        className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200/80 bg-white text-slate-900 font-semibold focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none"
                                     />
                                 </div>
                                 <div className="sm:col-span-7">
@@ -872,7 +872,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                                         value={row.value}
                                         onChange={(e) => updateDetailRow(idx, 'value', e.target.value)}
                                         placeholder="Value (leave blank to omit)"
-                                        className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200/80 bg-white text-slate-800 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none"
+                                        className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200/80 bg-white text-slate-800 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none"
                                     />
                                 </div>
                                 <div className="sm:col-span-1 flex justify-end sm:justify-center pt-1">
@@ -901,7 +901,7 @@ export default function ProductForm({ product = null, categories = [] }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs rounded-lg shadow-xs flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer"
+                        className="px-5 py-2 bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs rounded-lg flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer"
                     >
                         <Save className="w-3.5 h-3.5" />
                         <span>{isEdit ? 'Save Changes' : 'Create Product'}</span>

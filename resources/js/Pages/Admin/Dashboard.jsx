@@ -14,20 +14,27 @@ export default function Dashboard({
     charts = {},
     statusCounts = {},
 }) {
+    const formatMoney = (value) => {
+        const num = Number(value || 0);
+        return Number.isInteger(num)
+            ? num.toLocaleString('en-IN')
+            : num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+
     const stats = [
-        { label: 'Total Orders', value: totalOrders, icon: ShoppingBag, color: 'text-blue-600 bg-blue-50' },
-        { label: 'Total Users', value: totalCustomer, icon: Users, color: 'text-purple-600 bg-purple-50' },
+        { label: 'Total Orders', value: totalOrders, icon: ShoppingBag, color: 'text-slate-700 bg-slate-100 border-slate-200' },
+        { label: 'Total Users', value: totalCustomer, icon: Users, color: 'text-brand-700 bg-brand-50 border-brand-200' },
         {
             label: 'Total Revenue',
-            value: `₹${Number(totalRevenue || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`,
+            value: `₹${formatMoney(totalRevenue)}`,
             icon: DollarSign,
-            color: 'text-emerald-600 bg-emerald-50',
+            color: 'text-emerald-700 bg-emerald-50 border-emerald-200',
         },
         {
             label: 'Pending KYC',
             value: unVerifiedRetailer,
             icon: ShieldAlert,
-            color: 'text-amber-600 bg-amber-50',
+            color: 'text-amber-700 bg-amber-50 border-amber-200',
             href: '/admin/review-retailer',
         },
     ];
@@ -51,9 +58,9 @@ export default function Dashboard({
         <AdminLayout title="Admin Dashboard" subtitle="Store performance and pending tasks overview">
             <Head title="Admin Dashboard" />
 
-            <div className="space-y-6">
-                {/* Metric Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="space-y-4 sm:space-y-6">
+                {/* Metric Cards (2x2 on mobile, 4-col on desktop) */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                     {stats.map((s, idx) => {
                         const Icon = s.icon;
                         const CardWrapper = s.href ? Link : 'div';
@@ -61,14 +68,20 @@ export default function Dashboard({
                             <CardWrapper
                                 key={idx}
                                 href={s.href}
-                                className="bg-white p-5 rounded-xl border border-slate-100 shadow-xs flex items-center justify-between hover:border-slate-200 transition"
+                                className={`bg-white p-3.5 sm:p-5 rounded-xl border border-slate-200 flex items-center justify-between gap-2 transition ${
+                                    s.href ? 'hover:border-brand-600/60' : ''
+                                }`}
                             >
-                                <div>
-                                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{s.label}</span>
-                                    <p className="text-2xl font-black text-slate-900 mt-1">{s.value}</p>
+                                <div className="min-w-0">
+                                    <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider block truncate">
+                                        {s.label}
+                                    </span>
+                                    <p className="text-lg sm:text-2xl font-bold text-slate-900 mt-1 tabular-nums truncate">
+                                        {s.value}
+                                    </p>
                                 </div>
-                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${s.color}`}>
-                                    <Icon className="w-5 h-5" />
+                                <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg border flex items-center justify-center shrink-0 ${s.color}`}>
+                                    <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                                 </div>
                             </CardWrapper>
                         );
@@ -76,20 +89,20 @@ export default function Dashboard({
                 </div>
 
                 {/* Sales & Revenue Analytics + Order Breakdown */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-                    <div className="lg:col-span-2">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 items-stretch">
+                    <div className="lg:col-span-2 min-w-0">
                         <SalesRevenueChart charts={charts} />
                     </div>
 
-                    <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-xs flex flex-col justify-between space-y-5">
+                    <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between space-y-5">
                         <div>
                             <div className="flex items-center gap-2 mb-4">
-                                <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+                                <div className="w-7 h-7 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
                                     <Activity className="w-4 h-4" />
                                 </div>
                                 <div>
                                     <h3 className="text-sm font-bold text-slate-900">Order Breakdown</h3>
-                                    <p className="text-[11px] text-slate-400">Distribution across {totalOrders} orders</p>
+                                    <p className="text-[11px] text-slate-500">Distribution across {totalOrders} orders</p>
                                 </div>
                             </div>
 
@@ -98,9 +111,9 @@ export default function Dashboard({
                                     const pct = totalOrders > 0 ? Math.round((item.count / totalOrders) * 100) : 0;
                                     return (
                                         <div key={item.label} className="space-y-1.5">
-                                            <div className="flex items-center justify-between text-xs">
-                                                <span className="font-semibold text-slate-700">{item.label}</span>
-                                                <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${item.pill}`}>
+                                            <div className="flex items-center justify-between text-xs gap-2">
+                                                <span className="font-semibold text-slate-700 truncate">{item.label}</span>
+                                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold shrink-0 tabular-nums ${item.pill}`}>
                                                     {item.count} ({pct}%)
                                                 </span>
                                             </div>
@@ -116,25 +129,25 @@ export default function Dashboard({
                             </div>
                         </div>
 
-                        <div className="p-3.5 rounded-xl bg-purple-50/70 border border-purple-100 flex items-center justify-between">
-                            <span className="text-xs font-semibold text-purple-900">Avg. Order Value</span>
-                            <span className="text-base font-extrabold text-purple-700">
-                                ₹{avgOrderValue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                        <div className="p-3.5 rounded-lg bg-brand-50 border border-brand-200 flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-brand-800">Avg. Order Value</span>
+                            <span className="text-base font-bold text-brand-800 tabular-nums">
+                                ₹{formatMoney(avgOrderValue)}
                             </span>
                         </div>
                     </div>
                 </div>
 
                 {/* Recent Orders */}
-                <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-xs">
-                    <div className="flex items-center justify-between mb-4">
-                        <div>
+                <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
+                    <div className="flex items-center justify-between gap-3 mb-4">
+                        <div className="min-w-0">
                             <h3 className="text-sm font-bold text-slate-900">Recent Orders</h3>
-                            <p className="text-xs text-slate-400 mt-0.5">Latest purchase requests made across store</p>
+                            <p className="text-xs text-slate-500 mt-0.5">Latest purchase requests made across store</p>
                         </div>
                         <Link
                             href="/admin/orders"
-                            className="text-xs font-bold text-purple-600 hover:text-purple-700 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                            className="text-xs font-semibold text-brand-700 hover:text-brand-800 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                         >
                             <span>All Orders</span>
                             <ArrowRight className="w-3.5 h-3.5" />
@@ -144,9 +157,9 @@ export default function Dashboard({
                     {recentOrders.length === 0 ? (
                         <p className="text-xs text-slate-400 py-6 text-center">No recent orders found.</p>
                     ) : (
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left text-xs">
-                                <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase">
+                        <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+                            <table className="w-full min-w-[540px] text-left text-xs">
+                                <thead className="bg-slate-50 border-y border-slate-200 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                                     <tr>
                                         <th className="py-2.5 px-3">Order</th>
                                         <th className="py-2.5 px-3">Customer</th>
@@ -157,25 +170,25 @@ export default function Dashboard({
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
                                     {recentOrders.map((ord) => (
-                                        <tr key={ord.id} className="hover:bg-slate-50/50 transition">
-                                            <td className="py-3 px-3 font-mono font-bold text-slate-900">
+                                        <tr key={ord.id} className="hover:bg-slate-50 transition">
+                                            <td className="py-3 px-3 font-mono font-bold text-slate-900 whitespace-nowrap">
                                                 #{ord.order_number}
                                             </td>
                                             <td className="py-3 px-3 text-slate-600">
                                                 {ord.user?.name || 'Guest Customer'}
                                             </td>
-                                            <td className="py-3 px-3">
+                                            <td className="py-3 px-3 whitespace-nowrap">
                                                 <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${getOrderStatusClass(ord.status)}`}>
                                                     {ord.status?.value || ord.status}
                                                 </span>
                                             </td>
-                                            <td className="py-3 px-3 font-bold text-slate-900">
-                                                ₹{ord.total_amount}
+                                            <td className="py-3 px-3 font-bold text-slate-900 tabular-nums whitespace-nowrap">
+                                                ₹{formatMoney(ord.total_amount)}
                                             </td>
                                             <td className="py-3 px-3 text-right whitespace-nowrap">
                                                 <Link
                                                     href={`/admin/orders/${ord.id}`}
-                                                    className="text-purple-600 hover:text-purple-700 font-bold whitespace-nowrap"
+                                                    className="text-brand-700 hover:text-brand-800 font-semibold whitespace-nowrap"
                                                 >
                                                     Manage &rarr;
                                                 </Link>

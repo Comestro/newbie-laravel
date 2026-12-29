@@ -18,7 +18,7 @@ export default function Login() {
     };
 
     return (
-        <GuestLayout title="Welcome Back" description="Log in to access your Newbie account">
+        <GuestLayout title="Seller Login" description="Sign in to place and track wholesale orders">
             <Head title="Sign In - Newbie Service" />
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -30,7 +30,7 @@ export default function Login() {
                             value={data.email}
                             onChange={(e) => setData('email', e.target.value)}
                             placeholder="you@example.com"
-                            className="w-full text-sm pl-9 pr-4 py-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50 focus:bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition"
+                            className="w-full text-sm pl-9 pr-4 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-brand-700 transition"
                             autoFocus
                         />
                         <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -41,7 +41,7 @@ export default function Login() {
                 <div>
                     <div className="flex items-center justify-between">
                         <label className="text-xs font-semibold text-slate-700">Password</label>
-                        <Link href="/forgot-password" className="text-xs text-purple-600 hover:text-purple-700 font-medium">
+                        <Link href="/forgot-password" className="text-xs text-brand-700 hover:text-brand-800 font-semibold">
                             Forgot password?
                         </Link>
                     </div>
@@ -51,7 +51,7 @@ export default function Login() {
                             value={data.password}
                             onChange={(e) => setData('password', e.target.value)}
                             placeholder="••••••••"
-                            className="w-full text-sm pl-9 pr-10 py-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50 focus:bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition"
+                            className="w-full text-sm pl-9 pr-10 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-brand-700 transition"
                         />
                         <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                         <button
@@ -66,13 +66,13 @@ export default function Login() {
                     {errors.password && <p className="text-xs text-rose-600 mt-1">{errors.password}</p>}
                 </div>
 
-                <div className="flex items-center gap-2 pt-1">
+                <div className="flex items-center gap-2 pt-0.5">
                     <input
                         type="checkbox"
                         id="remember"
                         checked={data.remember}
                         onChange={(e) => setData('remember', e.target.checked)}
-                        className="rounded border-slate-300 text-purple-600 focus:ring-purple-500 h-4 w-4"
+                        className="rounded border-slate-300 accent-brand-700 h-4 w-4"
                     />
                     <label htmlFor="remember" className="text-xs text-slate-600">
                         Remember me for 30 days
@@ -82,17 +82,17 @@ export default function Login() {
                 <button
                     type="submit"
                     disabled={processing}
-                    className="w-full py-2.5 px-4 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl text-sm shadow-xs flex items-center justify-center gap-2 transition duration-150 disabled:opacity-50"
+                    className="w-full py-2.5 px-4 bg-brand-700 hover:bg-brand-800 active:bg-brand-800 text-white font-semibold rounded-lg text-sm flex items-center justify-center gap-2 transition disabled:opacity-50 cursor-pointer"
                 >
                     <LogIn className="w-4 h-4" />
-                    <span>Sign In</span>
+                    <span>{processing ? 'Signing in...' : 'Sign In'}</span>
                 </button>
 
                 <GoogleSignInButton label="Continue with Google" />
 
-                <p className="text-center text-xs text-slate-500 pt-3">
+                <p className="text-center text-xs text-slate-500 pt-2">
                     Don't have an account?{' '}
-                    <Link href="/register" className="font-semibold text-purple-600 hover:text-purple-700">
+                    <Link href="/register" className="font-semibold text-brand-700 hover:text-brand-800">
                         Create an account
                     </Link>
                 </p>

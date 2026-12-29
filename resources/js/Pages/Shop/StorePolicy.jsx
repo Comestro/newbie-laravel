@@ -72,15 +72,15 @@ export default function PrivacyPolicy() {
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
                 <Link
                     href="/"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-purple-600 transition mb-5"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-brand-700 transition mb-5"
                 >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     Back to Store
                 </Link>
 
                 {/* Header Card */}
-                <div className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs mb-6">
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-bold mb-3">
+                <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 mb-6">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold mb-3">
                         <ShieldCheck className="w-3.5 h-3.5" />
                         Privacy Policy
                     </div>
@@ -96,7 +96,7 @@ export default function PrivacyPolicy() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 pt-5 border-t border-slate-100">
                         <div className="flex items-center gap-2.5 text-xs text-slate-600">
-                            <Lock className="w-4 h-4 text-purple-600 shrink-0" />
+                            <Lock className="w-4 h-4 text-brand-700 shrink-0" />
                             <span>Encrypted HTTPS &amp; Hashed Credentials</span>
                         </div>
                         <div className="flex items-center gap-2.5 text-xs text-slate-600">
@@ -115,7 +115,7 @@ export default function PrivacyPolicy() {
                     {sections.map((section) => (
                         <section
                             key={section.title}
-                            className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs"
+                            className="bg-white rounded-xl border border-slate-200 p-6"
                         >
                             <h2 className="text-base font-bold text-slate-900 mb-3">
                                 {section.title}
@@ -130,7 +130,7 @@ export default function PrivacyPolicy() {
                 </div>
 
                 {/* Contact Card */}
-                <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs mt-6">
+                <div className="bg-white rounded-xl border border-slate-200 p-6 mt-6">
                     <h2 className="text-base font-bold text-slate-900 mb-2">
                         7. Contact &amp; Grievance Support
                     </h2>
@@ -138,26 +138,26 @@ export default function PrivacyPolicy() {
                         If you have any questions about this Privacy Policy or wish to request account/data deletion, please contact us:
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-600">
-                        <div className="flex items-start gap-2 p-3 rounded-xl bg-slate-50">
-                            <Mail className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
+                        <div className="flex items-start gap-2 p-3.5 rounded-2xl bg-[#f7f6f9]">
+                            <Mail className="w-4 h-4 text-brand-700 shrink-0 mt-0.5" />
                             <div>
                                 <p className="font-semibold text-slate-900">Email</p>
-                                <a href={`mailto:${storeEmail}`} className="hover:text-purple-600 break-all">
+                                <a href={`mailto:${storeEmail}`} className="hover:text-brand-700 break-all">
                                     {storeEmail}
                                 </a>
                             </div>
                         </div>
-                        <div className="flex items-start gap-2 p-3 rounded-xl bg-slate-50">
-                            <Phone className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
+                        <div className="flex items-start gap-2 p-3.5 rounded-2xl bg-[#f7f6f9]">
+                            <Phone className="w-4 h-4 text-brand-700 shrink-0 mt-0.5" />
                             <div>
                                 <p className="font-semibold text-slate-900">Phone</p>
-                                <a href={`tel:${storePhone.replace(/\s+/g, '')}`} className="hover:text-purple-600">
+                                <a href={`tel:${storePhone.replace(/\s+/g, '')}`} className="hover:text-brand-700">
                                     {storePhone}
                                 </a>
                             </div>
                         </div>
-                        <div className="flex items-start gap-2 p-3 rounded-xl bg-slate-50">
-                            <MapPin className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
+                        <div className="flex items-start gap-2 p-3.5 rounded-2xl bg-[#f7f6f9]">
+                            <MapPin className="w-4 h-4 text-brand-700 shrink-0 mt-0.5" />
                             <div>
                                 <p className="font-semibold text-slate-900">Address</p>
                                 <p>{storeAddress}</p>

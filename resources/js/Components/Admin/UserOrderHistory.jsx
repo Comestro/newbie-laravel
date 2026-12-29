@@ -9,10 +9,10 @@ export default function UserOrderHistory({ orders = [] }) {
         .reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
 
     return (
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                    <ShoppingBag className="w-4 h-4 text-purple-600" />
+                    <ShoppingBag className="w-4 h-4 text-brand-700" />
                     <span>Order History ({orders.length})</span>
                 </h2>
                 {orders.length > 0 && (
@@ -97,7 +97,7 @@ export default function UserOrderHistory({ orders = [] }) {
                                     <td className="py-3 px-4 text-right">
                                         <Link
                                             href={route('admin.orders.show', order.id)}
-                                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-lg transition"
+                                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-brand-800 bg-brand-50 hover:bg-brand-100 rounded-lg transition"
                                         >
                                             <Eye className="w-3.5 h-3.5" />
                                             <span>View</span>

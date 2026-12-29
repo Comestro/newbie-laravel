@@ -1,44 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import { Coins, Package, Zap } from 'lucide-react';
+import { Coins, Home, Package, User, Zap } from 'lucide-react';
 
 export default function MobileBottomNav() {
     const { url, props } = usePage();
     const { auth } = props;
-    const [isVisible, setIsVisible] = useState(true);
-    const lastScrollY = useRef(0);
-
-    useEffect(() => {
-        const handleScroll = () => {
-            const currentY = window.scrollY || 0;
-            if (currentY <= 20) {
-                setIsVisible(true);
-                lastScrollY.current = currentY;
-                return;
-            }
-
-            const delta = currentY - lastScrollY.current;
-            if (Math.abs(delta) < 8) return;
-
-            if (delta > 0) {
-                setIsVisible(false);
-            } else {
-                setIsVisible(true);
-            }
-            lastScrollY.current = currentY;
-        };
-
-        window.addEventListener('scroll', handleScroll, { passive: true });
-        const isRetailer = Boolean(auth?.user?.is_retailer);
-    const shortcutHref = isRetailer
-        ? '/retailer/quick-order'
-        : (auth?.user ? '/loyalty' : '/login');
-    const isShortcutActive = isRetailer
-        ? isCurrent('/retailer/quick-order')
-        : isCurrent('/loyalty');
-
-    return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
 
     const isCurrent = (path) => (path === '/' ? url === '/' : url.startsWith(path));
     const ordersHref = auth?.user
@@ -54,57 +20,48 @@ export default function MobileBottomNav() {
         ? isCurrent('/retailer/quick-order')
         : isCurrent('/loyalty');
 
+    const profileHref = auth?.user
+        ? (auth.user.is_retailer ? '/retailer/profile' : '/profile')
+        : '/login';
+    const isProfileActive = isCurrent('/profile') || isCurrent('/retailer/profile');
+
+    const navItems = [
+        { label: 'Home', href: '/', icon: Home, active: isCurrent('/') },
+        { label: isRetailer ? 'Quick Order' : 'Loyalty', href: shortcutHref, icon: isRetailer ? Zap : Coins, active: isShortcutActive },
+        { label: 'Orders', href: ordersHref, icon: Package, active: isOrdersActive },
+        { label: 'Account', href: profileHref, icon: User, active: isProfileActive },
+    ];
+
     return (
-        <div
-            className={`md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 pb-safe z-50 shadow-xs transition-all duration-300 ease-in-out ${
-                isVisible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'
-            }`}
+        <nav
+            aria-label="Mobile navigation"
+            className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 pb-safe z-50 select-none"
         >
-            <div className="flex justify-around items-center h-16">
-                <Link
-                    href="/"
-                    className={`flex flex-col items-center justify-center w-full h-full ${
-                        isCurrent('/') ? 'text-purple-600 font-semibold' : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
-                    </svg>
-                    <span className="text-[11px] mt-1">Home</span>
-                </Link>
-
-                <Link
-                    href={shortcutHref}
-                    className={`flex flex-col items-center justify-center w-full h-full ${
-                        isShortcutActive ? 'text-purple-600 font-semibold' : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                >
-                    {isRetailer ? <Zap className="w-5 h-5" /> : <Coins className="w-5 h-5" />}
-                    <span className="text-[11px] mt-1">{isRetailer ? 'Quick Order' : 'Loyalty'}</span>
-                </Link>
-
-                <Link
-                    href={ordersHref}
-                    className={`flex flex-col items-center justify-center w-full h-full ${
-                        isOrdersActive ? 'text-purple-600 font-semibold' : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                >
-                    <Package className="w-5 h-5" />
-                    <span className="text-[11px] mt-1">Orders</span>
-                </Link>
-
-                <Link
-                    href={auth?.user ? (auth.user.is_retailer ? '/retailer/profile' : '/profile') : '/login'}
-                    className={`flex flex-col items-center justify-center w-full h-full ${
-                        isCurrent('/profile') || isCurrent('/retailer/profile') ? 'text-purple-600 font-semibold' : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                    </svg>
-                    <span className="text-[11px] mt-1">Account</span>
-                </Link>
+            <div className="grid grid-cols-4 h-16 px-1">
+                {navItems.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                        <Link
+                            key={item.label}
+                            href={item.href}
+                            className={`flex flex-col items-center justify-center gap-0.5 active:bg-slate-50 transition-colors ${
+                                item.active ? 'text-brand-800' : 'text-slate-500 hover:text-slate-800'
+                            }`}
+                        >
+                            <span
+                                className={`flex items-center justify-center w-14 h-7 rounded-full transition-colors ${
+                                    item.active ? 'bg-brand-100 text-brand-700' : 'bg-transparent'
+                                }`}
+                            >
+                                <Icon className={`w-5 h-5 ${item.active ? 'stroke-[2.25]' : 'stroke-[1.75]'}`} />
+                            </span>
+                            <span className={`text-[11px] leading-none ${item.active ? 'font-bold' : 'font-medium'}`}>
+                                {item.label}
+                            </span>
+                        </Link>
+                    );
+                })}
             </div>
-        </div>
+        </nav>
     );
 }

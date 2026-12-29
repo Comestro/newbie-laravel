@@ -42,7 +42,7 @@ export default function Form({ coupon = null }) {
         >
             <Head title={`${isEditing ? 'Edit' : 'Create'} Coupon - Admin Console`} />
 
-            <form onSubmit={handleSubmit} className="max-w-2xl bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5">
+            <form onSubmit={handleSubmit} className="max-w-2xl bg-white rounded-xl border border-slate-200 p-6 space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label className="block text-xs font-semibold text-slate-700 mb-1.5">Coupon Code *</label>
@@ -51,7 +51,7 @@ export default function Form({ coupon = null }) {
                             value={data.code}
                             onChange={(e) => setData('code', e.target.value.toUpperCase())}
                             placeholder="e.g. SAVE20"
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-mono uppercase text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-mono uppercase text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         />
                         {errors.code && <p className="text-xs text-rose-500 mt-1">{errors.code}</p>}
                     </div>
@@ -61,7 +61,7 @@ export default function Form({ coupon = null }) {
                         <select
                             value={data.type}
                             onChange={(e) => setData('type', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 bg-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 bg-white focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         >
                             <option value="PERCENT">Percentage (%)</option>
                             <option value="FIXED">Flat Amount (₹)</option>
@@ -79,7 +79,7 @@ export default function Form({ coupon = null }) {
                             step="0.01"
                             value={data.value}
                             onChange={(e) => setData('value', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         />
                         {errors.value && <p className="text-xs text-rose-500 mt-1">{errors.value}</p>}
                     </div>
@@ -92,7 +92,7 @@ export default function Form({ coupon = null }) {
                             step="0.01"
                             value={data.min_order_amount}
                             onChange={(e) => setData('min_order_amount', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         />
                         {errors.min_order_amount && <p className="text-xs text-rose-500 mt-1">{errors.min_order_amount}</p>}
                     </div>
@@ -107,7 +107,7 @@ export default function Form({ coupon = null }) {
                                 value={data.max_discount_amount}
                                 onChange={(e) => setData('max_discount_amount', e.target.value)}
                                 placeholder="No limit"
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                             />
                             {errors.max_discount_amount && <p className="text-xs text-rose-500 mt-1">{errors.max_discount_amount}</p>}
                         </div>
@@ -122,7 +122,7 @@ export default function Form({ coupon = null }) {
                             value={data.usage_limit}
                             onChange={(e) => setData('usage_limit', e.target.value)}
                             placeholder="Unlimited"
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         />
                         {errors.usage_limit && <p className="text-xs text-rose-500 mt-1">{errors.usage_limit}</p>}
                     </div>
@@ -133,7 +133,7 @@ export default function Form({ coupon = null }) {
                             type="date"
                             value={data.expires_at}
                             onChange={(e) => setData('expires_at', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         />
                         {errors.expires_at && <p className="text-xs text-rose-500 mt-1">{errors.expires_at}</p>}
                     </div>
@@ -144,7 +144,7 @@ export default function Form({ coupon = null }) {
                         type="checkbox"
                         checked={data.is_active}
                         onChange={(e) => setData('is_active', e.target.checked)}
-                        className="rounded accent-purple-600"
+                        className="rounded accent-brand-700"
                     />
                     <span className="text-xs font-semibold text-slate-700">Coupon is active</span>
                 </label>
@@ -153,7 +153,7 @@ export default function Form({ coupon = null }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition cursor-pointer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-700 hover:bg-brand-800 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition cursor-pointer"
                     >
                         <Save className="w-4 h-4" />
                         <span>{processing ? 'Saving...' : isEditing ? 'Update Coupon' : 'Create Coupon'}</span>

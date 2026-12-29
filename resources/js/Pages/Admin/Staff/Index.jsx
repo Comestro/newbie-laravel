@@ -38,7 +38,7 @@ export default function Index({ staffMembers = [], availableModules = {}, filter
             <Head title="Staff Management - Admin Console" />
 
             <div className="space-y-4">
-                <div className="bg-white p-3.5 rounded-xl border border-slate-100 shadow-xs">
+                <div className="bg-white p-3.5 rounded-xl border border-slate-200">
                     <SearchBar
                         value={search}
                         onChange={setSearch}
@@ -48,10 +48,10 @@ export default function Index({ staffMembers = [], availableModules = {}, filter
                     />
                 </div>
 
-                <div className="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
+                <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                 {staffMembers.length === 0 ? (
                     <div className="p-12 text-center">
-                        <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-3">
+                        <div className="w-12 h-12 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center mx-auto mb-3">
                             <UserCog className="w-6 h-6" />
                         </div>
                         <h3 className="font-bold text-sm text-slate-800">
@@ -65,7 +65,7 @@ export default function Index({ staffMembers = [], availableModules = {}, filter
                         {!filters.search && (
                             <Link
                                 href="/admin/staff/create"
-                                className="inline-flex items-center gap-1.5 mt-4 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl text-xs transition shadow-xs"
+                                className="inline-flex items-center gap-1.5 mt-4 px-4 py-2 bg-brand-700 hover:bg-brand-800 text-white font-semibold rounded-xl text-xs transition"
                             >
                                 <Plus className="w-3.5 h-3.5" />
                                 <span>Add First Staff Member</span>
@@ -101,7 +101,7 @@ export default function Index({ staffMembers = [], availableModules = {}, filter
                                                         {perms.map((key) => (
                                                             <span
                                                                 key={key}
-                                                                className="inline-flex items-center px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-100 text-[10px] font-semibold"
+                                                                className="inline-flex items-center px-2 py-0.5 rounded-md bg-brand-50 text-brand-800 border border-brand-100 text-[10px] font-semibold"
                                                             >
                                                                 {availableModules[key]?.label || key}
                                                             </span>
@@ -122,7 +122,7 @@ export default function Index({ staffMembers = [], availableModules = {}, filter
                                                 <div className="inline-flex items-center gap-1.5">
                                                     <Link
                                                         href={`/admin/staff/${staff.id}/edit`}
-                                                        className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-purple-700 hover:border-purple-200 hover:bg-purple-50 transition"
+                                                        className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-brand-800 hover:border-brand-200 hover:bg-brand-50 transition"
                                                         title="Edit staff & permissions"
                                                     >
                                                         <Pencil className="w-3.5 h-3.5" />

@@ -96,11 +96,11 @@ export default function Show({ order, statuses = [], paymentStatuses = [] }) {
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 {/* Left: Items breakdown & Editor */}
-                <div className="lg:col-span-8 bg-white rounded-xl border border-slate-100 p-5 shadow-xs space-y-4">
+                <div className="lg:col-span-8 bg-white rounded-xl border border-slate-200 p-5 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 min-w-0">
                             <h3 className="font-bold text-sm text-slate-900">Purchased Products</h3>
-                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-700 shrink-0">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-brand-50 text-brand-800 shrink-0">
                                 {currentStatus}
                             </span>
                         </div>
@@ -109,7 +109,7 @@ export default function Show({ order, statuses = [], paymentStatuses = [] }) {
                             <button
                                 type="button"
                                 onClick={() => setIsEditing(true)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-lg transition cursor-pointer whitespace-nowrap"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-brand-800 bg-brand-50 hover:bg-brand-100 rounded-lg transition cursor-pointer whitespace-nowrap"
                             >
                                 <Pencil className="w-3.5 h-3.5" />
                                 <span>Edit Order</span>
@@ -131,7 +131,7 @@ export default function Show({ order, statuses = [], paymentStatuses = [] }) {
                                     type="button"
                                     onClick={handleSaveOrder}
                                     disabled={saving}
-                                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 disabled:opacity-60 rounded-lg transition cursor-pointer whitespace-nowrap"
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-brand-700 hover:bg-brand-800 disabled:opacity-60 rounded-lg transition cursor-pointer whitespace-nowrap"
                                 >
                                     <Check className="w-3.5 h-3.5" />
                                     <span>{saving ? 'Saving...' : 'Save Changes'}</span>
@@ -215,7 +215,7 @@ export default function Show({ order, statuses = [], paymentStatuses = [] }) {
                                 value={adminNotes}
                                 onChange={(e) => setAdminNotes(e.target.value)}
                                 placeholder="Reason for quantity change or item removal..."
-                                className="w-full text-xs rounded-lg border border-slate-200/80 px-3 py-2 text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                className="w-full text-xs rounded-lg border border-slate-200/80 px-3 py-2 text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                             />
                         </div>
                     )}
@@ -233,7 +233,7 @@ export default function Show({ order, statuses = [], paymentStatuses = [] }) {
                             <span>₹{(isEditing ? liveSubtotal : Number(order.subtotal ?? order.total_amount)).toFixed(2)}</span>
                         </div>
                         {Number(order.offer_discount) > 0 && (
-                            <div className="flex justify-between text-purple-600">
+                            <div className="flex justify-between text-brand-700">
                                 <span>Offer Discount {order.offer_title ? `(${order.offer_title})` : ''}</span>
                                 <span>-₹{Number(order.offer_discount).toFixed(2)}</span>
                             </div>
@@ -269,7 +269,7 @@ export default function Show({ order, statuses = [], paymentStatuses = [] }) {
                 <div className="lg:col-span-4 space-y-4">
                     {/* Quick Pending Actions */}
                     {currentStatus === 'PENDING' && (
-                        <div className="bg-white rounded-xl border border-purple-100 p-4 shadow-xs space-y-2.5">
+                        <div className="bg-white rounded-xl border border-brand-100 p-4 space-y-2.5">
                             <h4 className="font-bold text-xs text-slate-900 uppercase tracking-wider">Pending Order Action</h4>
                             <p className="text-[11px] text-slate-500">
                                 Review or edit order items first, then confirm or cancel this order.
@@ -298,7 +298,7 @@ export default function Show({ order, statuses = [], paymentStatuses = [] }) {
                     )}
 
                     {/* Status updater */}
-                    <div className="bg-white rounded-xl border border-slate-100 p-4 shadow-xs space-y-3">
+                    <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
                         <h4 className="font-bold text-xs text-slate-900 uppercase tracking-wider">Update Order Status</h4>
                         <div>
                             <select
@@ -314,14 +314,14 @@ export default function Show({ order, statuses = [], paymentStatuses = [] }) {
                         <button
                             type="button"
                             onClick={() => handleUpdateStatus()}
-                            className="w-full py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs rounded-lg transition cursor-pointer"
+                            className="w-full py-2 bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs rounded-lg transition cursor-pointer"
                         >
                             Save Status
                         </button>
                     </div>
 
                     {/* Payment status */}
-                    <div className="bg-white rounded-xl border border-slate-100 p-4 shadow-xs space-y-3">
+                    <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
                         <h4 className="font-bold text-xs text-slate-900 uppercase tracking-wider">Payment Status</h4>
                         <div>
                             <select
@@ -344,7 +344,7 @@ export default function Show({ order, statuses = [], paymentStatuses = [] }) {
                     </div>
 
                     {/* Invoice */}
-                    <div className="bg-white rounded-xl border border-slate-100 p-4 shadow-xs space-y-2.5">
+                    <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5">
                         <h4 className="font-bold text-xs text-slate-900 uppercase tracking-wider">Order Invoice</h4>
                         {order.invoice ? (
                             <>
@@ -363,7 +363,7 @@ export default function Show({ order, statuses = [], paymentStatuses = [] }) {
                                 <button
                                     type="button"
                                     onClick={() => router.post(`/admin/orders/${order.id}/generate-invoice`, {}, { preserveScroll: true })}
-                                    className="w-full py-2 bg-slate-100 hover:bg-purple-50 text-slate-700 hover:text-purple-700 font-semibold text-xs rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer"
+                                    className="w-full py-2 bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-800 font-semibold text-xs rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer"
                                 >
                                     <RefreshCw className="w-3.5 h-3.5" />
                                     <span>Regenerate Invoice</span>
@@ -377,7 +377,7 @@ export default function Show({ order, statuses = [], paymentStatuses = [] }) {
                                 <button
                                     type="button"
                                     onClick={() => router.post(`/admin/orders/${order.id}/generate-invoice`, {}, { preserveScroll: true })}
-                                    className="w-full py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer"
+                                    className="w-full py-2 bg-brand-700 hover:bg-brand-800 text-white font-semibold text-xs rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer"
                                 >
                                     <FilePlus2 className="w-3.5 h-3.5" />
                                     <span>Generate Invoice</span>
@@ -387,7 +387,7 @@ export default function Show({ order, statuses = [], paymentStatuses = [] }) {
                     </div>
 
                     {/* Shipping Address */}
-                    <div className="bg-white rounded-xl border border-slate-100 p-4 shadow-xs text-xs space-y-1">
+                    <div className="bg-white rounded-xl border border-slate-200 p-4 text-xs space-y-1">
                         <h4 className="font-bold text-xs text-slate-900 uppercase tracking-wider mb-2">Customer & Address</h4>
                         <p className="font-bold text-slate-900">{order.user?.name || 'Customer'}</p>
                         <p className="text-slate-600">{order.user?.email}</p>

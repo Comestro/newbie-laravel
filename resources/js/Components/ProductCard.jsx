@@ -69,36 +69,38 @@ export default function ProductCard({ product, variant = null, className = '', c
             : num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     };
 
+    const minBulkQty = Number(selectedVariant?.min_bulk_qty || 1);
+
     return (
         <div
-            className={`bg-white rounded-xl border border-slate-200/80 overflow-hidden flex flex-col h-full hover:shadow-md hover:border-slate-300 transition-all duration-200 relative group ${className}`}
+            className={`bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col h-full hover:border-brand-600/60 transition-colors relative group ${className}`}
         >
-            {/* Discount Ribbon */}
-            {hasDiscount && discountPercent > 0 && (
-                <span className="absolute top-0 left-0 z-10 bg-purple-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-br-lg tracking-tight">
-                    {discountPercent}% OFF
-                </span>
-            )}
-
             {/* Wishlist Button */}
             <button
                 type="button"
                 onClick={toggleWishlist}
-                className={`absolute top-2 right-2 z-10 w-7 h-7 rounded-full flex items-center justify-center transition cursor-pointer ${
+                className={`absolute top-2 right-2 z-10 w-7 h-7 rounded-lg border flex items-center justify-center transition cursor-pointer ${
                     isWishlisted
-                        ? 'bg-rose-50 text-rose-500'
-                        : 'bg-white/80 text-slate-400 hover:text-rose-500 hover:bg-slate-50'
+                        ? 'bg-rose-50 border-rose-200 text-rose-600'
+                        : 'bg-white border-slate-200 text-slate-400 hover:text-rose-600 hover:border-slate-300'
                 }`}
                 title={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
                 aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
             >
-                <Heart className={`w-4 h-4 transition-colors ${isWishlisted ? 'fill-rose-500 text-rose-500' : ''}`} />
+                <Heart className={`w-3.5 h-3.5 transition-colors ${isWishlisted ? 'fill-rose-600 text-rose-600' : ''}`} />
             </button>
+
+            {/* Discount Tag (only when there is an actual discount) */}
+            {hasDiscount && discountPercent > 0 && (
+                <span className="absolute top-2 left-2 z-10 bg-brand-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
+                    {discountPercent}% OFF
+                </span>
+            )}
 
             {/* Clean Image Stage */}
             <Link
                 href={productHref}
-                className="relative h-40 w-full bg-white flex items-center justify-center overflow-hidden p-4 pb-2"
+                className="relative h-36 sm:h-40 w-full bg-slate-50/50 border-b border-slate-100 flex items-center justify-center overflow-hidden p-3"
             >
                 {image ? (
                     <img
@@ -108,35 +110,35 @@ export default function ProductCard({ product, variant = null, className = '', c
                         height="140"
                         loading="lazy"
                         decoding="async"
-                        className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                        className="max-h-full max-w-full object-contain"
                         onError={() => setImageError(true)}
                     />
                 ) : (
-                    <span className="text-4xl filter grayscale opacity-50 transition duration-300 group-hover:scale-110">
+                    <span className="text-4xl filter grayscale opacity-50">
                         {getCategoryEmoji(product.category)}
                     </span>
                 )}
             </Link>
 
             {/* Product Details */}
-            <div className="px-3.5 pb-3.5 pt-1 flex flex-col flex-1">
+            <div className="p-3 flex flex-col flex-1">
                 {product.brand && (
-                    <span className="text-[11px] font-medium text-slate-400 truncate mb-0.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 truncate mb-0.5">
                         {product.brand}
                     </span>
                 )}
 
                 <Link
                     href={productHref}
-                    className="block group-hover:text-purple-700 transition-colors"
+                    className="block group-hover:text-brand-800 transition-colors"
                 >
-                    <h2 className="text-[13px] font-semibold text-slate-800 leading-snug line-clamp-2 min-h-[2.25rem]">
+                    <h2 className="text-[13px] font-semibold text-slate-900 leading-snug line-clamp-2 min-h-[2.25rem]">
                         {product.name}
                     </h2>
                 </Link>
 
                 {/* Pack Size / Variant Selector */}
-                <div className="mt-1.5 min-h-[1.375rem] flex items-center">
+                <div className="mt-1.5 min-h-[1.375rem] flex items-center gap-1.5 flex-wrap">
                     {!isStandaloneVariant && variants.length > 1 ? (
                         <div className="flex gap-1 overflow-x-auto scrollbar-none py-0.5 w-full">
                             {variants.map((v) => (
@@ -146,8 +148,8 @@ export default function ProductCard({ product, variant = null, className = '', c
                                     onClick={() => handleSelectVariant(v)}
                                     className={`px-2 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap transition cursor-pointer border shrink-0 ${
                                         activeVariantId === v.id
-                                            ? 'bg-purple-50 border-purple-400 text-purple-700'
-                                            : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'
+                                            ? 'bg-brand-50 border-brand-600 text-brand-800'
+                                            : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
                                     }`}
                                 >
                                     {v.unit_size}
@@ -155,49 +157,59 @@ export default function ProductCard({ product, variant = null, className = '', c
                             ))}
                         </div>
                     ) : selectedVariant.unit_size ? (
-                        <span className="text-xs font-medium text-slate-500 truncate">
+                        <span className="text-[11px] font-medium text-slate-500 truncate">
                             {selectedVariant.unit_size}
                         </span>
                     ) : null}
+
+                    {isRetailer && minBulkQty > 1 && (
+                        <span className="text-[10px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded">
+                            MOQ {minBulkQty}
+                        </span>
+                    )}
                 </div>
 
                 {/* Price & Action */}
-                <div className="mt-auto pt-3 flex items-center justify-between gap-2">
+                <div className="mt-auto pt-2.5 flex items-center justify-between gap-2 border-t border-slate-100">
                     <div className="min-w-0">
-                        <span className="text-sm font-bold text-slate-900 block leading-tight">
+                        <span className="text-sm font-bold text-slate-900 block leading-tight tabular-nums">
                             ₹{formatPrice(price)}
                         </span>
-                        {hasDiscount && (
-                            <span className="text-[11px] text-slate-400 line-through block leading-tight">
-                                ₹{formatPrice(mrp)}
+                        {hasDiscount ? (
+                            <span className="text-[10px] text-slate-400 line-through block leading-tight tabular-nums">
+                                MRP ₹{formatPrice(mrp)}
                             </span>
-                        )}
+                        ) : isRetailer ? (
+                            <span className="text-[10px] font-medium text-brand-700 block leading-tight">
+                                Trade rate
+                            </span>
+                        ) : null}
                     </div>
 
                     {cartItem ? (
-                        <div className="h-8 bg-purple-600 text-white rounded-lg flex items-center shadow-xs shrink-0 overflow-hidden">
+                        <div className="h-9 sm:h-8 bg-brand-700 text-white rounded-lg flex items-center shrink-0 overflow-hidden select-none">
                             <button
                                 type="button"
                                 onClick={() => updateQuantity(activeVariantId, -1)}
-                                className="h-full px-2 hover:bg-purple-700 transition cursor-pointer flex items-center justify-center"
+                                className="h-full px-2.5 sm:px-2 hover:bg-brand-800 active:bg-brand-800 transition cursor-pointer flex items-center justify-center"
                                 aria-label="Decrease quantity"
                             >
-                                <Minus className="w-3 h-3 stroke-[2.5]" />
+                                <Minus className="w-3.5 h-3.5 sm:w-3 sm:h-3 stroke-[2.5]" />
                             </button>
                             <DirectQtyInput
                                 quantity={cartItem.quantity}
                                 min={isRetailer && selectedVariant?.min_bulk_qty > 1 ? selectedVariant.min_bulk_qty : 1}
                                 max={selectedVariant?.stock}
                                 onCommit={(delta) => updateQuantity(activeVariantId, delta)}
-                                className="w-8 h-full bg-purple-700/50 text-white text-center text-xs font-bold border-x border-purple-500/40 focus:outline-none focus:bg-purple-800/70 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                className="w-8 sm:w-7 h-full bg-brand-800/40 text-white text-center text-xs font-bold focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                             />
                             <button
                                 type="button"
                                 onClick={() => updateQuantity(activeVariantId, 1)}
-                                className="h-full px-2 hover:bg-purple-700 transition cursor-pointer flex items-center justify-center"
+                                className="h-full px-2.5 sm:px-2 hover:bg-brand-800 active:bg-brand-800 transition cursor-pointer flex items-center justify-center"
                                 aria-label="Increase quantity"
                             >
-                                <Plus className="w-3 h-3 stroke-[2.5]" />
+                                <Plus className="w-3.5 h-3.5 sm:w-3 sm:h-3 stroke-[2.5]" />
                             </button>
                         </div>
                     ) : (
@@ -208,15 +220,16 @@ export default function ProductCard({ product, variant = null, className = '', c
                                 const minQty = isRetailer ? Math.max(1, parseInt(selectedVariant.min_bulk_qty, 10) || 1) : 1;
                                 addToCart(activeVariantId, minQty);
                             }}
-                            className="h-8 px-4 inline-flex items-center justify-center gap-1.5 bg-white border border-purple-600 text-purple-600 hover:bg-purple-600 hover:text-white disabled:opacity-70 disabled:cursor-wait font-bold text-xs rounded-lg transition-all uppercase tracking-wide active:scale-95 cursor-pointer shrink-0"
+                            className="h-9 sm:h-8 px-3.5 sm:px-3 rounded-lg inline-flex items-center justify-center gap-1 bg-brand-700 hover:bg-brand-800 active:bg-brand-800 disabled:opacity-70 disabled:cursor-wait text-white text-xs font-semibold transition cursor-pointer shrink-0 select-none"
+                            aria-label={`Add ${product.name} to order`}
                         >
                             {isAddingVariant(activeVariantId) ? (
-                                <>
-                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                    <span>Adding...</span>
-                                </>
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
                             ) : (
-                                'Add'
+                                <>
+                                    <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                                    <span>Add</span>
+                                </>
                             )}
                         </button>
                     )}

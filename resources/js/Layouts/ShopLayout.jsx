@@ -12,7 +12,7 @@ import NewYearPopup from '../Components/NewYearPopup';
 export default function ShopLayout({ children }) {
     return (
         <CartProvider>
-            <div className="min-h-screen flex flex-col bg-slate-50/60 text-slate-800 font-sans">
+            <div className="min-h-screen flex flex-col bg-[#f7f6f9] text-slate-900 font-sans selection:bg-brand-100 selection:text-brand-800">
                 <FlashMessages />
                 <NewYearPopup />
                 <Navbar />

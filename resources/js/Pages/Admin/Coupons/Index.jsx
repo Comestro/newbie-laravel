@@ -43,7 +43,7 @@ export default function Index({ coupons, filters = {} }) {
 
             <div className="space-y-4">
                 {/* Search */}
-                <div className="bg-white p-3.5 rounded-xl border border-slate-100 shadow-xs flex items-center justify-between">
+                <div className="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
                     <SearchBar
                         value={search}
                         onChange={setSearch}
@@ -54,7 +54,7 @@ export default function Index({ coupons, filters = {} }) {
                 </div>
 
                 {/* Table */}
-                <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
+                <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
                             <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase">
@@ -78,7 +78,7 @@ export default function Index({ coupons, filters = {} }) {
                                 ) : (
                                     coupons.data.map((coupon) => (
                                         <tr key={coupon.id} className="hover:bg-slate-50/50 transition">
-                                            <td className="py-3 px-4 font-mono font-bold text-purple-700">
+                                            <td className="py-3 px-4 font-mono font-bold text-brand-800">
                                                 {coupon.code}
                                             </td>
                                             <td className="py-3 px-4 font-semibold text-slate-800">
@@ -113,7 +113,7 @@ export default function Index({ coupons, filters = {} }) {
                                                 <div className="inline-flex items-center justify-end gap-1">
                                                     <Link
                                                         href={`/admin/coupons/${coupon.id}/edit`}
-                                                        className="inline-flex p-1.5 text-slate-500 hover:text-purple-600 rounded-md hover:bg-slate-100"
+                                                        className="inline-flex p-1.5 text-slate-500 hover:text-brand-700 rounded-md hover:bg-slate-100"
                                                     >
                                                         <Pencil className="w-3.5 h-3.5" />
                                                     </Link>

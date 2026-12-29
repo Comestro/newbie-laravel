@@ -30,7 +30,7 @@ export default function Customers({ customers, filters = {} }) {
 
             <div className="space-y-4">
                 {/* Search Bar */}
-                <div className="bg-white p-3.5 rounded-xl border border-slate-100 shadow-xs">
+                <div className="bg-white p-3.5 rounded-xl border border-slate-200">
                     <SearchBar
                         value={search}
                         onChange={setSearch}
@@ -41,7 +41,7 @@ export default function Customers({ customers, filters = {} }) {
                 </div>
 
                 {/* Table */}
-                <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
+                <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
                             <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase">
@@ -84,7 +84,7 @@ export default function Customers({ customers, filters = {} }) {
                                             <td className="py-3 px-4 text-right">
                                                 <Link
                                                     href={route('admin.customers.show', user.id)}
-                                                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-lg transition"
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-brand-800 bg-brand-50 hover:bg-brand-100 rounded-lg transition"
                                                 >
                                                     <Eye className="w-3.5 h-3.5" />
                                                     <span>View</span>
@@ -105,7 +105,7 @@ export default function Customers({ customers, filters = {} }) {
                                     href={link.url || '#'}
                                     dangerouslySetInnerHTML={{ __html: link.label }}
                                     className={`px-2.5 py-1 text-xs rounded border ${
-                                        link.active ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-slate-600 border-slate-200'
+                                        link.active ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'
                                     } ${!link.url ? 'opacity-40' : ''}`}
                                 />
                             ))}

@@ -28,7 +28,7 @@ export default function ResetPassword({ token, email }) {
                             type="email"
                             value={data.email}
                             onChange={(e) => setData('email', e.target.value)}
-                            className="w-full text-sm pl-9 pr-4 py-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50 focus:bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition"
+                            className="w-full text-sm pl-9 pr-4 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-brand-700 focus:ring-2 focus:ring-purple-100 transition"
                             required
                         />
                         <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -44,7 +44,7 @@ export default function ResetPassword({ token, email }) {
                             value={data.password}
                             onChange={(e) => setData('password', e.target.value)}
                             placeholder="••••••••"
-                            className="w-full text-sm pl-9 pr-4 py-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50 focus:bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition"
+                            className="w-full text-sm pl-9 pr-4 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-brand-700 focus:ring-2 focus:ring-purple-100 transition"
                             required
                         />
                         <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -60,7 +60,7 @@ export default function ResetPassword({ token, email }) {
                             value={data.password_confirmation}
                             onChange={(e) => setData('password_confirmation', e.target.value)}
                             placeholder="••••••••"
-                            className="w-full text-sm pl-9 pr-4 py-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50 focus:bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition"
+                            className="w-full text-sm pl-9 pr-4 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-brand-700 focus:ring-2 focus:ring-purple-100 transition"
                             required
                         />
                         <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -70,7 +70,7 @@ export default function ResetPassword({ token, email }) {
                 <button
                     type="submit"
                     disabled={processing}
-                    className="w-full py-2.5 px-4 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl text-sm shadow-xs flex items-center justify-center gap-2 transition duration-150 disabled:opacity-50"
+                    className="w-full py-2.5 px-4 bg-brand-700 hover:bg-brand-800 active:bg-brand-800 text-white font-semibold rounded-lg text-sm flex items-center justify-center gap-2 transition duration-150 disabled:opacity-50"
                 >
                     <KeyRound className="w-4 h-4" />
                     <span>Reset Password</span>

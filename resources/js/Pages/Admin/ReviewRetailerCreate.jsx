@@ -62,12 +62,12 @@ export default function ReviewRetailerCreate() {
         >
             <Head title="Add Retailer - Admin Console" />
 
-            <div className="max-w-3xl bg-white rounded-2xl border border-slate-100 p-6 shadow-xs">
+            <div className="max-w-3xl bg-white rounded-xl border border-slate-200 p-6">
                 <form onSubmit={handleSubmit} noValidate className="space-y-6">
                     {/* Account Credentials */}
                     <div className="space-y-4 pb-4 border-b border-slate-100">
                         <div className="flex items-center gap-2">
-                            <span className="w-5 h-5 rounded-full bg-purple-100 text-purple-700 font-bold text-[11px] flex items-center justify-center">
+                            <span className="w-5 h-5 rounded-full bg-brand-100 text-brand-800 font-bold text-[11px] flex items-center justify-center">
                                 1
                             </span>
                             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -86,7 +86,7 @@ export default function ReviewRetailerCreate() {
                                     value={data.name}
                                     onChange={(e) => setData('name', e.target.value)}
                                     placeholder="Rohan Sharma"
-                                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                                 />
                                 {errors.name && <p className="text-[11px] text-rose-500 mt-1">{errors.name}</p>}
                             </div>
@@ -101,7 +101,7 @@ export default function ReviewRetailerCreate() {
                                     value={data.email}
                                     onChange={(e) => setData('email', e.target.value)}
                                     placeholder="retailer@example.com"
-                                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                                 />
                                 {errors.email && <p className="text-[11px] text-rose-500 mt-1">{errors.email}</p>}
                             </div>
@@ -117,7 +117,7 @@ export default function ReviewRetailerCreate() {
                                     value={data.phone}
                                     onChange={(e) => setData('phone', e.target.value.replace(/\D/g, ''))}
                                     placeholder="9876543210"
-                                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                                 />
                                 {errors.phone && <p className="text-[11px] text-rose-500 mt-1">{errors.phone}</p>}
                             </div>
@@ -133,7 +133,7 @@ export default function ReviewRetailerCreate() {
                                         value={data.password}
                                         onChange={(e) => setData('password', e.target.value)}
                                         placeholder="Min 6 characters"
-                                        className="w-full rounded-xl border border-slate-200 pl-3 pr-9 py-2 text-xs text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                        className="w-full rounded-xl border border-slate-200 pl-3 pr-9 py-2 text-xs text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                                     />
                                     <button
                                         type="button"
@@ -172,7 +172,7 @@ export default function ReviewRetailerCreate() {
                             type="checkbox"
                             checked={data.verify_immediately}
                             onChange={(e) => setData('verify_immediately', e.target.checked)}
-                            className="rounded accent-purple-600"
+                            className="rounded accent-brand-700"
                         />
                         <span className="font-semibold text-slate-800">
                             Approve KYC immediately (retailer can place bulk orders right away)
@@ -189,7 +189,7 @@ export default function ReviewRetailerCreate() {
                         <button
                             type="submit"
                             disabled={processing}
-                            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
                         >
                             <Check className="w-3.5 h-3.5" />
                             <span>{processing ? 'Creating...' : 'Create Retailer'}</span>

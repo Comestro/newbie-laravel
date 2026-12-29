@@ -28,7 +28,7 @@ export default function Index({ orders, statuses = [], filters = {} }) {
 
             <div className="space-y-4">
                 {/* Search & Status Filters */}
-                <div className="bg-white p-3.5 rounded-xl border border-slate-100 shadow-xs flex flex-col sm:flex-row gap-3 items-center justify-between">
+                <div className="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row gap-3 items-center justify-between">
                     <SearchBar
                         value={search}
                         onChange={setSearch}
@@ -54,7 +54,7 @@ export default function Index({ orders, statuses = [], filters = {} }) {
 
                         <Link
                             href="/admin/orders/create"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-xs transition whitespace-nowrap"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold transition whitespace-nowrap"
                         >
                             <Plus className="w-3.5 h-3.5" />
                             <span>Quick Bill</span>
@@ -63,7 +63,7 @@ export default function Index({ orders, statuses = [], filters = {} }) {
                 </div>
 
                 {/* Orders Table */}
-                <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
+                <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
                             <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase">
@@ -127,7 +127,7 @@ export default function Index({ orders, statuses = [], filters = {} }) {
                                                             onClick={() => router.post(`/admin/orders/${ord.id}/generate-invoice`, {}, { preserveScroll: true })}
                                                             title="Regenerate Invoice"
                                                             aria-label="Regenerate Invoice"
-                                                            className="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition cursor-pointer"
+                                                            className="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-brand-50 hover:text-brand-800 transition cursor-pointer"
                                                         >
                                                             <RefreshCw className="w-3 h-3" />
                                                         </button>
@@ -136,7 +136,7 @@ export default function Index({ orders, statuses = [], filters = {} }) {
                                                     <button
                                                         type="button"
                                                         onClick={() => router.post(`/admin/orders/${ord.id}/generate-invoice`, {}, { preserveScroll: true })}
-                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 hover:bg-purple-100 text-[11px] font-semibold transition cursor-pointer"
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-50 text-brand-800 hover:bg-brand-100 text-[11px] font-semibold transition cursor-pointer"
                                                     >
                                                         <FilePlus2 className="w-3 h-3" />
                                                         <span>Generate</span>
@@ -146,7 +146,7 @@ export default function Index({ orders, statuses = [], filters = {} }) {
                                             <td className="py-3 px-4 text-right">
                                                 <Link
                                                     href={`/admin/orders/${ord.id}`}
-                                                    className="inline-flex p-1.5 text-slate-500 hover:text-purple-600 rounded-md hover:bg-slate-100"
+                                                    className="inline-flex p-1.5 text-slate-500 hover:text-brand-700 rounded-md hover:bg-slate-100"
                                                 >
                                                     <Eye className="w-3.5 h-3.5" />
                                                 </Link>
@@ -166,7 +166,7 @@ export default function Index({ orders, statuses = [], filters = {} }) {
                                     href={link.url || '#'}
                                     dangerouslySetInnerHTML={{ __html: link.label }}
                                     className={`px-2.5 py-1 text-xs rounded border ${
-                                        link.active ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-slate-600 border-slate-200'
+                                        link.active ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-600 border-slate-200'
                                     } ${!link.url ? 'opacity-40' : ''}`}
                                 />
                             ))}

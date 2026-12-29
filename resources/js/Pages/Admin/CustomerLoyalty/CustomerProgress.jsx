@@ -22,15 +22,15 @@ export default function CustomerProgress({ customer, progress, transactions = []
 
             <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs">
+                    <div className="bg-white rounded-xl border border-slate-200 p-5">
                         <p className="text-[11px] font-bold uppercase text-slate-400">Lifetime Shopping</p>
-                        <p className="text-2xl font-black text-purple-700 mt-1">₹{Number(progress?.lifetime_spending || 0).toLocaleString()}</p>
+                        <p className="text-2xl font-black text-brand-800 mt-1">₹{Number(progress?.lifetime_spending || 0).toLocaleString()}</p>
                     </div>
-                    <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs">
+                    <div className="bg-white rounded-xl border border-slate-200 p-5">
                         <p className="text-[11px] font-bold uppercase text-slate-400">Current Level</p>
                         <p className="text-xl font-black text-slate-900 mt-1">{progress?.current_level?.name || 'None'}</p>
                     </div>
-                    <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs">
+                    <div className="bg-white rounded-xl border border-slate-200 p-5">
                         <p className="text-[11px] font-bold uppercase text-slate-400">Next Level</p>
                         <p className="text-sm font-bold text-slate-800 mt-1">
                             {progress?.next_level
@@ -38,15 +38,15 @@ export default function CustomerProgress({ customer, progress, transactions = []
                                 : 'Top Level Reached'}
                         </p>
                     </div>
-                    <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs">
+                    <div className="bg-white rounded-xl border border-slate-200 p-5">
                         <p className="text-[11px] font-bold uppercase text-slate-400">Loyalty Wallet</p>
                         <p className="text-2xl font-black text-amber-600 mt-1">{Number(customer.loyalty_points || 0).toLocaleString()} pts</p>
                     </div>
                 </div>
 
-                <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs space-y-3">
+                <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
                     <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                        <Award className="w-4 h-4 text-purple-600" />
+                        <Award className="w-4 h-4 text-brand-700" />
                         <span>Level History</span>
                     </h3>
                     {(progress?.level_histories || []).length === 0 ? (
@@ -71,7 +71,7 @@ export default function CustomerProgress({ customer, progress, transactions = []
                     )}
                 </div>
 
-                <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs space-y-3">
+                <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
                     <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                         <Coins className="w-4 h-4 text-amber-500" />
                         <span>Loyalty Transactions</span>

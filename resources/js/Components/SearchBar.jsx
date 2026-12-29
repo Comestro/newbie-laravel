@@ -85,11 +85,11 @@ export default function SearchBar({
                 onChange={handleChange}
                 onKeyDown={handleKeyDown}
                 placeholder={placeholder}
-                className={`w-full rounded-lg border border-slate-200/80 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition ${
+                className={`w-full rounded-lg border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-brand-700 transition ${
                     isMd
-                        ? 'pl-9 py-1.5 text-sm bg-slate-50 focus:bg-white'
+                        ? 'pl-9 py-1.5 text-sm bg-white'
                         : 'pl-8 py-1.5 text-xs bg-white'
-                } ${hasValue ? 'pr-7' : 'pr-3'} ${inputClassName}`}
+                } ${hasValue ? 'pr-8' : 'pr-3'} ${inputClassName}`}
             />
             {hasValue && (
                 <button

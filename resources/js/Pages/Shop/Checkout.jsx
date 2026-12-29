@@ -209,11 +209,11 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
                 {/* Membership Required Notice Banner */}
                 {needsMembership && (
-                    <div className="p-4 rounded-2xl bg-purple-50 border border-purple-200 text-purple-950 flex items-start gap-3 shadow-xs">
-                        <Crown className="w-5 h-5 text-purple-600 shrink-0 mt-0.5" />
+                    <div className="p-4 rounded-xl bg-brand-50 border border-brand-200 text-brand-950 flex items-start gap-3">
+                        <Crown className="w-5 h-5 text-brand-700 shrink-0 mt-0.5" />
                         <div className="flex-1">
-                            <p className="font-bold text-xs text-purple-950">Monthly Membership Required</p>
-                            <p className="text-[11px] text-purple-800 mt-0.5">
+                            <p className="font-bold text-xs text-brand-950">Monthly Membership Required</p>
+                            <p className="text-[11px] text-brand-800 mt-0.5">
                                 Pay <span className="font-bold">₹{loyaltyConfig.membership_fee ?? 49}/month</span> to keep your membership active to place orders and receive{' '}
                                 <span className="font-bold">
                                     {(auth?.user?.membership_paid_at
@@ -228,7 +228,7 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                 type="button"
                                 onClick={handleActivateMembership}
                                 disabled={activatingMembership}
-                                className="inline-flex items-center gap-1 mt-2 px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold transition cursor-pointer"
+                                className="inline-flex items-center gap-1 mt-2 px-3.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 disabled:opacity-60 text-white text-xs font-semibold transition cursor-pointer"
                             >
                                 {activatingMembership
                                     ? 'Opening Payment...'
@@ -240,7 +240,7 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
 
                 {/* Retailer KYC Notice Banner */}
                 {isRetailer && !isKycApproved && (
-                    <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-3 shadow-xs">
+                    <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-3">
                         <Clock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                         <div className="flex-1">
                             <p className="font-bold text-xs text-amber-900">Retailer KYC Approval Required</p>
@@ -253,7 +253,7 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                             </p>
                             <Link
                                 href="/apply-to-retailer"
-                                className="inline-flex items-center gap-1 mt-2 text-xs font-bold text-purple-700 hover:text-purple-800 underline"
+                                className="inline-flex items-center gap-1 mt-2 text-xs font-bold text-brand-700 hover:text-brand-800 underline"
                             >
                                 {auth?.user?.apply_status ? 'Check / Resubmit KYC Status' : 'Complete KYC Verification'} &rarr;
                             </Link>
@@ -265,7 +265,7 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                     {/* LEFT SECTION: Order Items -> Delivery Address -> Payment Method */}
                     <div className="lg:col-span-2 space-y-5">
                         {/* Order Items */}
-                        <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs">
+                        <div className="bg-white rounded-xl border border-slate-200 p-5">
                             <h2 className="text-base font-bold text-slate-900 mb-3">Order Items</h2>
                             <ul className="divide-y divide-slate-100">
                                 {items.map((item) => (
@@ -293,14 +293,14 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                         </div>
 
                         {/* Delivery Address */}
-                        <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs">
+                        <div className="bg-white rounded-xl border border-slate-200 p-5">
                             <div className="flex justify-between items-center mb-3.5">
                                 <h2 className="text-base font-bold text-slate-900">Delivery Address</h2>
                                 {!showAddressForm && (
                                     <button
                                         type="button"
                                         onClick={handleAddNewAddress}
-                                        className="text-xs font-semibold text-purple-600 hover:text-purple-700"
+                                        className="text-xs font-bold text-brand-700 hover:text-brand-800 cursor-pointer"
                                     >
                                         + Add New Address
                                     </button>
@@ -316,7 +316,7 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                                 <button
                                                     type="button"
                                                     onClick={handleAddNewAddress}
-                                                    className="text-xs font-bold text-purple-600"
+                                                    className="text-xs font-bold text-brand-700 cursor-pointer"
                                                 >
                                                     + Add Delivery Address
                                                 </button>
@@ -325,10 +325,10 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                             addresses.map((address) => (
                                                 <div
                                                     key={address.id}
-                                                    className={`group flex items-start justify-between gap-3 p-3.5 rounded-xl border transition ${
+                                                    className={`group flex items-start justify-between gap-3 p-3.5 rounded-2xl border transition ${
                                                         selectedAddressId === address.id
-                                                            ? 'border-purple-400 bg-purple-50/40'
-                                                            : 'border-slate-200/80 bg-white hover:border-slate-300'
+                                                            ? 'border-brand-500 bg-brand-50/50'
+                                                            : 'border-slate-200/80 bg-white hover:border-brand-200'
                                                     }`}
                                                 >
                                                     <label className="flex gap-3 cursor-pointer flex-1">
@@ -338,19 +338,19 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                                             value={address.id}
                                                             checked={selectedAddressId === address.id}
                                                             onChange={() => setSelectedAddressId(address.id)}
-                                                            className="mt-1 accent-purple-600"
+                                                            className="mt-1 accent-brand-700"
                                                         />
 
                                                         <div className="text-xs leading-relaxed">
                                                             <div className="flex items-center gap-2 mb-1">
                                                                 <span className="font-bold text-slate-900">{auth?.user?.name}</span>
                                                                 <span
-                                                                    className={`text-[9px] uppercase font-bold tracking-wide px-1.5 py-0.2 rounded ${
+                                                                    className={`text-[9px] uppercase font-bold tracking-wide px-2 py-0.5 rounded-full ${
                                                                         address.label === 'Home'
-                                                                            ? 'bg-purple-100 text-purple-700'
+                                                                            ? 'bg-brand-100 text-brand-800'
                                                                             : address.label === 'Shop'
                                                                             ? 'bg-emerald-100 text-emerald-700'
-                                                                            : 'bg-blue-100 text-blue-700'
+                                                                            : 'bg-amber-100 text-amber-800'
                                                                     }`}
                                                                 >
                                                                     {address.label}
@@ -371,7 +371,7 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                                     <button
                                                         type="button"
                                                         onClick={() => handleEditAddress(address)}
-                                                        className="text-xs font-semibold text-purple-600 hover:text-purple-700"
+                                                        className="text-xs font-bold text-brand-700 hover:text-brand-800 cursor-pointer"
                                                     >
                                                         Edit
                                                     </button>
@@ -397,7 +397,7 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                             <button
                                                 type="submit"
                                                 disabled={processing}
-                                                className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white py-2.5 rounded-xl font-semibold text-xs transition cursor-pointer"
+                                                className="flex-1 bg-brand-700 hover:bg-brand-800 disabled:opacity-60 text-white py-2.5 rounded-lg font-semibold text-xs transition cursor-pointer"
                                             >
                                                 {processing ? 'Saving...' : editingAddressId ? 'Update Address' : 'Save Address'}
                                             </button>
@@ -407,7 +407,7 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                                     setShowAddressForm(false);
                                                     setEditingAddressId(null);
                                                 }}
-                                                className="flex-1 border border-slate-200 py-2.5 rounded-xl font-semibold text-xs text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                                                className="flex-1 border border-slate-200 py-2.5 rounded-lg font-semibold text-xs text-slate-700 hover:bg-slate-50 transition cursor-pointer"
                                             >
                                                 Cancel
                                             </button>
@@ -418,15 +418,15 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                         </div>
 
                         {/* Payment Method */}
-                        <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs space-y-2.5">
+                        <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-2.5">
                             <h2 className="text-base font-bold text-slate-900 mb-3">Payment Method</h2>
 
                             <label
                                 onClick={() => setPaymentMethod('COD')}
-                                className={`flex items-center justify-between gap-3 p-3.5 border rounded-xl cursor-pointer transition ${
+                                className={`flex items-center justify-between gap-3 p-3.5 border rounded-2xl cursor-pointer transition ${
                                     paymentMethod === 'COD'
-                                        ? 'border-purple-500 bg-purple-50/40'
-                                        : 'border-slate-200/80 hover:border-slate-300 bg-white'
+                                        ? 'border-brand-600 bg-brand-50/50'
+                                        : 'border-slate-200/80 hover:border-brand-200 bg-white'
                                 }`}
                             >
                                 <div className="flex items-center gap-3">
@@ -435,7 +435,7 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                         name="payment_method"
                                         checked={paymentMethod === 'COD'}
                                         onChange={() => setPaymentMethod('COD')}
-                                        className="accent-purple-600"
+                                        className="accent-brand-700"
                                     />
                                     <div>
                                         <span className="font-semibold text-xs text-slate-900 block">Cash on Delivery</span>
@@ -447,10 +447,10 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
 
                             <label
                                 onClick={() => setPaymentMethod('ONLINE')}
-                                className={`flex items-center justify-between gap-3 p-3.5 border rounded-xl cursor-pointer transition ${
+                                className={`flex items-center justify-between gap-3 p-3.5 border rounded-2xl cursor-pointer transition ${
                                     paymentMethod === 'ONLINE'
-                                        ? 'border-purple-500 bg-purple-50/40'
-                                        : 'border-slate-200/80 hover:border-slate-300 bg-white'
+                                        ? 'border-brand-600 bg-brand-50/50'
+                                        : 'border-slate-200/80 hover:border-brand-200 bg-white'
                                 }`}
                             >
                                 <div className="flex items-center gap-3">
@@ -459,14 +459,14 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                         name="payment_method"
                                         checked={paymentMethod === 'ONLINE'}
                                         onChange={() => setPaymentMethod('ONLINE')}
-                                        className="accent-purple-600"
+                                        className="accent-brand-700"
                                     />
                                     <div>
                                         <span className="font-semibold text-xs text-slate-900 block">Pay Online (Razorpay)</span>
                                         <span className="text-[11px] text-slate-400">UPI, Debit / Credit Card, NetBanking</span>
                                     </div>
                                 </div>
-                                <CreditCard className="w-4 h-4 text-purple-600" />
+                                <CreditCard className="w-4 h-4 text-brand-700" />
                             </label>
                         </div>
                     </div>
@@ -474,9 +474,9 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                     {/* RIGHT SECTION: Apply Coupon -> Loyalty Points -> Price Summary */}
                     <div className="space-y-5 lg:sticky lg:top-20">
                         {/* Apply Coupon */}
-                        <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs space-y-3">
+                        <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
                             <div className="flex items-center gap-2">
-                                <Ticket className="w-4 h-4 text-purple-600" />
+                                <Ticket className="w-4 h-4 text-brand-700" />
                                 <h2 className="text-base font-bold text-slate-900">Apply Coupon</h2>
                             </div>
 
@@ -504,12 +504,12 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                         value={couponInput}
                                         onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                                         placeholder="Enter promo code"
-                                        className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono uppercase text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                        className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono uppercase text-slate-900 focus:border-brand-700 focus:outline-none"
                                     />
                                     <button
                                         type="submit"
                                         disabled={applyingCoupon || !couponInput.trim()}
-                                        className="px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition cursor-pointer shrink-0"
+                                        className="px-4 py-2 bg-brand-700 hover:bg-brand-800 disabled:opacity-50 text-white text-xs font-semibold rounded-lg transition cursor-pointer shrink-0"
                                     >
                                         {applyingCoupon ? 'Applying...' : 'Apply'}
                                     </button>
@@ -519,18 +519,18 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
 
                         {/* Loyalty Points Redemption */}
                         {userPoints > 0 && (
-                            <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs space-y-3">
+                            <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <div className="flex items-center gap-2">
                                         <Coins className="w-4 h-4 text-amber-500" />
                                         <h2 className="text-base font-bold text-slate-900">Use Loyalty Points</h2>
                                     </div>
-                                    <span className="text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full">
+                                    <span className="text-xs font-bold text-brand-800 bg-brand-50 px-2.5 py-0.5 rounded-full">
                                         {userPoints.toLocaleString()} pts (₹{(userPoints / pointsPerRupee).toFixed(2)})
                                     </span>
                                 </div>
 
-                                <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
+                                <label className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#f7f6f9] border border-brand-100 cursor-pointer">
                                     <div className="flex items-center gap-2.5">
                                         <input
                                             type="checkbox"
@@ -539,7 +539,7 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                                 setUsePoints(e.target.checked);
                                                 if (e.target.checked) setPointsToUse(maxUsablePoints);
                                             }}
-                                            className="rounded accent-purple-600"
+                                            className="rounded accent-brand-700"
                                         />
                                         <span className="text-xs font-semibold text-slate-800">
                                             Redeem points ({pointsPerRupee} pts = ₹1)
@@ -568,7 +568,7 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                         )}
 
                         {/* Price Summary */}
-                        <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs">
+                        <div className="bg-white rounded-xl border border-slate-200 p-5">
                             <h2 className="text-base font-bold text-slate-900 mb-3.5">Price Summary</h2>
 
                             <div className="space-y-2 text-xs text-slate-600">
@@ -587,7 +587,7 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                 </div>
 
                                 {offerDiscount > 0 && (
-                                    <div className="flex justify-between text-purple-600">
+                                    <div className="flex justify-between text-brand-700">
                                         <span>Offer ({appliedOffer.title})</span>
                                         <span className="font-semibold">-₹{offerDiscount.toFixed(2)}</span>
                                     </div>
@@ -618,7 +618,7 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                     type="button"
                                     onClick={handleActivateMembership}
                                     disabled={activatingMembership}
-                                    className="w-full mt-5 py-3 rounded-xl font-bold text-xs transition shadow-xs bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white flex items-center justify-center gap-1.5 cursor-pointer"
+                                    className="w-full mt-5 py-3 rounded-lg font-semibold text-xs transition bg-brand-700 hover:bg-brand-800 disabled:opacity-60 text-white flex items-center justify-center gap-1.5 cursor-pointer"
                                 >
                                     <Crown className="w-4 h-4" />
                                     <span>
@@ -632,9 +632,9 @@ export default function Checkout({ addresses = [], deliveryCharge = 15, appliedO
                                     type="button"
                                     onClick={handlePlaceOrder}
                                     disabled={!selectedAddressId || !canPlaceOrder || placingOrder}
-                                    className={`w-full mt-5 py-3 rounded-xl font-bold text-xs transition shadow-xs ${
+                                    className={`w-full mt-5 py-3 rounded-lg font-semibold text-xs transition ${
                                         selectedAddressId && canPlaceOrder && !placingOrder
-                                            ? 'bg-purple-600 hover:bg-purple-700 text-white cursor-pointer'
+                                            ? 'bg-brand-700 hover:bg-brand-800 text-white cursor-pointer'
                                             : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                                     }`}
                                 >

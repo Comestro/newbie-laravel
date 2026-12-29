@@ -72,7 +72,7 @@ export default function Index({ categories, filters = {} }) {
                 />
 
                 {/* Categories Table */}
-                <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
+                <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
                             <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
@@ -95,7 +95,7 @@ export default function Index({ categories, filters = {} }) {
                                                 <p className="text-[11px] text-slate-400">Create categories so products can be grouped and filtered in your store.</p>
                                                 <Link
                                                     href={route('admin.categories.create')}
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-600 text-white rounded-lg text-xs font-semibold hover:bg-purple-700 transition"
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-700 text-white rounded-lg text-xs font-semibold hover:bg-brand-800 transition"
                                                 >
                                                     <Plus className="w-3.5 h-3.5" />
                                                     <span>Create First Category</span>
@@ -125,7 +125,7 @@ export default function Index({ categories, filters = {} }) {
                                             </td>
                                             <td className="py-3 px-4">
                                                 {cat.parent ? (
-                                                    <span className="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 text-[10px] font-semibold">
+                                                    <span className="px-2 py-0.5 rounded-md bg-brand-50 text-brand-800 text-[10px] font-semibold">
                                                         {cat.parent.name}
                                                     </span>
                                                 ) : (
@@ -153,7 +153,7 @@ export default function Index({ categories, filters = {} }) {
                                                 <div className="flex items-center justify-end gap-1">
                                                     <Link
                                                         href={route('admin.categories.edit', cat.id)}
-                                                        className="p-1.5 text-slate-400 hover:text-purple-600 rounded-lg hover:bg-slate-100 transition"
+                                                        className="p-1.5 text-slate-400 hover:text-brand-700 rounded-lg hover:bg-slate-100 transition"
                                                         title="Edit Category"
                                                     >
                                                         <Edit className="w-3.5 h-3.5" />
@@ -191,7 +191,7 @@ export default function Index({ categories, filters = {} }) {
                                         dangerouslySetInnerHTML={{ __html: link.label }}
                                         className={`px-2.5 py-1 rounded text-xs transition ${
                                             link.active
-                                                ? 'bg-purple-600 text-white font-bold'
+                                                ? 'bg-brand-700 text-white font-bold'
                                                 : !link.url
                                                 ? 'text-slate-300 pointer-events-none'
                                                 : 'text-slate-600 hover:bg-slate-100'

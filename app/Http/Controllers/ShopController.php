@@ -77,13 +77,17 @@ class ShopController extends Controller
                     ? substr($rawPhone, 0, 5) . str_repeat('*', max(0, strlen($rawPhone) - 5))
                     : null;
 
+                $slug = Str::slug($profile->shop_name ?: 'partner-shop') ?: 'partner-shop';
+
                 return [
                     'id' => $profile->id,
+                    'slug' => $slug,
                     'shop_name' => $profile->shop_name,
                     'shop_address' => $profile->shop_address,
                     'shop_image' => $profile->shop_image,
                     'owner_name' => $profile->user?->name,
                     'phone' => $maskedPhone,
+                    'url' => route('partner-shops.show', ['profile' => $profile->id, 'slug' => $slug]),
                 ];
             })
             ->values();
@@ -283,6 +287,132 @@ class ShopController extends Controller
         ]);
     }
 
+    public function partnerShop(RetailerProfile $profile, ?string $slug = null): Response|\Illuminate\Http\RedirectResponse
+    {
+        $profile->loadMissing('user:id,name,phone,is_active');
+
+        abort_unless(
+            $profile->status === 'VERIFIED' && $profile->user && $profile->user->is_active,
+            404
+        );
+
+        $canonicalSlug = Str::slug($profile->shop_name ?: 'partner-shop') ?: 'partner-shop';
+        $canonicalUrl = route('partner-shops.show', [
+            'profile' => $profile->id,
+            'slug' => $canonicalSlug,
+        ]);
+
+        if ($slug !== $canonicalSlug) {
+            return redirect()->to($canonicalUrl, 301);
+        }
+
+        $rawPhone = preg_replace('/\D/', '', (string) ($profile->user?->phone ?? ''));
+        $maskedPhone = $rawPhone !== ''
+            ? substr($rawPhone, 0, 5) . str_repeat('*', max(0, strlen($rawPhone) - 5))
+            : null;
+
+        $business = Setting::getBusinessConfig();
+        $storeName = $business['store_name'] ?? 'Newbie Service';
+        $addressPart = $profile->shop_address ? " located at {$profile->shop_address}" : '';
+        $title = "{$profile->shop_name} - Verified Partner Shop | {$storeName}";
+        $description = "Visit {$profile->shop_name}{$addressPart}, a verified retail partner shop sourcing wholesale stock from {$storeName}.";
+        $imageUrl = $profile->shop_image
+            ? (Str::startsWith($profile->shop_image, ['http://', 'https://'])
+                ? $profile->shop_image
+                : asset('storage/' . ltrim($profile->shop_image, '/')))
+            : asset('logo.png');
+
+        $seoMeta = [
+            'title' => $title,
+            'description' => $description,
+            'keywords' => array_filter([
+                $profile->shop_name,
+                "{$profile->shop_name} address",
+                "verified partner shop {$storeName}",
+                'wholesale dairy retailer',
+                'B2B retail partner',
+            ]),
+            'canonical' => $canonicalUrl,
+            'image' => $imageUrl,
+            'type' => 'business.business',
+            'schemas' => [
+                [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'LocalBusiness',
+                    'name' => $profile->shop_name,
+                    'description' => $description,
+                    'url' => $canonicalUrl,
+                    'image' => $imageUrl,
+                    'address' => $profile->shop_address ? [
+                        '@type' => 'PostalAddress',
+                        'streetAddress' => $profile->shop_address,
+                        'addressCountry' => 'IN',
+                    ] : null,
+                ],
+                [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'BreadcrumbList',
+                    'itemListElement' => [
+                        [
+                            '@type' => 'ListItem',
+                            'position' => 1,
+                            'name' => 'Home',
+                            'item' => route('home'),
+                        ],
+                        [
+                            '@type' => 'ListItem',
+                            'position' => 2,
+                            'name' => $profile->shop_name,
+                            'item' => $canonicalUrl,
+                        ],
+                    ],
+                ],
+            ],
+        ];
+
+        $otherShops = RetailerProfile::with('user:id,name,phone,is_active')
+            ->where('status', 'VERIFIED')
+            ->where('id', '!=', $profile->id)
+            ->whereNotNull('shop_image')
+            ->where('shop_image', '!=', '')
+            ->whereHas('user', fn ($q) => $q->where('is_active', true))
+            ->latest('approved_at')
+            ->take(4)
+            ->get()
+            ->map(function (RetailerProfile $other) {
+                $otherSlug = Str::slug($other->shop_name ?: 'partner-shop') ?: 'partner-shop';
+
+                return [
+                    'id' => $other->id,
+                    'slug' => $otherSlug,
+                    'shop_name' => $other->shop_name,
+                    'shop_address' => $other->shop_address,
+                    'shop_image' => $other->shop_image,
+                    'owner_name' => $other->user?->name,
+                    'url' => route('partner-shops.show', ['profile' => $other->id, 'slug' => $otherSlug]),
+                ];
+            })
+            ->values();
+
+        return Inertia::render('Shop/PartnerShopShow', [
+            'shop' => [
+                'id' => $profile->id,
+                'slug' => $canonicalSlug,
+                'shop_name' => $profile->shop_name,
+                'shop_address' => $profile->shop_address,
+                'shop_image' => $profile->shop_image,
+                'owner_name' => $profile->user?->name,
+                'phone' => $maskedPhone,
+                'approved_at' => $profile->approved_at?->format('M Y'),
+                'url' => $canonicalUrl,
+            ],
+            'otherShops' => $otherShops,
+            'seoMeta' => $seoMeta,
+        ])->withViewData([
+            'seo' => $seoMeta,
+        ]);
+    }
+
     public function sitemap(): \Illuminate\Http\Response
     {
         $urls = [];
@@ -338,6 +468,23 @@ class ShopController extends Controller
                 'lastmod' => ($product->updated_at ?? now())->toAtomString(),
                 'changefreq' => 'weekly',
                 'priority' => '0.9',
+            ];
+        }
+
+        $partnerShops = RetailerProfile::where('status', 'VERIFIED')
+            ->whereNotNull('shop_image')
+            ->where('shop_image', '!=', '')
+            ->whereHas('user', fn ($q) => $q->where('is_active', true))
+            ->orderBy('id')
+            ->get(['id', 'shop_name', 'updated_at']);
+
+        foreach ($partnerShops as $shopProfile) {
+            $shopSlug = Str::slug($shopProfile->shop_name ?: 'partner-shop') ?: 'partner-shop';
+            $urls[] = [
+                'loc' => route('partner-shops.show', ['profile' => $shopProfile->id, 'slug' => $shopSlug]),
+                'lastmod' => ($shopProfile->updated_at ?? now())->toAtomString(),
+                'changefreq' => 'weekly',
+                'priority' => '0.7',
             ];
         }
 

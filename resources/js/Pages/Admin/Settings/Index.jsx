@@ -116,7 +116,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                         onClick={() => switchTab('business')}
                         className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                             activeTab === 'business'
-                                ? 'bg-white text-purple-700 shadow-xs'
+                                ? 'bg-white text-brand-800'
                                 : 'text-slate-600 hover:text-slate-900'
                         }`}
                     >
@@ -128,7 +128,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                         onClick={() => switchTab('loyalty')}
                         className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                             activeTab === 'loyalty'
-                                ? 'bg-white text-purple-700 shadow-xs'
+                                ? 'bg-white text-brand-800'
                                 : 'text-slate-600 hover:text-slate-900'
                         }`}
                     >
@@ -140,7 +140,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                         onClick={() => switchTab('delivery')}
                         className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
                             activeTab === 'delivery'
-                                ? 'bg-white text-purple-700 shadow-xs'
+                                ? 'bg-white text-brand-800'
                                 : 'text-slate-600 hover:text-slate-900'
                         }`}
                     >
@@ -152,7 +152,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                 {/* Business & Tax Details */}
                 {activeTab === 'business' && (
                 <form onSubmit={handleBusinessSubmit} className="space-y-4">
-                    <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5">
+                    <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
                         <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
                             <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
                                 <Building2 className="w-5 h-5" />
@@ -173,7 +173,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                     value={businessForm.data.store_name}
                                     onChange={(e) => businessForm.setData('store_name', e.target.value)}
                                     placeholder="Newbie Services"
-                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                                 />
                                 {businessForm.errors.store_name && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_name}</p>}
                             </div>
@@ -187,7 +187,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                     value={businessForm.data.store_proprietor}
                                     onChange={(e) => businessForm.setData('store_proprietor', e.target.value)}
                                     placeholder="Waseem Reza"
-                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                                 />
                                 {businessForm.errors.store_proprietor && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_proprietor}</p>}
                             </div>
@@ -201,7 +201,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                     value={businessForm.data.store_email}
                                     onChange={(e) => businessForm.setData('store_email', e.target.value)}
                                     placeholder="support@newbieservice.com"
-                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                                 />
                                 {businessForm.errors.store_email && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_email}</p>}
                             </div>
@@ -215,7 +215,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                     value={businessForm.data.store_phone}
                                     onChange={(e) => businessForm.setData('store_phone', e.target.value)}
                                     placeholder="+91 98765 43210"
-                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                                 />
                                 {businessForm.errors.store_phone && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_phone}</p>}
                             </div>
@@ -229,7 +229,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                     value={businessForm.data.store_gstin}
                                     onChange={(e) => businessForm.setData('store_gstin', e.target.value.toUpperCase())}
                                     placeholder="27ABCDE1234F1Z5"
-                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 uppercase focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 uppercase focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                                 />
                                 {businessForm.errors.store_gstin && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_gstin}</p>}
                             </div>
@@ -243,7 +243,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                     value={businessForm.data.store_pan}
                                     onChange={(e) => businessForm.setData('store_pan', e.target.value.toUpperCase())}
                                     placeholder="ABCDE1234F"
-                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 uppercase focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 uppercase focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                                 />
                                 {businessForm.errors.store_pan && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_pan}</p>}
                             </div>
@@ -258,7 +258,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                 value={businessForm.data.store_address}
                                 onChange={(e) => businessForm.setData('store_address', e.target.value)}
                                 placeholder="Shop / Warehouse address, City, State - Pincode"
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                             />
                             {businessForm.errors.store_address && <p className="text-xs text-rose-500 mt-1">{businessForm.errors.store_address}</p>}
                         </div>
@@ -268,7 +268,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                         <button
                             type="submit"
                             disabled={businessForm.processing}
-                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition cursor-pointer"
                         >
                             <Save className="w-4 h-4" />
                             <span>{businessForm.processing ? 'Saving...' : 'Save Business Details'}</span>
@@ -280,9 +280,9 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                 {activeTab === 'loyalty' && (
                 <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Membership Plan Configuration */}
-                <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5">
+                <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
                     <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-                        <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                        <div className="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
                             <ShieldCheck className="w-5 h-5" />
                         </div>
                         <div>
@@ -302,7 +302,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                 step="0.01"
                                 value={data.membership_fee}
                                 onChange={(e) => handleFeeChange(e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                             />
                             {errors.membership_fee && <p className="text-xs text-rose-500 mt-1">{errors.membership_fee}</p>}
                         </div>
@@ -317,7 +317,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                 step="1"
                                 value={extraJoinPoints}
                                 onChange={(e) => handleExtraPointsChange(e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                             />
                             {(() => {
                                 const feeNum = Math.max(0, Number(data.membership_fee) || 0);
@@ -325,7 +325,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                 const extraPts = Math.max(0, Number(extraJoinPoints) || 0);
                                 const totalPts = basePts + extraPts;
                                 return (
-                                    <p className="text-[11px] font-semibold text-purple-700 mt-1.5">
+                                    <p className="text-[11px] font-semibold text-brand-800 mt-1.5">
                                         Base: {basePts.toLocaleString()} pts (₹{feeNum}) + Extra: {extraPts.toLocaleString()} pts = {totalPts.toLocaleString()} total pts
                                     </p>
                                 );
@@ -339,7 +339,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                             type="checkbox"
                             checked={data.require_membership_for_order}
                             onChange={(e) => setData('require_membership_for_order', e.target.checked)}
-                            className="mt-0.5 rounded accent-purple-600"
+                            className="mt-0.5 rounded accent-brand-700"
                         />
                         <div>
                             <span className="text-xs font-bold text-slate-900 block">
@@ -352,7 +352,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                     </label>
 
                     {data.require_membership_for_order && (
-                        <div className="p-4 rounded-xl bg-purple-50/40 border border-purple-100 space-y-2.5">
+                        <div className="p-4 rounded-xl bg-brand-50/40 border border-brand-100 space-y-2.5">
                             <span className="block text-xs font-bold text-slate-900">
                                 Who requires membership to place orders?
                             </span>
@@ -360,7 +360,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                 <label
                                     className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition ${
                                         data.membership_required_for === 'retailer'
-                                            ? 'bg-white border-purple-400 shadow-xs'
+                                            ? 'bg-white border-brand-500'
                                             : 'bg-white/60 border-slate-200/80 hover:border-slate-300'
                                     }`}
                                 >
@@ -370,7 +370,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                         value="retailer"
                                         checked={data.membership_required_for === 'retailer'}
                                         onChange={() => setData('membership_required_for', 'retailer')}
-                                        className="mt-0.5 accent-purple-600"
+                                        className="mt-0.5 accent-brand-700"
                                     />
                                     <div>
                                         <span className="text-xs font-bold text-slate-900 block">Retailers Only</span>
@@ -383,7 +383,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                 <label
                                     className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition ${
                                         data.membership_required_for === 'both'
-                                            ? 'bg-white border-purple-400 shadow-xs'
+                                            ? 'bg-white border-brand-500'
                                             : 'bg-white/60 border-slate-200/80 hover:border-slate-300'
                                     }`}
                                 >
@@ -393,7 +393,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                         value="both"
                                         checked={data.membership_required_for === 'both'}
                                         onChange={() => setData('membership_required_for', 'both')}
-                                        className="mt-0.5 accent-purple-600"
+                                        className="mt-0.5 accent-brand-700"
                                     />
                                     <div>
                                         <span className="text-xs font-bold text-slate-900 block">Customers &amp; Retailers</span>
@@ -411,7 +411,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                 </div>
 
                 {/* Loyalty Point Value Configuration */}
-                <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5">
+                <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
                     <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
                         <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                             <Coins className="w-5 h-5" />
@@ -433,7 +433,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                 step="1"
                                 value={data.points_per_rupee}
                                 onChange={(e) => handleRateChange(e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                             />
                             {errors.points_per_rupee && <p className="text-xs text-rose-500 mt-1">{errors.points_per_rupee}</p>}
                         </div>
@@ -449,7 +449,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                 disabled={!data.earn_points_on_order}
                                 value={data.points_per_100_rupees}
                                 onChange={(e) => setData('points_per_100_rupees', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 disabled:bg-slate-100 disabled:text-slate-400"
+                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 disabled:bg-slate-100 disabled:text-slate-400"
                             />
                             {errors.points_per_100_rupees && <p className="text-xs text-rose-500 mt-1">{errors.points_per_100_rupees}</p>}
                         </div>
@@ -460,7 +460,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                             type="checkbox"
                             checked={data.earn_points_on_order}
                             onChange={(e) => setData('earn_points_on_order', e.target.checked)}
-                            className="mt-0.5 rounded accent-purple-600"
+                            className="mt-0.5 rounded accent-brand-700"
                         />
                         <div>
                             <span className="text-xs font-bold text-slate-900 block">
@@ -477,7 +477,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                             type="checkbox"
                             checked={data.level_up_rewards_enabled}
                             onChange={(e) => setData('level_up_rewards_enabled', e.target.checked)}
-                            className="mt-0.5 rounded accent-purple-600"
+                            className="mt-0.5 rounded accent-brand-700"
                         />
                         <div>
                             <span className="text-xs font-bold text-slate-900 block">
@@ -489,7 +489,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                         </div>
                     </label>
 
-                    <div className="p-4 rounded-xl bg-purple-50/70 border border-purple-100 text-xs text-purple-900 space-y-1">
+                    <div className="p-4 rounded-xl bg-brand-50/70 border border-brand-100 text-xs text-brand-800 space-y-1">
                         <p className="font-bold">Live Preview:</p>
                         <p>&bull; Conversion rate: <span className="font-bold">{pointsPerRupee} Points = ₹1.00</span></p>
                         <p>&bull; Member pays <span className="font-bold">₹{data.membership_fee || 0}/month</span> and receives <span className="font-bold">{Number(data.membership_bonus_points || 0).toLocaleString()} Points</span> (worth <span className="font-bold">₹{bonusWorth}</span>)</p>
@@ -511,7 +511,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-700 hover:bg-brand-800 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition cursor-pointer"
                     >
                         <Save className="w-4 h-4" />
                         <span>{processing ? 'Saving...' : 'Save Settings'}</span>
@@ -522,7 +522,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
 
                 {activeTab === 'delivery' && (
                     <form onSubmit={handleDeliverySubmit} className="space-y-6">
-                        <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5">
+                        <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
                             <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
                                 <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                                     <Truck className="w-5 h-5" />
@@ -542,7 +542,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                                     onChange={(e) =>
                                         deliveryForm.setData('delivery_charge_enabled', e.target.checked)
                                     }
-                                    className="mt-0.5 rounded accent-purple-600"
+                                    className="mt-0.5 rounded accent-brand-700"
                                 />
                                 <div>
                                     <span className="text-xs font-bold text-slate-900 block">
@@ -631,7 +631,7 @@ export default function Index({ settings, business = {}, delivery = {} }) {
                             <button
                                 type="submit"
                                 disabled={deliveryForm.processing}
-                                className="inline-flex items-center gap-2 px-5 py-2.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-700 hover:bg-brand-800 disabled:opacity-60 text-white text-xs font-bold rounded-xl transition cursor-pointer"
                             >
                                 <Save className="w-4 h-4" />
                                 <span>{deliveryForm.processing ? 'Saving...' : 'Save Delivery Settings'}</span>

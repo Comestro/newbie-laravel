@@ -77,14 +77,14 @@ export default function SalesRevenueChart({
     };
 
     return (
-        <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-xs space-y-4">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                     <div className="flex items-center gap-2">
                         <div
                             className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                                isEmerald ? 'bg-emerald-50 text-emerald-600' : 'bg-purple-50 text-purple-600'
+                                isEmerald ? 'bg-emerald-50 text-emerald-600' : 'bg-brand-50 text-brand-700'
                             }`}
                         >
                             <TrendingUp className="w-4 h-4" />
@@ -123,7 +123,7 @@ export default function SalesRevenueChart({
                             }}
                             className={`px-3 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${
                                 range === tab.key
-                                    ? `bg-white shadow-2xs ${isEmerald ? 'text-emerald-700' : 'text-purple-700'}`
+                                    ? `bg-white ${isEmerald ? 'text-emerald-700' : 'text-brand-800'}`
                                     : 'text-slate-500 hover:text-slate-800'
                             }`}
                         >
@@ -136,7 +136,7 @@ export default function SalesRevenueChart({
             {/* Legend */}
             <div className="flex items-center gap-5 text-[11px] font-semibold text-slate-500">
                 <span className="inline-flex items-center gap-1.5">
-                    <span className={`w-2.5 h-2.5 rounded-full ${isEmerald ? 'bg-emerald-600' : 'bg-purple-600'}`} />
+                    <span className={`w-2.5 h-2.5 rounded-full ${isEmerald ? 'bg-emerald-600' : 'bg-brand-700'}`} />
                     {metricLabel} (₹)
                 </span>
                 <span className="inline-flex items-center gap-1.5">
@@ -269,7 +269,7 @@ export default function SalesRevenueChart({
                 {/* Floating Tooltip */}
                 {activePoint && (
                     <div
-                        className="pointer-events-none absolute top-2 z-10 rounded-xl bg-slate-900 text-white px-3 py-2 text-[11px] shadow-lg"
+                        className="pointer-events-none absolute top-2 z-10 rounded-xl bg-slate-900 text-white px-3 py-2 text-[11px]"
                         style={{
                             left: `${Math.min(78, Math.max(8, (activePoint.x / width) * 100))}%`,
                             transform: 'translateX(-50%)',
@@ -277,7 +277,7 @@ export default function SalesRevenueChart({
                     >
                         <p className="font-bold text-slate-200 mb-1">{activePoint.label}</p>
                         <p className="flex items-center justify-between gap-3">
-                            <span className="text-purple-300">Revenue:</span>
+                            <span className="text-brand-200">Revenue:</span>
                             <span className="font-bold">₹{Number(activePoint.revenue).toLocaleString('en-IN')}</span>
                         </p>
                         <p className="flex items-center justify-between gap-3">

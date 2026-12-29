@@ -6,19 +6,21 @@ export default function LoyaltyCoinPill() {
     const { url, props } = usePage();
     const user = props?.auth?.user;
 
+    if (!user) return null;
+
     return (
         <Link
-            href={user ? '/loyalty' : '/login'}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border text-xs font-bold transition shrink-0 ${
+            href="/loyalty"
+            className={`inline-flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-lg border text-xs font-semibold transition shrink-0 tabular-nums select-none ${
                 url.startsWith('/loyalty')
-                    ? 'bg-amber-100 border-amber-300 text-amber-800'
-                    : 'bg-amber-50/80 hover:bg-amber-100 border-amber-200/80 text-amber-700'
+                    ? 'bg-amber-100 border-amber-300 text-amber-900'
+                    : 'bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-800'
             }`}
-            aria-label="Loyalty Coins"
-            title={user ? `Loyalty Points: ${user.loyalty_points ?? 0}` : 'Loyalty Coins'}
+            aria-label={`Loyalty Points: ${user.loyalty_points ?? 0}`}
+            title={`Loyalty Points: ${user.loyalty_points ?? 0}`}
         >
-            <Coins className="w-4 h-4 text-amber-500 shrink-0" />
-            <span>{user ? (user.loyalty_points ?? 0) : 'Coins'}</span>
+            <Coins className="w-4 h-4 text-amber-600 shrink-0" />
+            <span>{Number(user.loyalty_points ?? 0).toLocaleString('en-IN')}</span>
         </Link>
     );
 }

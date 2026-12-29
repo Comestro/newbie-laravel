@@ -73,7 +73,7 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                         onClick={() => handleFilter('ALL')}
                         className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                             currentStatus === 'ALL'
-                                ? 'bg-purple-600 text-white'
+                                ? 'bg-brand-700 text-white'
                                 : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
                         }`}
                     >
@@ -84,7 +84,7 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                         onClick={() => handleFilter('PENDING')}
                         className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                             currentStatus === 'PENDING'
-                                ? 'bg-purple-600 text-white'
+                                ? 'bg-brand-700 text-white'
                                 : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
                         }`}
                     >
@@ -95,7 +95,7 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                         onClick={() => handleFilter('VERIFIED')}
                         className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                             currentStatus === 'VERIFIED'
-                                ? 'bg-purple-600 text-white'
+                                ? 'bg-brand-700 text-white'
                                 : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
                         }`}
                     >
@@ -106,7 +106,7 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                         onClick={() => handleFilter('REJECTED')}
                         className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                             currentStatus === 'REJECTED'
-                                ? 'bg-purple-600 text-white'
+                                ? 'bg-brand-700 text-white'
                                 : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
                         }`}
                     >
@@ -125,7 +125,7 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                 </div>
 
                 {/* Table */}
-                <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
+                <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
                             <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
@@ -189,7 +189,7 @@ export default function ReviewRetailer({ requests = [], currentStatus = 'ALL', f
                                                 <div className="flex items-center justify-end gap-2">
                                                     <Link
                                                         href={route('admin.reviewretailer.show', u.id)}
-                                                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-lg transition"
+                                                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-brand-800 bg-brand-50 hover:bg-brand-100 rounded-lg transition"
                                                     >
                                                         <Eye className="w-3.5 h-3.5" />
                                                         <span>View</span>

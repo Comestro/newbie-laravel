@@ -83,6 +83,10 @@ Route::middleware('guest')->group(function () {
 });
 Route::get('/search/suggestions', [ShopController::class, 'liveSearch'])->name('search.suggestions');
 Route::get('/product/{product:slug}', [ShopController::class, 'show'])->name('product.show');
+Route::get('/partner-shops/{profile}-{slug?}', [ShopController::class, 'partnerShop'])
+    ->whereNumber('profile')
+    ->where('slug', '[a-z0-9-]+')
+    ->name('partner-shops.show');
 Route::get('/pincode/{pincode}', [CustomerPortalController::class, 'lookupPincode'])
     ->where('pincode', '\d{6}')
     ->name('pincode.lookup');

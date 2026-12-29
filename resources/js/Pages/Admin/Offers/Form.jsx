@@ -47,7 +47,7 @@ export default function Form({ offer = null, categories = [] }) {
         >
             <Head title={`${isEditing ? 'Edit' : 'Create'} Offer - Admin Console`} />
 
-            <form onSubmit={handleSubmit} noValidate className="max-w-2xl bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5">
+            <form onSubmit={handleSubmit} noValidate className="max-w-2xl bg-white rounded-xl border border-slate-200 p-6 space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="sm:col-span-2">
                         <label className="block text-xs font-semibold text-slate-700 mb-1.5">Offer Title *</label>
@@ -56,7 +56,7 @@ export default function Form({ offer = null, categories = [] }) {
                             value={data.title}
                             onChange={(e) => setData('title', e.target.value)}
                             placeholder="e.g. New User ₹100 Off or 10% Off on Milk"
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         />
                         {errors.title && <p className="text-xs text-rose-500 mt-1">{errors.title}</p>}
                     </div>
@@ -66,7 +66,7 @@ export default function Form({ offer = null, categories = [] }) {
                         <select
                             value={data.audience}
                             onChange={(e) => setData('audience', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 bg-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 bg-white focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         >
                             <option value="ALL">All Users (Special Discount)</option>
                             <option value="NEW_USERS">New Users (First Order)</option>
@@ -81,7 +81,7 @@ export default function Form({ offer = null, categories = [] }) {
                         <select
                             value={data.scope}
                             onChange={(e) => setData('scope', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 bg-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 bg-white focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         >
                             <option value="ALL_PRODUCTS">All Products</option>
                             <option value="CATEGORY">Specific Category (+ Subcategories)</option>
@@ -95,7 +95,7 @@ export default function Form({ offer = null, categories = [] }) {
                             <select
                                 value={data.category_id}
                                 onChange={(e) => setData('category_id', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 bg-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 bg-white focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                             >
                                 <option value="">-- Choose Category --</option>
                                 {categories.map((cat) => (
@@ -113,7 +113,7 @@ export default function Form({ offer = null, categories = [] }) {
                         <select
                             value={data.type}
                             onChange={(e) => setData('type', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 bg-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 bg-white focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         >
                             <option value="FIXED">Flat Amount (₹)</option>
                             <option value="PERCENT">Percentage (%)</option>
@@ -131,7 +131,7 @@ export default function Form({ offer = null, categories = [] }) {
                             step="0.01"
                             value={data.value}
                             onChange={(e) => setData('value', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         />
                         {errors.value && <p className="text-xs text-rose-500 mt-1">{errors.value}</p>}
                     </div>
@@ -146,7 +146,7 @@ export default function Form({ offer = null, categories = [] }) {
                             step="0.01"
                             value={data.min_order_amount}
                             onChange={(e) => setData('min_order_amount', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         />
                         {errors.min_order_amount && <p className="text-xs text-rose-500 mt-1">{errors.min_order_amount}</p>}
                     </div>
@@ -162,7 +162,7 @@ export default function Form({ offer = null, categories = [] }) {
                                 step="0.01"
                                 value={data.max_discount_amount}
                                 onChange={(e) => setData('max_discount_amount', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                             />
                             {errors.max_discount_amount && <p className="text-xs text-rose-500 mt-1">{errors.max_discount_amount}</p>}
                         </div>
@@ -175,7 +175,7 @@ export default function Form({ offer = null, categories = [] }) {
                             value={data.badge_text}
                             onChange={(e) => setData('badge_text', e.target.value)}
                             placeholder="e.g. ₹100 OFF"
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         />
                         {errors.badge_text && <p className="text-xs text-rose-500 mt-1">{errors.badge_text}</p>}
                     </div>
@@ -186,7 +186,7 @@ export default function Form({ offer = null, categories = [] }) {
                             type="date"
                             value={data.starts_at}
                             onChange={(e) => setData('starts_at', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         />
                         {errors.starts_at && <p className="text-xs text-rose-500 mt-1">{errors.starts_at}</p>}
                     </div>
@@ -197,7 +197,7 @@ export default function Form({ offer = null, categories = [] }) {
                             type="date"
                             value={data.expires_at}
                             onChange={(e) => setData('expires_at', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         />
                         {errors.expires_at && <p className="text-xs text-rose-500 mt-1">{errors.expires_at}</p>}
                     </div>
@@ -209,7 +209,7 @@ export default function Form({ offer = null, categories = [] }) {
                             value={data.description}
                             onChange={(e) => setData('description', e.target.value)}
                             placeholder="Short description shown at checkout"
-                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         />
                         {errors.description && <p className="text-xs text-rose-500 mt-1">{errors.description}</p>}
                     </div>
@@ -220,7 +220,7 @@ export default function Form({ offer = null, categories = [] }) {
                         type="checkbox"
                         checked={data.is_active}
                         onChange={(e) => setData('is_active', e.target.checked)}
-                        className="rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                        className="rounded border-slate-300 text-brand-700 focus:ring-brand-500"
                     />
                     <span>Offer is active and auto-applies at checkout</span>
                 </label>
@@ -229,7 +229,7 @@ export default function Form({ offer = null, categories = [] }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl shadow-xs transition disabled:opacity-50 cursor-pointer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold rounded-xl transition disabled:opacity-50 cursor-pointer"
                     >
                         <Save className="w-3.5 h-3.5" />
                         <span>{isEditing ? 'Update Offer' : 'Create Offer'}</span>

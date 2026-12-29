@@ -15,7 +15,7 @@ class BannerSeeder extends Seeder
 
         Banner::insert([
             [
-                'banner_image' => 'https://ik.imagekit.io/man96/banners/milk-banner_aUC2xXq5f.svg',
+                'banner_image' => '/images/banners/milk-dairy-ai.jpg',
                 'cta_link' => '/?category=milk',
                 'sort_order' => 1,
                 'is_active' => true,
@@ -23,7 +23,7 @@ class BannerSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'banner_image' => 'https://ik.imagekit.io/man96/banners/water-banner_-zrZ9b3kN.svg',
+                'banner_image' => '/images/banners/water-ai.jpg',
                 'cta_link' => '/?category=water',
                 'sort_order' => 2,
                 'is_active' => true,
@@ -31,7 +31,7 @@ class BannerSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
-                'banner_image' => 'https://ik.imagekit.io/man96/banners/lassi-banner_sYGKrSaUq.svg',
+                'banner_image' => '/images/banners/beverages-ai.jpg',
                 'cta_link' => '/?category=lassi-and-beverages',
                 'sort_order' => 3,
                 'is_active' => true,

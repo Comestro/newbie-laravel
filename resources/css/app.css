@@ -1,13 +1,21 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 @theme {
-    --font-sans: "Figtree", "Inter", sans-serif;
-    --color-primary-50: #eff6ff;
-    --color-primary-100: #dbeafe;
-    --color-primary-500: #3b82f6;
-    --color-primary-600: #2563eb;
-    --color-primary-700: #1d4ed8;
+    --font-sans: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    --color-primary-50: #f8f2fc;
+    --color-primary-100: #efe1f9;
+    --color-primary-500: #a855da;
+    --color-primary-600: #9a4ad1;
+    --color-primary-700: #7e33b3;
+    --color-primary-800: #5f258a;
+    --color-brand-50: #f8f2fc;
+    --color-brand-100: #efe1f9;
+    --color-brand-200: #dfc3f3;
+    --color-brand-500: #a855da;
+    --color-brand-600: #9a4ad1;
+    --color-brand-700: #7e33b3;
+    --color-brand-800: #5f258a;
 }
 
 .scrollbar-none {
@@ -17,4 +25,25 @@
 
 .scrollbar-none::-webkit-scrollbar {
     display: none;
+}
+
+/* Native Android app feel utilities */
+html,
+body {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+}
+
+button,
+a,
+[role="button"] {
+    touch-action: manipulation;
+}
+
+.pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
 }

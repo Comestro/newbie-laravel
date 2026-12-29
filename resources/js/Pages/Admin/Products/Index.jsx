@@ -142,7 +142,7 @@ export default function Index({ products, categories = [], filters = {} }) {
 
             <div className="space-y-4">
                 {/* Search & Filters */}
-                <div className="bg-white rounded-xl border border-slate-100 p-3 shadow-xs">
+                <div className="bg-white rounded-xl border border-slate-200 p-3">
                     <div className="flex flex-wrap items-center gap-2.5">
                         <SearchBar
                             value={search}
@@ -160,7 +160,7 @@ export default function Index({ products, categories = [], filters = {} }) {
                                 setCategoryId(val);
                                 applyProductFilter({ category_id: val });
                             }}
-                            className="text-xs px-3 py-2 rounded-lg border border-slate-200/80 bg-white text-slate-700 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="text-xs px-3 py-2 rounded-lg border border-slate-200/80 bg-white text-slate-700 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         >
                             <option value="">All Categories</option>
                             {categories.map((c) => (
@@ -177,7 +177,7 @@ export default function Index({ products, categories = [], filters = {} }) {
                                 setStatus(val);
                                 applyProductFilter({ status: val });
                             }}
-                            className="text-xs px-3 py-2 rounded-lg border border-slate-200/80 bg-white text-slate-700 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            className="text-xs px-3 py-2 rounded-lg border border-slate-200/80 bg-white text-slate-700 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                         >
                             <option value="">All Statuses</option>
                             <option value="active">Active</option>
@@ -197,7 +197,7 @@ export default function Index({ products, categories = [], filters = {} }) {
                 </div>
 
                 {/* Products Table */}
-                <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
+                <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
                             <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
@@ -225,7 +225,7 @@ export default function Index({ products, categories = [], filters = {} }) {
                                                 </p>
                                                 <Link
                                                     href={route('admin.products.create')}
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-600 text-white rounded-lg text-xs font-semibold hover:bg-purple-700 transition"
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-700 text-white rounded-lg text-xs font-semibold hover:bg-brand-800 transition"
                                                 >
                                                     <Plus className="w-3.5 h-3.5" />
                                                     <span>Add Product</span>
@@ -251,7 +251,7 @@ export default function Index({ products, categories = [], filters = {} }) {
                                                         </div>
                                                         <div>
                                                             <h4 className="font-bold text-slate-900 leading-snug">{prod.name}</h4>
-                                                            <p className="text-[11px] text-purple-600 font-semibold">{prod.brand}</p>
+                                                            <p className="text-[11px] text-brand-700 font-semibold">{prod.brand}</p>
                                                         </div>
                                                     </div>
                                                 </td>
@@ -261,7 +261,7 @@ export default function Index({ products, categories = [], filters = {} }) {
                                                     </span>
                                                 </td>
                                                 <td className="py-3 px-4 text-center">
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700">
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-50 text-brand-800">
                                                         {prod.variants_count ?? prod.variants?.length ?? 0}
                                                     </span>
                                                 </td>
@@ -303,7 +303,7 @@ export default function Index({ products, categories = [], filters = {} }) {
                                                         </button>
                                                         <Link
                                                             href={route('admin.products.edit', prod.id)}
-                                                            className="p-1.5 text-slate-400 hover:text-purple-600 rounded-lg hover:bg-slate-100 transition"
+                                                            className="p-1.5 text-slate-400 hover:text-brand-700 rounded-lg hover:bg-slate-100 transition"
                                                             title="Edit Product"
                                                         >
                                                             <Edit className="w-3.5 h-3.5" />
@@ -342,7 +342,7 @@ export default function Index({ products, categories = [], filters = {} }) {
                                         dangerouslySetInnerHTML={{ __html: link.label }}
                                         className={`px-2.5 py-1 rounded text-xs transition ${
                                             link.active
-                                                ? 'bg-purple-600 text-white font-bold'
+                                                ? 'bg-brand-700 text-white font-bold'
                                                 : !link.url
                                                 ? 'text-slate-300 pointer-events-none'
                                                 : 'text-slate-600 hover:bg-slate-100'
@@ -372,11 +372,11 @@ export default function Index({ products, categories = [], filters = {} }) {
 
             {qtyModal.isOpen && qtyModal.product && createPortal(
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[1px]"
+                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40"
                     onClick={() => !qtyModal.loading && setQtyModal({ isOpen: false, product: null, quantities: {}, loading: false })}
                 >
                     <div
-                        className="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden"
+                        className="w-full max-w-lg bg-white rounded-xl border border-slate-200 overflow-hidden"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="px-5 py-4 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between gap-3">
@@ -406,7 +406,7 @@ export default function Index({ products, categories = [], filters = {} }) {
                                         return (
                                             <div
                                                 key={variant.id}
-                                                className="p-3.5 rounded-xl border border-slate-100 bg-slate-50/60 flex items-center justify-between gap-4 text-xs"
+                                                className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-4 text-xs"
                                             >
                                                 <div className="min-w-0">
                                                     <p className="font-bold text-slate-900 truncate">
@@ -439,7 +439,7 @@ export default function Index({ products, categories = [], filters = {} }) {
                                                                 },
                                                             }))
                                                         }
-                                                        className="w-24 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-900 text-center focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none"
+                                                        className="w-24 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-900 text-center focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none"
                                                     />
                                                 </div>
                                             </div>
@@ -460,7 +460,7 @@ export default function Index({ products, categories = [], filters = {} }) {
                                 <button
                                     type="submit"
                                     disabled={qtyModal.loading}
-                                    className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold transition cursor-pointer"
+                                    className="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 disabled:opacity-60 text-white text-xs font-bold transition cursor-pointer"
                                 >
                                     {qtyModal.loading ? 'Updating...' : 'Save Quantity'}
                                 </button>

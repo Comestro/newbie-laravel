@@ -50,7 +50,7 @@ export default function Form({ banner = null }) {
 
             <form
                 onSubmit={handleSubmit}
-                className="max-w-xl bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5 text-xs"
+                className="max-w-xl bg-white rounded-xl border border-slate-200 p-6 space-y-5 text-xs"
             >
                 {/* Banner Image Upload */}
                 <div>
@@ -60,7 +60,7 @@ export default function Form({ banner = null }) {
 
                     <label className="block cursor-pointer group">
                         {imagePreview ? (
-                            <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 h-44">
+                            <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 h-44">
                                 <img
                                     src={imagePreview}
                                     alt="Banner preview"
@@ -72,8 +72,8 @@ export default function Form({ banner = null }) {
                                 </div>
                             </div>
                         ) : (
-                            <div className="h-44 rounded-2xl border-2 border-dashed border-slate-200 group-hover:border-purple-400 bg-slate-50/70 flex flex-col items-center justify-center text-slate-400 transition">
-                                <ImageIcon className="w-8 h-8 mb-2 text-slate-300 group-hover:text-purple-500 transition" />
+                            <div className="h-44 rounded-xl border-2 border-dashed border-slate-200 group-hover:border-brand-500 bg-slate-50/70 flex flex-col items-center justify-center text-slate-400 transition">
+                                <ImageIcon className="w-8 h-8 mb-2 text-slate-300 group-hover:text-brand-500 transition" />
                                 <span className="font-semibold text-slate-600">Click to upload banner image</span>
                                 <span className="text-[11px] text-slate-400 mt-0.5">PNG, JPG, WEBP up to 5MB</span>
                             </div>
@@ -91,7 +91,7 @@ export default function Form({ banner = null }) {
                             value={data.cta_link}
                             onChange={(e) => setData('cta_link', e.target.value)}
                             placeholder="/"
-                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-900 font-mono focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none"
+                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-900 font-mono focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none"
                         />
                         {errors.cta_link && <p className="text-rose-600 mt-1">{errors.cta_link}</p>}
                     </div>
@@ -103,7 +103,7 @@ export default function Form({ banner = null }) {
                             min="0"
                             value={data.sort_order}
                             onChange={(e) => setData('sort_order', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none"
+                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none"
                         />
                         {errors.sort_order && <p className="text-rose-600 mt-1">{errors.sort_order}</p>}
                     </div>
@@ -114,7 +114,7 @@ export default function Form({ banner = null }) {
                         type="checkbox"
                         checked={data.is_active}
                         onChange={(e) => setData('is_active', e.target.checked)}
-                        className="rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                        className="rounded border-slate-300 text-brand-700 focus:ring-brand-500"
                     />
                     <span className="font-semibold text-slate-700">Active (visible on home page)</span>
                 </label>
@@ -123,7 +123,7 @@ export default function Form({ banner = null }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white font-bold rounded-xl shadow-xs transition cursor-pointer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-700 hover:bg-brand-800 disabled:opacity-60 text-white font-bold rounded-xl transition cursor-pointer"
                     >
                         <Save className="w-4 h-4" />
                         <span>{processing ? 'Saving...' : isEdit ? 'Update Banner' : 'Upload Banner'}</span>

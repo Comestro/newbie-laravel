@@ -12,7 +12,7 @@ function PasswordField({ label, value, onChange, visible, onToggle, error, toggl
                     type={visible ? 'text' : 'password'}
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 pr-10 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 pr-10 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                 />
                 <button
                     type="button"
@@ -83,7 +83,7 @@ export default function Form({ staff = null, availableModules = {} }) {
             <Head title={`${isEdit ? 'Edit Staff' : 'Add Staff'} - Admin Console`} />
 
             <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-4">
+                <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
                     <h2 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3">
                         Staff Account Details
                     </h2>
@@ -95,7 +95,7 @@ export default function Form({ staff = null, availableModules = {} }) {
                                 type="text"
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 capitalize"
+                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 capitalize"
                             />
                             {errors.name && <p className="text-xs text-rose-500 mt-1">{errors.name}</p>}
                         </div>
@@ -106,7 +106,7 @@ export default function Form({ staff = null, availableModules = {} }) {
                                 type="email"
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                             />
                             {errors.email && <p className="text-xs text-rose-500 mt-1">{errors.email}</p>}
                         </div>
@@ -120,7 +120,7 @@ export default function Form({ staff = null, availableModules = {} }) {
                                 value={data.phone}
                                 onChange={(e) => setData('phone', e.target.value)}
                                 placeholder="10-digit mobile number"
-                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                             />
                             {errors.phone && <p className="text-xs text-rose-500 mt-1">{errors.phone}</p>}
                         </div>
@@ -131,7 +131,7 @@ export default function Form({ staff = null, availableModules = {} }) {
                                     type="checkbox"
                                     checked={data.is_active}
                                     onChange={(e) => setData('is_active', e.target.checked)}
-                                    className="rounded accent-purple-600"
+                                    className="rounded accent-brand-700"
                                 />
                                 <span className="text-xs font-bold text-slate-800">Account Active</span>
                             </label>
@@ -159,10 +159,10 @@ export default function Form({ staff = null, availableModules = {} }) {
                 </div>
 
                 {/* Module Permissions */}
-                <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-4">
+                <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                         <div className="flex items-center gap-2">
-                            <Shield className="w-4 h-4 text-purple-600" />
+                            <Shield className="w-4 h-4 text-brand-700" />
                             <div>
                                 <h2 className="text-sm font-bold text-slate-900">Module &amp; Feature Access</h2>
                                 <p className="text-[11px] text-slate-400">
@@ -174,7 +174,7 @@ export default function Form({ staff = null, availableModules = {} }) {
                             <button
                                 type="button"
                                 onClick={selectAll}
-                                className="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 text-[11px] font-semibold hover:bg-purple-100 transition cursor-pointer"
+                                className="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-800 text-[11px] font-semibold hover:bg-brand-100 transition cursor-pointer"
                             >
                                 Select All
                             </button>
@@ -198,14 +198,14 @@ export default function Form({ staff = null, availableModules = {} }) {
                                     onClick={() => toggleModule(key)}
                                     className={`text-left p-3.5 rounded-xl border transition cursor-pointer flex items-start gap-3 ${
                                         checked
-                                            ? 'bg-purple-50/70 border-purple-400 shadow-2xs'
+                                            ? 'bg-brand-50/70 border-brand-500'
                                             : 'bg-white border-slate-200/80 hover:border-slate-300'
                                     }`}
                                 >
                                     <span
                                         className={`mt-0.5 w-4 h-4 rounded flex items-center justify-center border shrink-0 transition ${
                                             checked
-                                                ? 'bg-purple-600 border-purple-600 text-white'
+                                                ? 'bg-brand-700 border-brand-700 text-white'
                                                 : 'bg-white border-slate-300'
                                         }`}
                                     >
@@ -230,7 +230,7 @@ export default function Form({ staff = null, availableModules = {} }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white px-6 py-2.5 rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
+                        className="inline-flex items-center gap-2 bg-brand-700 hover:bg-brand-800 disabled:opacity-60 text-white px-6 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer"
                     >
                         <Save className="w-4 h-4" />
                         <span>{processing ? 'Saving...' : isEdit ? 'Update Staff' : 'Create Staff'}</span>

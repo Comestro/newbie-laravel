@@ -60,10 +60,10 @@ export default function CustomerShow({ customer, orders = [], loyaltyTransaction
             <div className="space-y-6">
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                     {/* Customer Details */}
-                    <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-5">
+                    <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-6 space-y-5">
                         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                                <User className="w-4 h-4 text-purple-600" />
+                                <User className="w-4 h-4 text-brand-700" />
                                 <span>Customer Information</span>
                             </h2>
                             <div className="flex items-center gap-2">
@@ -71,7 +71,7 @@ export default function CustomerShow({ customer, orders = [], loyaltyTransaction
                                     <button
                                         type="button"
                                         onClick={startEditing}
-                                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg text-purple-600 bg-purple-50 hover:bg-purple-100 transition cursor-pointer"
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg text-brand-700 bg-brand-50 hover:bg-brand-100 transition cursor-pointer"
                                     >
                                         <Pencil className="w-3 h-3" />
                                         <span>Edit</span>
@@ -111,7 +111,7 @@ export default function CustomerShow({ customer, orders = [], loyaltyTransaction
                                             type="text"
                                             value={data.name}
                                             onChange={(e) => setData('name', e.target.value)}
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                                             required
                                         />
                                         {errors.name && <p className="text-[11px] text-rose-600 mt-1">{errors.name}</p>}
@@ -125,7 +125,7 @@ export default function CustomerShow({ customer, orders = [], loyaltyTransaction
                                             type="email"
                                             value={data.email}
                                             onChange={(e) => setData('email', e.target.value)}
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                                             required
                                         />
                                         {errors.email && <p className="text-[11px] text-rose-600 mt-1">{errors.email}</p>}
@@ -140,7 +140,7 @@ export default function CustomerShow({ customer, orders = [], loyaltyTransaction
                                             value={data.phone}
                                             onChange={(e) => setData('phone', e.target.value)}
                                             placeholder="Enter phone number"
-                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 font-mono focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+                                            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 font-mono focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
                                         />
                                         {errors.phone && <p className="text-[11px] text-rose-600 mt-1">{errors.phone}</p>}
                                     </div>
@@ -159,7 +159,7 @@ export default function CustomerShow({ customer, orders = [], loyaltyTransaction
                                     <button
                                         type="submit"
                                         disabled={processing}
-                                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-xs transition cursor-pointer disabled:opacity-50"
+                                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition cursor-pointer disabled:opacity-50"
                                     >
                                         <Check className="w-3.5 h-3.5" />
                                         <span>{processing ? 'Saving...' : 'Save Changes'}</span>
@@ -194,7 +194,7 @@ export default function CustomerShow({ customer, orders = [], loyaltyTransaction
                                         <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
                                             <Coins className="w-3 h-3" /> Loyalty &amp; Membership
                                         </span>
-                                        <p className="font-bold text-purple-700 mt-1">
+                                        <p className="font-bold text-brand-800 mt-1">
                                             {Number(customer.loyalty_points || 0).toLocaleString()} pts
                                         </p>
                                     </div>
@@ -209,9 +209,9 @@ export default function CustomerShow({ customer, orders = [], loyaltyTransaction
                     </div>
 
                     {/* Saved Addresses */}
-                    <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-3">
+                    <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-3">
                         <h2 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
-                            <MapPin className="w-4 h-4 text-purple-600" />
+                            <MapPin className="w-4 h-4 text-brand-700" />
                             <span>Saved Addresses ({customer.addresses?.length || 0})</span>
                         </h2>
 
@@ -224,7 +224,7 @@ export default function CustomerShow({ customer, orders = [], loyaltyTransaction
                                         <div className="flex items-center justify-between">
                                             <span className="font-bold text-slate-900">{addr.label || 'Address'}</span>
                                             {addr.is_default && (
-                                                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-50 text-purple-700">
+                                                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-brand-50 text-brand-800">
                                                     Default
                                                 </span>
                                             )}

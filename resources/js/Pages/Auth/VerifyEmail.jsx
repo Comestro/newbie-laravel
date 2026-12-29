@@ -20,7 +20,7 @@ export default function VerifyEmail() {
             <Head title="Verify Email - Newbie Service" />
 
             <div className="space-y-6 text-center">
-                <div className="w-16 h-16 bg-purple-50 text-purple-600 rounded-full flex items-center justify-center mx-auto">
+                <div className="w-16 h-16 bg-brand-50 text-brand-700 rounded-full flex items-center justify-center mx-auto">
                     <MailCheck className="w-8 h-8" />
                 </div>
 
@@ -33,7 +33,7 @@ export default function VerifyEmail() {
                     <button
                         onClick={handleResend}
                         disabled={processing}
-                        className="w-full py-2.5 px-4 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-xs disabled:opacity-50"
+                        className="w-full py-2.5 px-4 bg-brand-700 hover:bg-brand-800 active:bg-brand-800 text-white font-semibold rounded-xl text-sm transition flex items-center justify-center gap-2  disabled:opacity-50"
                     >
                         <RefreshCw className="w-4 h-4" />
                         <span>Resend Verification Email</span>

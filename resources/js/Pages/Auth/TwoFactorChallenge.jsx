@@ -38,7 +38,7 @@ export default function TwoFactorChallenge() {
                                 value={data.code}
                                 onChange={(e) => setData('code', e.target.value)}
                                 placeholder="123456"
-                                className="w-full text-center tracking-widest text-lg font-mono py-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50 focus:bg-white text-slate-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition"
+                                className="w-full text-center tracking-widest text-lg font-mono py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-brand-700 focus:ring-2 focus:ring-purple-100 transition"
                                 autoFocus
                             />
                         </div>
@@ -53,7 +53,7 @@ export default function TwoFactorChallenge() {
                                 value={data.recovery_code}
                                 onChange={(e) => setData('recovery_code', e.target.value)}
                                 placeholder="xxxx-xxxx-xxxx"
-                                className="w-full text-center font-mono text-sm py-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50 focus:bg-white text-slate-900 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition"
+                                className="w-full text-center font-mono text-sm py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-brand-700 focus:ring-2 focus:ring-purple-100 transition"
                                 autoFocus
                             />
                         </div>
@@ -64,7 +64,7 @@ export default function TwoFactorChallenge() {
                 <button
                     type="submit"
                     disabled={processing}
-                    className="w-full py-2.5 px-4 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl text-sm shadow-xs flex items-center justify-center gap-2 transition duration-150 disabled:opacity-50"
+                    className="w-full py-2.5 px-4 bg-brand-700 hover:bg-brand-800 active:bg-brand-800 text-white font-semibold rounded-lg text-sm flex items-center justify-center gap-2 transition duration-150 disabled:opacity-50"
                 >
                     <KeyRound className="w-4 h-4" />
                     <span>Authenticate</span>
@@ -77,7 +77,7 @@ export default function TwoFactorChallenge() {
                             setRecovery(!recovery);
                             setData({ code: '', recovery_code: '' });
                         }}
-                        className="text-xs font-semibold text-purple-600 hover:text-purple-700"
+                        className="text-xs font-semibold text-brand-700 hover:text-brand-800"
                     >
                         {recovery ? 'Use an authenticator code' : 'Use a recovery code'}
                     </button>

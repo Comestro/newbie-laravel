@@ -36,30 +36,30 @@ export default function ComingSoon() {
     const launched = timeLeft.total <= 0;
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-purple-50/40 to-indigo-50/50 text-slate-800 flex flex-col justify-between px-4 py-8 sm:py-12">
+        <div className="min-h-screen bg-[#f7f6f9] text-slate-800 flex flex-col justify-between px-4 py-8 sm:py-12">
             <Head title={`Launching Soon - ${storeName}`} />
 
             <div className="max-w-3xl w-full mx-auto my-auto">
-                <div className="bg-white/95 backdrop-blur rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-10 text-center">
+                <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-10 text-center">
                     <div className="flex justify-center mb-6">
                         <img src="/logo.png" alt={storeName} width="160" height="36" className="h-9 w-auto" />
                     </div>
 
-                    <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-purple-50 border border-purple-100 text-purple-700 text-xs font-bold mb-4">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-brand-50 border border-brand-200 text-brand-800 text-xs font-semibold mb-4">
                         <Clock className="w-3.5 h-3.5" />
                         <span>{launched ? 'We Are Live!' : 'Launching Soon'}</span>
                     </div>
 
-                    <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-                        Something Fresh is Coming Soon
+                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+                        B2B Wholesale Portal Launching Soon
                     </h1>
-                    <p className="text-sm sm:text-base text-slate-500 max-w-xl mx-auto mt-3 leading-relaxed">
-                        {storeName} is preparing to deliver fresh dairy, milk, paneer, and daily essentials right to your doorstep &amp; retail shop.
+                    <p className="text-sm text-slate-500 max-w-xl mx-auto mt-3 leading-relaxed">
+                        {storeName} is preparing direct wholesale ordering for registered retailers and sellers.
                     </p>
 
                     {/* Countdown Timer */}
                     {!launched ? (
-                        <div className="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-lg mx-auto mt-8">
+                        <div className="grid grid-cols-4 gap-2.5 sm:gap-3 max-w-lg mx-auto mt-8">
                             {[
                                 { label: 'Days', value: pad(timeLeft.days) },
                                 { label: 'Hours', value: pad(timeLeft.hours) },
@@ -68,12 +68,12 @@ export default function ComingSoon() {
                             ].map((unit) => (
                                 <div
                                     key={unit.label}
-                                    className="rounded-2xl bg-gradient-to-b from-purple-600 to-indigo-700 text-white py-4 px-2 shadow-xs"
+                                    className="rounded-xl bg-brand-700 text-white py-4 px-2"
                                 >
-                                    <p className="text-2xl sm:text-4xl font-black tabular-nums tracking-tight">
+                                    <p className="text-2xl sm:text-3xl font-bold tabular-nums tracking-tight">
                                         {unit.value}
                                     </p>
-                                    <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-purple-100 mt-1">
+                                    <p className="text-[10px] sm:text-xs font-medium uppercase tracking-wider text-brand-100 mt-1">
                                         {unit.label}
                                     </p>
                                 </div>
@@ -83,16 +83,16 @@ export default function ComingSoon() {
                         <div className="mt-8">
                             <Link
                                 href="/"
-                                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold shadow-xs transition"
+                                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold transition"
                             >
-                                Enter Store →
+                                Enter Portal →
                             </Link>
                         </div>
                     )}
 
                     {/* Highlights */}
                     <div className="flex flex-wrap items-center justify-center gap-2.5 mt-8 pt-6 border-t border-slate-100">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-50 text-purple-700 text-xs font-semibold">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-50 text-brand-700 text-xs font-semibold">
                             <Sparkles className="w-3.5 h-3.5" />
                             Fresh Daily Dairy
                         </span>
@@ -100,7 +100,7 @@ export default function ComingSoon() {
                             <ShieldCheck className="w-3.5 h-3.5" />
                             Retail &amp; Wholesale
                         </span>
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold">
                             <Truck className="w-3.5 h-3.5" />
                             Fast Doorstep Delivery
                         </span>
@@ -108,16 +108,16 @@ export default function ComingSoon() {
 
                     {/* Contact Info */}
                     <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500">
-                        <a href={`tel:${storePhone.replace(/\s+/g, '')}`} className="inline-flex items-center gap-1.5 hover:text-purple-600 transition">
-                            <Phone className="w-3.5 h-3.5 text-purple-600" />
+                        <a href={`tel:${storePhone.replace(/\s+/g, '')}`} className="inline-flex items-center gap-1.5 hover:text-brand-700 transition">
+                            <Phone className="w-3.5 h-3.5 text-brand-700" />
                             <span>{storePhone}</span>
                         </a>
-                        <a href={`mailto:${storeEmail}`} className="inline-flex items-center gap-1.5 hover:text-purple-600 transition">
-                            <Mail className="w-3.5 h-3.5 text-purple-600" />
+                        <a href={`mailto:${storeEmail}`} className="inline-flex items-center gap-1.5 hover:text-brand-700 transition">
+                            <Mail className="w-3.5 h-3.5 text-brand-700" />
                             <span>{storeEmail}</span>
                         </a>
                         <span className="inline-flex items-center gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-purple-600" />
+                            <MapPin className="w-3.5 h-3.5 text-brand-700" />
                             <span>{storeAddress}</span>
                         </span>
                     </div>

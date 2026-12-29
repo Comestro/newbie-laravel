@@ -32,30 +32,62 @@ export default function Footer() {
         : '/register';
 
     return (
-        <footer className="bg-white border-t border-slate-200/80 mt-10 mb-14 md:mb-0">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <footer className="bg-white border-t border-slate-200 mt-6 md:mt-10 pb-[calc(8.75rem+env(safe-area-inset-bottom,0px))] md:pb-0">
+            {/* Mobile / Webapp Minimal Footer */}
+            <div className="md:hidden px-4 py-6 text-center space-y-2">
+                <Link href="/" className="inline-block">
+                    <img
+                        src="/logo.png"
+                        alt={storeName}
+                        width="118"
+                        height="26"
+                        className="h-6 w-auto mx-auto grayscale opacity-60"
+                    />
+                </Link>
+                <p className="text-[11px] text-slate-400">
+                    &copy; {new Date().getFullYear()} {storeName}
+                </p>
+                <div className="flex items-center justify-center gap-3 text-[11px] text-slate-400">
+                    <Link href="/privacy-policy" className="hover:text-brand-700 transition">
+                        Privacy Policy
+                    </Link>
+                    <span>•</span>
+                    <a href={`tel:${storePhone.replace(/\s+/g, '')}`} className="hover:text-brand-700 transition">
+                        {storePhone}
+                    </a>
+                </div>
+            </div>
+
+            {/* Desktop Full Website Footer */}
+            <div className="hidden md:block max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Main Grid */}
-                <div className="py-8 sm:py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
+                <div className="py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
                     {/* Brand & Value Props */}
                     <div className="lg:col-span-4 space-y-3.5">
                         <Link href="/" className="inline-block">
-                            <img src="/logo.png" alt="Newbie Service" width="148" height="32" className="h-8 w-auto" />
+                            <img
+                                src="/logo.png"
+                                alt={storeName}
+                                width="148"
+                                height="32"
+                                className="h-8 w-auto grayscale opacity-75 hover:opacity-100 transition"
+                            />
                         </Link>
                         <p className="text-xs text-slate-500 leading-relaxed max-w-sm">
-                            Fresh dairy & everyday essentials delivered daily — serving households and retail partners with quality products and reliable pricing.
+                            B2B wholesale distribution for dairy and everyday products — enabling registered retailers and sellers to order stock directly at trade rates.
                         </p>
                         <div className="flex flex-wrap gap-2 pt-1">
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 text-[11px] font-semibold">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-brand-200 bg-brand-50 text-brand-800 text-[11px] font-semibold">
                                 <Sparkles className="w-3 h-3" />
-                                Fresh Daily
+                                Wholesale Rates
                             </span>
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 bg-slate-50 text-slate-700 text-[11px] font-semibold">
                                 <ShieldCheck className="w-3 h-3" />
                                 Authorised Supply
                             </span>
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 bg-slate-50 text-slate-700 text-[11px] font-semibold">
                                 <Truck className="w-3 h-3" />
-                                Fast Dispatch
+                                Scheduled Dispatch
                             </span>
                         </div>
                     </div>
@@ -73,7 +105,7 @@ export default function Footer() {
                                     <li key={cat.id || slug}>
                                         <Link
                                             href={catHref}
-                                            className="hover:text-purple-600 transition"
+                                            className="hover:text-brand-700 transition"
                                         >
                                             {cat.name}
                                         </Link>
@@ -90,27 +122,27 @@ export default function Footer() {
                         </h3>
                         <ul className="space-y-2 text-xs text-slate-500">
                             <li>
-                                <Link href={ordersHref} className="hover:text-purple-600 transition">
+                                <Link href={ordersHref} className="hover:text-brand-700 transition">
                                     My Orders
                                 </Link>
                             </li>
                             <li>
-                                <Link href={wishlistHref} className="hover:text-purple-600 transition">
+                                <Link href={wishlistHref} className="hover:text-brand-700 transition">
                                     Wishlist
                                 </Link>
                             </li>
                             <li>
-                                <Link href="/loyalty" className="hover:text-purple-600 transition">
+                                <Link href="/loyalty" className="hover:text-brand-700 transition">
                                     Membership & Points
                                 </Link>
                             </li>
                             <li>
-                                <Link href={partnerHref} className="hover:text-purple-600 transition">
+                                <Link href={partnerHref} className="hover:text-brand-700 transition">
                                     Retailer Partner
                                 </Link>
                             </li>
                             <li>
-                                <Link href="/privacy-policy" className="hover:text-purple-600 transition">
+                                <Link href="/privacy-policy" className="hover:text-brand-700 transition">
                                     Privacy Policy
                                 </Link>
                             </li>
@@ -124,24 +156,24 @@ export default function Footer() {
                         </h3>
                         <ul className="space-y-2.5 text-xs text-slate-500">
                             <li className="flex items-start gap-2">
-                                <MapPin className="w-3.5 h-3.5 text-purple-600 shrink-0 mt-0.5" />
+                                <MapPin className="w-3.5 h-3.5 text-brand-700 shrink-0 mt-0.5" />
                                 <span>{storeAddress}</span>
                             </li>
                             <li className="flex items-center gap-2">
-                                <Phone className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                                <a href={`tel:${storePhone.replace(/\s+/g, '')}`} className="hover:text-purple-600 transition">
+                                <Phone className="w-3.5 h-3.5 text-brand-700 shrink-0" />
+                                <a href={`tel:${storePhone.replace(/\s+/g, '')}`} className="hover:text-brand-700 transition">
                                     {storePhone}
                                 </a>
                             </li>
                             <li className="flex items-center gap-2">
-                                <Mail className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                                <a href={`mailto:${storeEmail}`} className="hover:text-purple-600 transition">
+                                <Mail className="w-3.5 h-3.5 text-brand-700 shrink-0" />
+                                <a href={`mailto:${storeEmail}`} className="hover:text-brand-700 transition">
                                     {storeEmail}
                                 </a>
                             </li>
                             {storeGstin && (
                                 <li className="flex items-center gap-2">
-                                    <FileText className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                                    <FileText className="w-3.5 h-3.5 text-brand-700 shrink-0" />
                                     <span>GSTIN: {storeGstin}</span>
                                 </li>
                             )}
@@ -153,11 +185,11 @@ export default function Footer() {
                 <div className="border-t border-slate-100 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
                     <p>&copy; {new Date().getFullYear()} {storeName}. All rights reserved.</p>
                     <div className="flex items-center gap-4">
-                        <Link href="/privacy-policy" className="hover:text-purple-600 transition">
+                        <Link href="/privacy-policy" className="hover:text-brand-700 transition">
                             Privacy Policy
                         </Link>
                         <span>•</span>
-                        <span>Fresh Dairy &amp; Grocery Delivery</span>
+                        <span>B2B Wholesale Ordering</span>
                     </div>
                 </div>
             </div>
